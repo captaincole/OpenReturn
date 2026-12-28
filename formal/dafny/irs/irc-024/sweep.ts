@@ -1968,13 +1968,18 @@ function checkReturn(
   }
 }
 
+const EXPECTED_LEFT_OUT: ReadonlySet<string> = new Set(["ila", "tcb-ca-007"]);
+const MIN_CHECKED_WITH_DEPENDENT = 35;
+
 async function checkScenarios(scenarios: Scenario[], tracker: SweepTracker) {
   const checked: CheckedReturn[] = [];
   const leftOut: string[] = [];
+  const leftOutNames: string[] = [];
   let noDependent = 0;
   for (const scenario of scenarios) {
     if (!scenario.forms.some((form) => form.formId === "form-1040")) {
       leftOut.push(`${scenario.name}: does not test Form 1040`);
+      leftOutNames.push(scenario.name);
       continue;
     }
     const result = await evaluate(scenario);
@@ -1987,11 +1992,28 @@ async function checkScenarios(scenarios: Scenario[], tracker: SweepTracker) {
     const gap = gapOf(result, readerOf(result));
     if (gap !== undefined) {
       leftOut.push(`${scenario.name}: the engine reports a gap: ${gap}`);
+      leftOutNames.push(scenario.name);
       continue;
     }
     const known = KNOWN_ON_SCENARIOS[scenario.name];
     const one = checkReturn(scenario, result, tracker, known?.differs);
     if (one) checked.push(one);
+  }
+  const actualLeftOut = new Set(leftOutNames);
+  const unexpected = leftOutNames.filter((name) => !EXPECTED_LEFT_OUT.has(name));
+  const resolved = [...EXPECTED_LEFT_OUT].filter((name) => !actualLeftOut.has(name));
+  if (unexpected.length > 0) {
+    tracker.recordFail(`Unexpected left-out scenario(s): ${unexpected.join(", ")}`);
+  }
+  if (resolved.length > 0) {
+    tracker.recordFail(
+      `Expected left-out scenario(s) now checked (update EXPECTED_LEFT_OUT): ${resolved.join(", ")}`,
+    );
+  }
+  if (checked.length < MIN_CHECKED_WITH_DEPENDENT) {
+    tracker.recordFail(
+      `Checked only ${checked.length} scenarios with dependents (minimum floor is ${MIN_CHECKED_WITH_DEPENDENT})`,
+    );
   }
   console.log(`2025 scenarios: ${scenarios.length}.`);
   console.log(

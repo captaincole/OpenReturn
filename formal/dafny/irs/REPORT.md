@@ -7,19 +7,24 @@ Each statute lives in its own isolated folder under `formal/dafny/irs/<id>/` and
 | Folder | Module | Rule | Checks passed (scenarios + synthetic) | Planted errors caught |
 | --- | --- | --- | ---: | ---: |
 | [`irc-024/`](./irc-024/) | `IRC_024_ChildTaxCredit` | Child tax credit, credit for other dependents, ACTC (Schedule 8812) | 91 | 65 |
-| [`irc-164/`](./irc-164/) | `IRC_164_SaltCap` | 2025 SALT deduction cap & MAGI phasedown (Schedule A lines 5a–5e) | 34 | 8 |
-| [`irc-199a/`](./irc-199a/) | `IRC_199A_QBI` | Qualified business income deduction (Forms 8995 / 8995-A) | 365 | 98 |
+| [`irc-164/`](./irc-164/) | `IRC_164_SaltCap` | 2025 SALT deduction cap & MAGI phasedown (Schedule A lines 5a–5e) | 39 | 10 |
+| [`irc-199a/`](./irc-199a/) | `IRC_199A_QBI` | Qualified business income deduction (Forms 8995 / 8995-A) | 365 | 99 |
 
 ## Gates
 
-| Gate | Command | Result |
-| --- | --- | --- |
-| Source IDs | `npm --prefix formal run dafny:source-ids:check` | 3 statutes, 12 sections, 551 blocks, up to date |
-| Proofs & JS compile | `npm --prefix formal run dafny:verify` | 145 Z3 goals verified, 0 errors, 0 escape hatches; 3 independent JS bundles |
-| Wiring | `npm --prefix formal run dafny:wiring` | 92 reachable clauses, 41 `Facts` fields, 0 violations |
-| Numbers | `npm --prefix formal run dafny:numbers` | 126 `StatuteNumber` quotes match official text (3 of 3 modules converted) |
-| Subdivision coverage | `npm --prefix formal run dafny:coverage` | 134 subdivisions: 51 cited, 83 explicitly scoped out, 0 silently omitted |
-| Conflict evidence | `npm --prefix formal run dafny:evidence` | 20 conflicts recorded; 6 departures from statute > regulation > instructions, 0 without published evidence |
-| Live sweeps | `npm --prefix formal run dafny:sweep:irs` | 3 of 3 sweeps passed (490 checks, 171 planted errors caught) |
+| Gate | Command | Runs in CI (`gates.yml`) | Result |
+| --- | --- | --- | --- |
+| Proofs, wiring & JS compile | `npm --prefix formal run dafny:verify` | Yes (`dafny` job) | 146 Z3 goals verified, 0 errors, 0 escape hatches; 92 reachable clauses, 42 `Facts` fields; 3 independent JS bundles |
+| Subdivision coverage | `npm --prefix formal run dafny:coverage` | Yes (`dafny` job) | 134 subdivisions: 51 cited, 83 explicitly scoped out, 0 silently omitted |
+| Conflict evidence | `npm --prefix formal run dafny:evidence` | Yes (`dafny` job) | 21 conflicts recorded; 6 departures from statute > regulation > instructions, 0 without published evidence |
+| Live sweeps | `npm --prefix formal run dafny:sweep:irs` | Yes (`dafny` job) | 3 of 3 sweeps passed (495 checks, 174 planted errors caught); left-out lists and scenario floors are fail-closed |
+| Source IDs | `npm --prefix formal run dafny:source-ids:check` | Local (needs Canon SQLite DBs) | 3 statutes, 12 sections, 551 blocks, up to date |
+| Numbers | `npm --prefix formal run dafny:numbers` | Local (needs Canon SQLite DBs) | 126 `StatuteNumber` quotes match official text (3 of 3 modules converted) |
 
-A Z3 proof shows that a module agrees with its own definitions; it does not prove that hardcoded text matches enacted law. Law-to-model fidelity is checked by `dafny:source-ids:check`, `dafny:numbers`, `dafny:coverage`, `dafny:evidence`, and each statute's `CONFLICT_ADJUDICATIONS.md`.
+## Known engine defects tracked by the sweeps
+
+- **#1252 (`irc-199a`):** Partnership K-1 QBI omits the deductible half of self-employment tax (`26 C.F.R. § 1.199A-3(b)(1)(vi)`).
+- **#1253 (`irc-199a`):** Prior-year suspended SSTB K-1 loss is dropped above the phase-in range (`26 C.F.R. § 1.199A-3(b)(1)(iv)(D)`).
+- **#1254 (`irc-164`):** Schedule A SALT cap MAGI omits Puerto Rico § 933 excluded income (`26 U.S.C. § 164(b)(7)(B)(iv)`).
+
+Each known difference is pinned to both its current engine output and statutory output in its sweep; when the engine changes, the sweep fails to signal promoting the case to a normal passing test.

@@ -1157,6 +1157,10 @@ function checkFiled(scenario: Scenario, result: Evaluated, form: "form8995" | "f
   }
 }
 
+const EXPECTED_LEFT_OUT: ReadonlySet<string> = new Set(["garen", "ila", "romanda", "tcb-ca-007"]);
+const MIN_CHECKED_RETURNS = 350;
+const leftOutNames: string[] = [];
+
 function checkScenario(scenario: Scenario, result: Evaluated): void {
   try {
     if (decisionOf(scenario, "decisions.scope.filing_status") === undefined) {
@@ -1166,9 +1170,15 @@ function checkScenario(scenario: Scenario, result: Evaluated): void {
     else if (files(result, "form-8995-a")) checkFiled(scenario, result, "form8995A");
     else checkNone(scenario, result);
   } catch (error) {
-    if (error instanceof EngineGap) leftOut.push(`${scenario.name}: engine gap, ${error.message}`);
-    else if (error instanceof NotModeled) leftOut.push(`${scenario.name}: ${error.message}`);
-    else tracker.recordFail(`${scenario.name}: ${(error as Error).message}`);
+    if (error instanceof EngineGap) {
+      leftOut.push(`${scenario.name}: engine gap, ${error.message}`);
+      leftOutNames.push(scenario.name);
+    } else if (error instanceof NotModeled) {
+      leftOut.push(`${scenario.name}: ${error.message}`);
+      leftOutNames.push(scenario.name);
+    } else {
+      tracker.recordFail(`${scenario.name}: ${(error as Error).message}`);
+    }
   }
 }
 
@@ -1417,6 +1427,12 @@ function serviceBusinessCases(): void {
     checkReturn(input(222_300, 100_000, 20_000), inTheRange(30_000, 6_000)),
   );
   expectViolation(
+    "2026 wider phase-in range ($75k) rejected for 2025",
+    "199A(c)(1)",
+    input(222_300, 100_000, 0),
+    { ...inTheRange(66_667, 13_333), qbiOfEach: [66_667] },
+  );
+  expectViolation(
     "percentage after netting",
     "1.199A-1(d)(2)(iii)",
     input(222_300, 100_000, 20_000),
@@ -1603,8 +1619,8 @@ function addK1(facts: Map<string, Values>, all: Map<string, Values>): void {
 
 const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
   {
-    what: "a general partner: QBI of $14,000 and self-employment earnings of $14,000 on the K-1",
-    why: "26 CFR 1.199A-3(b)(1)(vi) takes the deductible part of self-employment tax off the QBI of each business. The engine takes it off Schedule C and F businesses only (qbi/lines.ts qbiBeforeExcessBusinessLoss)",
+    what: "a general partner: QBI of $14,000 and self-employment earnings of $14,000 on the K-1 (#1252)",
+    why: "Issue #1252: 26 CFR 1.199A-3(b)(1)(vi) takes the deductible part of self-employment tax off the QBI of each business. The engine takes it off Schedule C and F businesses only (qbi/lines.ts qbiBeforeExcessBusinessLoss)",
     scenario: "weiramon",
     change: (facts) => {
       facts.delete("business.taborwin-analytical");
@@ -1619,8 +1635,8 @@ const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     },
   },
   {
-    what: "above the range: a specified service K-1's earlier loss of $10,000 allowed now, and other QBI of $12,600",
-    why: "26 CFR 1.199A-3(b)(1)(iv)(D), Example 2: the loss counts regardless of the amount of taxable income. The engine leaves the K-1 off Part I and drops its loss (8995-a-schedule-c/carryforward.ts carriedQbiLosses)",
+    what: "above the range: a specified service K-1's earlier loss of $10,000 allowed now, and other QBI of $12,600 (#1253)",
+    why: "Issue #1253: 26 CFR 1.199A-3(b)(1)(iv)(D), Example 2: the loss counts regardless of the amount of taxable income. The engine leaves the K-1 off Part I and drops its loss (8995-a-schedule-c/carryforward.ts carriedQbiLosses)",
     scenario: "fera",
     change: (facts) => {
       (facts.get("business.talvenor-strategy-advisors") as Values).grossReceipts += 200000;
@@ -1704,6 +1720,23 @@ async function main(): Promise<void> {
   );
   for (const scenario of scenarios) {
     checkScenario(scenario, (await evaluateScenarioForms(scenario)) as Evaluated);
+  }
+  const actualLeftOut = new Set(leftOutNames);
+  const unexpected = leftOutNames.filter((name) => !EXPECTED_LEFT_OUT.has(name));
+  const resolved = [...EXPECTED_LEFT_OUT].filter((name) => !actualLeftOut.has(name));
+  if (unexpected.length > 0) {
+    tracker.recordFail(`Unexpected left-out scenario(s): ${unexpected.join(", ")}`);
+  }
+  if (resolved.length > 0) {
+    tracker.recordFail(
+      `Expected left-out scenario(s) now checked (update EXPECTED_LEFT_OUT): ${resolved.join(", ")}`,
+    );
+  }
+  const totalChecked = counts.form8995 + counts.form8995A + counts.none;
+  if (totalChecked < MIN_CHECKED_RETURNS || passing.length < 130) {
+    tracker.recordFail(
+      `Checked only ${totalChecked} total returns (${passing.length} filing 8995/8995-A; floors are ${MIN_CHECKED_RETURNS} / 130)`,
+    );
   }
   report();
   negativeTests();

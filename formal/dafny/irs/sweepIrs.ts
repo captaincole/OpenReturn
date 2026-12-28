@@ -53,7 +53,11 @@ async function worker(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await Promise.all(Array.from({ length: Math.min(workers, statutes.length || 1) }, worker));
+  if (statutes.length === 0) {
+    console.error("No IRS statutes registered in formal/dafny/irs/statutes.json.");
+    process.exit(1);
+  }
+  await Promise.all(Array.from({ length: Math.min(workers, statutes.length) }, worker));
   for (const entry of statutes) {
     process.stdout.write(
       `\n=== ${entry.id} (${entry.moduleName}) ===\n${results.get(entry.id)?.output ?? "did not run"}\n`,

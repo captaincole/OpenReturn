@@ -9,15 +9,25 @@
  * Tax Year: 2025
  * Schedule A (Form 1040), lines 5a–5e and State and Local Tax Deduction Worksheet.
  *
- * Key statutory ambiguity documented via `Policy.mfsPhaseoutRule`:
- *   - `HalveAfterFloor` (literal IRC § 164(b)(6)(B) + (b)(7)(B)(i)/(iii) and the
- *     2025 Schedule A Worksheet lines 1, 5–10): compute the phased-down limit
- *     using $40,000 base, $250,000 MFS threshold, 30% reduction, and $10,000
- *     floor; then halve the resulting limit for MFS.
- *   - `HalveEachConstant`: halve base ($20,000), threshold ($250,000), and floor
- *     ($5,000) independently before applying the 30% reduction for MFS.
- *   These two readings diverge during the MFS phaseout range ($250,000 < MAGI < $350,000),
- *   e.g. at MFS MAGI = $300,000: $12,500 vs. $5,000 (see `MfsPoliciesDivergeAtMidpoint`).
+ * Scope note on § 164(b)(6):
+ *   This module checks the Schedule A lines 5d and 5e SALT cap arithmetic under
+ *   § 164(b)(6)(B) and (b)(7). Upstream categorization rules — including
+ *   § 164(b)(6)(A) (denial of foreign real property taxes) and the § 164(b)(6)
+ *   flush-text exception for trade-or-business / § 212 taxes — are assumed to
+ *   have already excluded those items from Schedule A lines 5a–5c.
+ *
+ * Documented textual choices via `Policy`:
+ *   1. `mfsPhaseoutRule` (`164-MFS-1`, textual ambiguity — no published text adopts `HalveEachConstant`):
+ *      - `HalveAfterFloor` (literal § 164(b)(6)(B) and 2025 Schedule A Worksheet lines 5–10):
+ *        compute the phased-down limit using $40,000 base, $250,000 MFS threshold, 30% reduction,
+ *        and $10,000 floor, then halve for MFS.
+ *      - `HalveEachConstant`: halve base ($20,000), threshold ($250,000), and floor ($5,000) before
+ *        applying the 30% reduction.
+ *   2. `housingDeductionRule` (`164-B7BIV-HOUSING-DEDUCTION`, OPEN partial conflict):
+ *      - `AddNoDeduction` (literal § 164(b)(7)(B)(iv)): add back only amounts "excluded from gross
+ *        income under section 911, 931, or 933"; the § 911(c)(4)(A) foreign housing deduction
+ *        (Form 2555 line 50) is a deduction, not an exclusion.
+ *      - `AddHousingDeduction` (2025 Schedule A SALT Worksheet line 3c): add Form 2555 line 50.
  */
 
 include "../../shared/TaxCore.dfy"
@@ -28,34 +38,55 @@ module IRC_164_SaltCap {
   import IrsSourceIds
 
   // ---------------------------------------------------------------------------
-  // Policy (genuine statutory ambiguity between halving after floor vs. each constant)
+  // Policy
   // ---------------------------------------------------------------------------
 
   datatype MfsPhaseoutRule =
     | HalveAfterFloor
     | HalveEachConstant
 
+  datatype HousingDeductionRule =
+    | AddNoDeduction
+    | AddHousingDeduction
+
   datatype Policy = Policy(
-    mfsPhaseoutRule: MfsPhaseoutRule
+    mfsPhaseoutRule: MfsPhaseoutRule,
+    housingDeductionRule: HousingDeductionRule
   )
 
-  // Partial conflict (diverges ONLY for MFS filers with $250,000 < MAGI < $350,000).
+  // Textual reading ambiguity (diverges ONLY for MFS filers with $250,000 < MAGI < $350,000).
+  // No published authority adopts HalveEachConstant; recorded to prove the exact divergence zone.
   const ACTIVE_MFS_SALT_RULE: RuleChoice<MfsPhaseoutRule> := RuleChoice(
     id             := "164-MFS-1",
     chosen         := HalveAfterFloor,
     rejected       := HalveEachConstant,
     chosenSource   := IrsSourceIds.USC_s164__b_6 + "; " + IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b04 + "; " + IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_5e__b01,
-    rejectedSource := IrsSourceIds.USC_s164__b_7_B_i + "; " + IrsSourceIds.USC_s164__b_7_B_iii,
-    reason         := "Follows literal IRC 164(b)(6)(B) ('half the applicable limitation amount') and 2025 Schedule A SALT Worksheet lines 5-10."
+    rejectedSource := IrsSourceIds.USC_s164__b_6 + "; " + IrsSourceIds.USC_s164__b_7_B_i,
+    reason         := "Follows literal IRC 164(b)(6)(B) ('half the applicable limitation amount') and 2025 Schedule A SALT Worksheet lines 5-10. No published text adopts HalveEachConstant."
   )
 
-  const DEFAULT_POLICY: Policy := Policy(ACTIVE_MFS_SALT_RULE.chosen)
+  // Partial conflict (OPEN): literal § 164(b)(7)(B)(iv) adds only amounts excluded from gross
+  // income under §§ 911, 931, or 933, whereas Schedule A SALT Worksheet line 3c also adds Form 2555
+  // line 50 (the § 911(c)(4)(A) foreign housing deduction). Mirrors 24-B1-HOUSING-DEDUCTION.
+  const ACTIVE_HOUSING_DEDUCTION_RULE: RuleChoice<HousingDeductionRule> := RuleChoice(
+    id             := "164-B7BIV-HOUSING-DEDUCTION",
+    chosen         := AddNoDeduction,
+    rejected       := AddHousingDeduction,
+    chosenSource   := IrsSourceIds.USC_s164__b_7_B_iv,
+    rejectedSource := IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b02,
+    reason         := "IRC 164(b)(7)(B)(iv) adds back only 'any amount excluded from gross income under section 911, 931, or 933'. The foreign housing deduction (Form 2555 line 50, § 911(c)(4)(A)) is a deduction, not an exclusion, though Schedule A SALT Worksheet line 3c adds it back. Open for a tax professional."
+  )
 
-  function ConflictRecord(): RuleConflictRecord {
+  const DEFAULT_POLICY: Policy := Policy(
+    ACTIVE_MFS_SALT_RULE.chosen,
+    ACTIVE_HOUSING_DEDUCTION_RULE.chosen
+  )
+
+  function MfsConflictRecord(): RuleConflictRecord {
     RuleConflictRecord(
       id             := ACTIVE_MFS_SALT_RULE.id,
       moduleName     := "IRC_164_SaltCap",
-      kind           := "partial_conflict",
+      kind           := "ambiguity",
       chosenLabel    := "HalveAfterFloor",
       rejectedLabel  := "HalveEachConstant",
       chosenSource   := ACTIVE_MFS_SALT_RULE.chosenSource,
@@ -65,8 +96,22 @@ module IRC_164_SaltCap {
     )
   }
 
+  function HousingDeductionConflictRecord(): RuleConflictRecord {
+    RuleConflictRecord(
+      id             := ACTIVE_HOUSING_DEDUCTION_RULE.id,
+      moduleName     := "IRC_164_SaltCap",
+      kind           := "partial_conflict",
+      chosenLabel    := "AddNoDeduction",
+      rejectedLabel  := "AddHousingDeduction",
+      chosenSource   := ACTIVE_HOUSING_DEDUCTION_RULE.chosenSource,
+      rejectedSource := ACTIVE_HOUSING_DEDUCTION_RULE.rejectedSource,
+      whenScope      := "foreignHousingDeduction911 > 0 && MAGI crosses or lies in SALT phaseout range",
+      reason         := ACTIVE_HOUSING_DEDUCTION_RULE.reason
+    )
+  }
+
   function ConflictRecords(): seq<RuleConflictRecord> {
-    [ConflictRecord()]
+    [MfsConflictRecord(), HousingDeductionConflictRecord()]
   }
 
   // ---------------------------------------------------------------------------
@@ -89,15 +134,19 @@ module IRC_164_SaltCap {
     filingStatus: FilingStatus,
     // Form 1040 or 1040-SR, line 11b (AGI); may be negative
     agi: Dollars,
-    // IRC § 911 exclusion (Form 2555, lines 45 and 50)
+    // IRC § 911 exclusion (Form 2555, line 45)
     excludedForeignEarnedIncome911: Dollars,
+    // IRC § 911(c)(4)(A) foreign housing deduction (Form 2555, line 50; governed by housingDeductionRule)
+    foreignHousingDeduction911: Dollars,
     // IRC § 931 exclusion (Form 4563, line 15)
     excludedAmericanSamoaIncome931: Dollars,
     // IRC § 933 exclusion (Puerto Rico income excluded)
     excludedPuertoRicoIncome933: Dollars,
     // Schedule A line 5a: state/local income tax or elected general sales tax
+    // (upstream intake excludes trade/business and § 212 taxes per § 164(b)(6) flush text)
     saltIncomeOrSalesTax5a: Dollars,
-    // Schedule A line 5b: state/local real estate tax (excludes foreign real property tax per § 164(b)(6)(A))
+    // Schedule A line 5b: state/local real estate tax
+    // (upstream intake excludes foreign real property taxes per § 164(b)(6)(A) and trade/business taxes)
     saltRealEstateTax5b: Dollars,
     // Schedule A line 5c: state/local personal property tax
     saltPersonalPropertyTax5c: Dollars
@@ -105,6 +154,7 @@ module IRC_164_SaltCap {
 
   predicate FactsValid(f: Facts) {
     f.excludedForeignEarnedIncome911 >= 0 &&
+    f.foreignHousingDeduction911 >= 0 &&
     f.excludedAmericanSamoaIncome931 >= 0 &&
     f.excludedPuertoRicoIncome933 >= 0 &&
     f.saltIncomeOrSalesTax5a >= 0 &&
@@ -172,9 +222,10 @@ module IRC_164_SaltCap {
   }
 
   // "adjusted gross income increased by any amount excluded from gross income under section 911, 931, or 933."
-  function Clause_164_b7Biv_MAGI(f: Facts): Dollars {
+  function Clause_164_b7Biv_MAGI(f: Facts, p: Policy): Dollars {
     f.agi
       + f.excludedForeignEarnedIncome911
+      + (if p.housingDeductionRule.AddHousingDeduction? then f.foreignHousingDeduction911 else 0)
       + f.excludedAmericanSamoaIncome931
       + f.excludedPuertoRicoIncome933
   }
@@ -227,7 +278,7 @@ module IRC_164_SaltCap {
   // ---------------------------------------------------------------------------
 
   predicate ReturnObeys_IRC_164(f: Facts, p: Policy, r: ReturnSnapshot) {
-    var expectedMagi := Clause_164_b7Biv_MAGI(f);
+    var expectedMagi := Clause_164_b7Biv_MAGI(f, p);
     var expectedCap := Clause_164_SaltCap(expectedMagi, f.filingStatus, p);
     r.saltPaid5d == Clause_164_b6B_TotalSaltPaid5d(f) &&
     r.saltDeduction5e == Clause_164_b6B_AllowableSaltDeduction5e(r.saltPaid5d, expectedCap)
@@ -240,7 +291,7 @@ module IRC_164_SaltCap {
   function Check_IRC_164(f: Facts, r: ReturnSnapshot, p: Policy := DEFAULT_POLICY): seq<ClauseViolation>
     ensures |Check_IRC_164(f, r, p)| == 0 ==> ReturnObeys_IRC_164(f, p, r)
   {
-    var expectedMagi := Clause_164_b7Biv_MAGI(f);
+    var expectedMagi := Clause_164_b7Biv_MAGI(f, p);
     var expectedPaid5d := Clause_164_b6B_TotalSaltPaid5d(f);
     var expectedCap := Clause_164_SaltCap(expectedMagi, f.filingStatus, p);
     var expectedDeduction5e := Clause_164_b6B_AllowableSaltDeduction5e(expectedPaid5d, expectedCap);
@@ -431,7 +482,7 @@ module IRC_164_SaltCap {
     ensures 0 <= r.saltDeduction5e <= r.saltPaid5d
     ensures r.saltDeduction5e <= Clause_164_b6B_EffectiveCapMax(f.filingStatus)
   {
-    SaltCapWithinBounds(Clause_164_b7Biv_MAGI(f), f.filingStatus, p);
+    SaltCapWithinBounds(Clause_164_b7Biv_MAGI(f, p), f.filingStatus, p);
   }
 
   // Theorem 5: Taxpayers at or below the threshold receive the full statutory cap.
@@ -447,22 +498,22 @@ module IRC_164_SaltCap {
   // of the MFS phaseout range ($300,000 = $250,000 + $50,000):
   //   HalveAfterFloor:   Max(10000, 40000 - 30% * 50000) / 2 = 25000 / 2 = $12,500
   //   HalveEachConstant: Max(5000,  20000 - 30% * 50000)     = Max(5000, 5000) = $5,000
-  lemma MfsPoliciesDivergeAtMidpoint()
+  lemma MfsPoliciesDivergeAtMidpoint(h: HousingDeductionRule)
     ensures var mfsThreshold := Clause_164_b7Bi_EffectiveThreshold(MFS);
             var phaseoutSpan := RoundRatio((BASE_LIMIT_2025.value - FLOOR_2025.value) * PERCENT, PHASEOUT_RATE_PCT.value);
             var midpoint := mfsThreshold + RoundRatio(phaseoutSpan, HALF_DIVISOR);
-            Clause_164_SaltCap(midpoint, MFS, Policy(HalveAfterFloor))
-              > Clause_164_SaltCap(midpoint, MFS, Policy(HalveEachConstant))
+            Clause_164_SaltCap(midpoint, MFS, Policy(HalveAfterFloor, h))
+              > Clause_164_SaltCap(midpoint, MFS, Policy(HalveEachConstant, h))
   {}
 
   // Theorem 7: Exact conflict-zone boundary proof — outside MFS ($250k, $350k),
-  // both statutory readings are mathematically identical (zero conflict).
-  lemma SaltReadingsAgreeOutsideMfsPhaseout(magi: Dollars, status: FilingStatus)
+  // both MFS readings are mathematically identical (zero divergence).
+  lemma SaltReadingsAgreeOutsideMfsPhaseout(magi: Dollars, status: FilingStatus, h: HousingDeductionRule)
     requires var mfsThreshold := Clause_164_b7Bi_EffectiveThreshold(MFS);
              var phaseoutSpan := RoundRatio((BASE_LIMIT_2025.value - FLOOR_2025.value) * PERCENT, PHASEOUT_RATE_PCT.value);
              status != MFS || magi <= mfsThreshold || magi >= mfsThreshold + phaseoutSpan
-    ensures Clause_164_SaltCap(magi, status, Policy(HalveAfterFloor))
-         == Clause_164_SaltCap(magi, status, Policy(HalveEachConstant))
+    ensures Clause_164_SaltCap(magi, status, Policy(HalveAfterFloor, h))
+         == Clause_164_SaltCap(magi, status, Policy(HalveEachConstant, h))
   {
     var mfsThreshold := Clause_164_b7Bi_EffectiveThreshold(MFS);
     var phaseoutSpan := RoundRatio((BASE_LIMIT_2025.value - FLOOR_2025.value) * PERCENT, PHASEOUT_RATE_PCT.value);
@@ -475,5 +526,27 @@ module IRC_164_SaltCap {
       );
       assert Clause_164_b7Bi_Reduction(Clause_164_b7Bi_MagiExcess(magi, MFS)) >= BASE_LIMIT_2025.value - FLOOR_2025.value;
     }
+  }
+
+  // Theorem 8: Foreign housing deduction policy never raises the SALT cap (and agrees when deduction == 0).
+  lemma HousingDeductionNeverRaisesCap(f: Facts, m: MfsPhaseoutRule)
+    requires FactsValid(f)
+    ensures var pStatute := Policy(m, AddNoDeduction);
+            var pWorksheet := Policy(m, AddHousingDeduction);
+            Clause_164_SaltCap(Clause_164_b7Biv_MAGI(f, pStatute), f.filingStatus, pStatute)
+              >= Clause_164_SaltCap(Clause_164_b7Biv_MAGI(f, pWorksheet), f.filingStatus, pWorksheet)
+    ensures f.foreignHousingDeduction911 == 0 ==>
+            Clause_164_b7Biv_MAGI(f, Policy(m, AddNoDeduction))
+              == Clause_164_b7Biv_MAGI(f, Policy(m, AddHousingDeduction))
+  {
+    var pStatute := Policy(m, AddNoDeduction);
+    var pWorksheet := Policy(m, AddHousingDeduction);
+    assert Clause_164_b7Biv_MAGI(f, pStatute) <= Clause_164_b7Biv_MAGI(f, pWorksheet);
+    SaltCapMonotoneInMagi(
+      Clause_164_b7Biv_MAGI(f, pStatute),
+      Clause_164_b7Biv_MAGI(f, pWorksheet),
+      f.filingStatus,
+      pStatute
+    );
   }
 }
