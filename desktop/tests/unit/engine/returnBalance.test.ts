@@ -22,6 +22,25 @@ async function moneyOf(name: string, dropAnswers = false) {
   return response.summary.money;
 }
 
+describe("a return with only a W-2", () => {
+  it("shows its wages and what was withheld, before any question is answered", async () => {
+    const { facts, taxYear } = await loadScenario("marcus");
+    const response = await handleEngineRequest({
+      id: 2,
+      type: "evaluate",
+      inputs: {
+        filing: { id: "w2-only", taxYear },
+        facts: facts.filter((fact) => fact.category === "wages"),
+        decisions: [],
+      },
+    });
+    if (!response.ok || response.type !== "evaluate") throw new Error("evaluate failed");
+    /* Box 2 is $40,000; Form 8959 adds $391 of Additional Medicare Tax that was withheld. */
+    expect(response.summary.money).toMatchObject({ wages: 220_000, federalWithheld: 40_391 });
+    expect(response.summary.money).toMatchObject({ federalTax: null, federalRefund: null });
+  }, 15_000);
+});
+
 describe("the balance of a return", () => {
   it("shows the refund the form pays when part of it goes to next year", async () => {
     expect(await moneyOf("musenge")).toMatchObject({ federalRefund: 2986, federalOwed: null });
