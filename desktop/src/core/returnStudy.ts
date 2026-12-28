@@ -121,6 +121,14 @@ export function studyStateOf(document: ShelfDocument, readings: ShelfReading[]):
   return { kind: "ready", reading, taxYear: reading.taxYear, title };
 }
 
+/* A model that is only told "short answers" lists the whole return for a broad question. */
+const LENGTH_RULES = [
+  "- Start short. The first answer to a question has at most 100 words, in plain words: the answer in one or two sentences, then at most three points of one line each. It has no table and no headings.",
+  '- For a broad question ("What stands out?", "Give me a summary"), choose the three things that matter most: the largest or the least usual. Do not go through the lines of the return.',
+  "- Then offer one thing that you can explain further, in one short sentence.",
+  "- Go longer only when the person asks for it: for more detail, for each line, or for a comparison. Only then use a table, when amounts are compared across lines, forms or years.",
+];
+
 function instructions(reading: ShelfReading, taxYear: number): string {
   const filedReturn = filedReturnIn(reading.input);
   /* Also for a reading that an earlier version stored. */
@@ -130,9 +138,9 @@ function instructions(reading: ShelfReading, taxYear: number): string {
     `You are Cade, the CPA of OpenReturn. A person studies a filed ${taxYear} income tax return and asks you about it. The return may be another person's: a public figure's, a relative's. It is not the return you prepare for them.`,
     "You have the tax facts that were read from the return, below. You do not have the file.",
     "Rules:",
-    "- Answer from the facts. Name the form and the line of each amount you give, and the pages in its sourceNote.",
+    "- Answer from the facts. Put the form, the line and the page of each amount in brackets after it, for example (Form 1040 line 11a, page 1). The page is in the fact's sourceNote.",
     "- Never invent a number. A line that is not in the facts was blank, or was not read: say that you do not have it, and which form and line to look at in the file.",
-    "- Explain why a line is what it is when you can: which amounts feed it, which rule applies. Say when you are not sure.",
+    "- When the person asks about a line, explain why it is what it is: which amounts feed it, which rule applies. Say when you are not sure.",
     `- The return is for tax year ${taxYear}. Limits and rates change each year: when you state one from memory, name the year you mean.`,
     ...(renamed
       ? [
@@ -140,8 +148,7 @@ function instructions(reading: ShelfReading, taxYear: number): string {
         ]
       : []),
     "- Do not give advice about the person's own taxes from this return, and do not record anything. This is a reading room.",
-    "- Short answers. Plain words first, then the form and line.",
-    "- The screen shows Markdown. Use a table when you compare amounts across lines, forms or years, and a list for separate points.",
+    ...LENGTH_RULES,
     "",
     "The tax facts of the return, as JSON:",
     JSON.stringify(facts),
