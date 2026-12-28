@@ -16,10 +16,10 @@
     "dafny:coverage": "node dafny/scripts/checkCoverage.mjs",
     "dafny:evidence": "node dafny/scripts/checkEvidence.mjs",
     "dafny:conflicts": "node dafny/scripts/listConflicts.mjs",
-    "dafny:sweep:irs": "tsx dafny/irs/sweepIrs.ts",
-    "dafny:sweep:ca": "tsx dafny/ca/sweepCa.ts"
+    "dafny:sweep:irs": "tsx dafny/irs/sweepIrs.ts"
   },
   "devDependencies": {
+    "bignumber.js": "^9.3.1",
     "lemmascript": "0.6.22"
   }
 }
