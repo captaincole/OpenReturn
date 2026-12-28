@@ -21,11 +21,11 @@ it("accounts for streamed calls, structured calls, embeddings and the empty mode
     "../src/core/askStructured.ts jsonRequest",
     "../src/core/llmClaude.ts streamRequest",
     "../src/core/llmOpenAi.ts streamRequest",
+    "../src/core/state/appSettings.ts jsonRequest",
     "../src/core/trace.ts jsonRequest",
     "../src/core/trace.ts streamRequest",
-    "../src/ui/modelSettings/useServerTest.ts jsonRequest",
   ]);
-  const list = sources["../src/ui/modelSettings/useServerTest.ts"]
+  const list = sources["../src/core/state/appSettings.ts"]
     .split("kernel.llm.jsonRequest(")[1]
     .split("});")[0];
   expect(list).toContain("/models");

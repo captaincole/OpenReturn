@@ -1,11 +1,8 @@
-import { useEffect, useState } from "react";
-import { FilingStore, type DesktopSettings } from "../core/filingStore";
-import { READ_HERE } from "../core/readHere";
-import type { CorpusStatus, DesktopKernel } from "../kernel/types";
+import type { AppModel } from "../core/state/appModel";
+import { READ_HERE, settingsScreen, type Theme } from "../viewModels/settingsScreen";
 import { LibraryManager } from "./LibraryManager";
 import { ModelSettings } from "./ModelSettings";
-
-type Theme = DesktopSettings["theme"];
+import { useViewModel } from "./useViewModel";
 
 function AppearanceSection(props: { theme: Theme; onTheme: (theme: Theme) => void }) {
   return (
@@ -89,7 +86,7 @@ function DocumentsSection(props: { readHere: boolean; onChange: (enabled: boolea
   );
 }
 
-function DataSection(props: { appDbPath: string | undefined; onExport: (() => void) | null }) {
+function DataSection(props: { dataPath: string | null; onExport: (() => void) | null }) {
   return (
     <section
       className="space-y-3.5 rounded-xl border p-5 text-[14px]"
@@ -110,67 +107,39 @@ function DataSection(props: { appDbPath: string | undefined; onExport: (() => vo
       </div>
       <div className="grid grid-cols-3 gap-y-2.5">
         <span style={{ color: "var(--text-secondary)" }}>Your data (app.db)</span>
-        <span className="col-span-2 truncate font-mono text-[13px]" title={props.appDbPath}>
-          {props.appDbPath ?? "—"}
+        <span
+          className="col-span-2 truncate font-mono text-[13px]"
+          title={props.dataPath ?? undefined}
+        >
+          {props.dataPath ?? "—"}
         </span>
       </div>
     </section>
   );
 }
 
-export function SettingsView(props: {
-  kernel: DesktopKernel;
-  corpusStatus: CorpusStatus | null;
-  settings: DesktopSettings;
-  onSaveSettings: (next: DesktopSettings) => Promise<void>;
-  onLibrariesChanged: () => Promise<void>;
-  onKeysChanged: () => void;
-}) {
-  const { kernel, corpusStatus, settings, onSaveSettings, onLibrariesChanged, onKeysChanged } =
-    props;
-  const [draft, setDraft] = useState<DesktopSettings>(settings);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDraft(settings);
-  }, [settings]);
-
-  async function persistSettings(next: DesktopSettings) {
-    setDraft(next);
-    try {
-      await onSaveSettings(next);
-      setStatusMsg("Preferences saved to local app.db.");
-    } catch {
-      /* Silence would hide that document reading is off again at the next start. */
-      setStatusMsg("This change could not be saved. It ends when you close the app.");
-    }
-  }
-
-  async function exportBackup() {
-    if (!kernel.db.exportBackup) return;
-    if (await new FilingStore(kernel).hasEvalReturns())
-      return setStatusMsg("An eval is running. Export the backup when it has ended.");
-    const saved = await kernel.db.exportBackup("openreturn-backup.db");
-    if (saved) setStatusMsg(`Exported SQLite backup to ${saved}`);
-  }
+export function SettingsView({ model }: { model: AppModel }) {
+  const [state, actions] = useViewModel(() => settingsScreen(model));
+  const { notice } = state;
 
   return (
     <div className="h-full overflow-y-auto p-8">
       <div className="mx-auto max-w-[740px] space-y-6">
-        {statusMsg && (
+        {notice && (
           <div
             className="rounded-xl border px-4 py-3 text-[14px]"
-            style={{ background: "var(--positive-bg)", color: "var(--positive-fg)" }}
+            style={
+              notice.failed
+                ? { background: "var(--danger-bg)", color: "var(--danger-fg)" }
+                : { background: "var(--positive-bg)", color: "var(--positive-fg)" }
+            }
           >
-            {statusMsg}
+            {notice.text}
           </div>
         )}
 
         {/* Appearance */}
-        <AppearanceSection
-          theme={draft.theme}
-          onTheme={(theme) => void persistSettings({ ...draft, theme })}
-        />
+        <AppearanceSection theme={state.theme} onTheme={actions.pickTheme} />
 
         {/* Models */}
         <section
@@ -184,25 +153,14 @@ export function SettingsView(props: {
           >
             Models
           </h2>
-          <ModelSettings
-            kernel={kernel}
-            settings={settings}
-            onSaveSettings={onSaveSettings}
-            onKeysChanged={onKeysChanged}
-          />
+          <ModelSettings model={model} />
         </section>
 
         {/* What the model gets to see */}
-        <DocumentsSection
-          readHere={draft.readHere}
-          onChange={(readHere) => void persistSettings({ ...draft, readHere })}
-        />
+        <DocumentsSection readHere={state.readHere} onChange={actions.readHere} />
 
         {/* Local Data */}
-        <DataSection
-          appDbPath={corpusStatus?.appDbPath}
-          onExport={kernel.db.exportBackup ? () => void exportBackup() : null}
-        />
+        <DataSection dataPath={state.dataPath} onExport={state.canBackUp ? actions.backUp : null} />
 
         {/* Libraries */}
         <section
@@ -216,13 +174,7 @@ export function SettingsView(props: {
           >
             Reference Libraries
           </h2>
-          <LibraryManager
-            kernel={kernel}
-            corpusStatus={corpusStatus}
-            settings={settings}
-            onSaveSettings={onSaveSettings}
-            onLibrariesChanged={onLibrariesChanged}
-          />
+          <LibraryManager model={model} />
         </section>
       </div>
     </div>

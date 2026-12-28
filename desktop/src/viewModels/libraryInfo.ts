@@ -50,17 +50,9 @@ export function libraryIsOn(library: CorpusLibrary, settings: DesktopSettings): 
   return true;
 }
 
-export function withLibraryOn(
-  settings: DesktopSettings,
-  library: CorpusLibrary,
-  on: boolean,
-): DesktopSettings {
-  if (library === "law:federal") return { ...settings, lawFederalOn: on };
-  if (library === "law:CA") return { ...settings, lawCaOn: on };
-  return settings;
-}
-
-export function sizeLabel(bytes: number): string {
-  const megabytes = bytes / (1024 * 1024);
-  return megabytes >= 1000 ? `${(megabytes / 1024).toFixed(2)} GB` : `${megabytes.toFixed(0)} MB`;
+/** The change of the settings that switches a law library on or off. */
+export function librarySwitch(library: CorpusLibrary, on: boolean): Partial<DesktopSettings> {
+  if (library === "law:federal") return { lawFederalOn: on };
+  if (library === "law:CA") return { lawCaOn: on };
+  return {};
 }

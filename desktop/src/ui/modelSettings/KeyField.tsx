@@ -1,6 +1,9 @@
-/* The key of one provider. A typed key goes to the kernel's key store and stays nowhere else. */
-import { useEffect, useState } from "react";
-import type { DesktopKernel, KeySource, ProviderId } from "../../kernel/types";
+/*
+ * The key of one provider. A typed key stays in this field, and nowhere else in the page: it is
+ * handed over once, for the kernel's key store.
+ */
+import { useState } from "react";
+import type { KeySource } from "../../kernel/types";
 import { HINT, LABEL } from "./styles";
 
 /** Where this computer keeps a saved key, in the words its owner knows. */
@@ -13,33 +16,20 @@ function keyStoreName(): string {
 
 /** The key of one provider: saved or not, with the one action that fits. */
 export function KeyField(props: {
-  kernel: DesktopKernel;
-  provider: ProviderId;
   source: KeySource;
   optional: boolean;
-  onChanged: () => void;
+  onSave: (apiKey: string) => void;
+  onRemove: () => void;
 }) {
-  const { kernel, provider, source, optional } = props;
+  const { source, optional } = props;
   const saved = source === "keychain";
   const [value, setValue] = useState("");
   const [replacing, setReplacing] = useState(false);
 
-  useEffect(() => {
+  function saveKey() {
+    props.onSave(value);
     setValue("");
     setReplacing(false);
-  }, [provider]);
-
-  async function saveKey() {
-    if (!value.trim()) return;
-    await kernel.keychain.setKey(provider, value.trim());
-    setValue("");
-    setReplacing(false);
-    props.onChanged();
-  }
-
-  async function removeKey() {
-    await kernel.keychain.deleteKey(provider);
-    props.onChanged();
   }
 
   if (source === "environment") {
@@ -65,7 +55,7 @@ export function KeyField(props: {
         </button>
         <button
           type="button"
-          onClick={() => void removeKey()}
+          onClick={props.onRemove}
           className="desktop-btn h-8 px-3 text-[12.5px]"
         >
           Remove
@@ -90,7 +80,7 @@ export function KeyField(props: {
         <button
           type="button"
           disabled={!value.trim()}
-          onClick={() => void saveKey()}
+          onClick={saveKey}
           className="desktop-btn desktop-btn-primary"
         >
           Save key

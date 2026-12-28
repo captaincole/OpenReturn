@@ -22,6 +22,7 @@ import {
   READ_HERE,
   valueShower,
 } from "../src/core/readHere";
+import { createAppModel } from "../src/core/state/appModel";
 import { displayedMessages } from "../src/core/state/conversationMessages";
 import type { DesktopKernel } from "../src/kernel/types";
 import { ChatMessage } from "../src/ui/chat/ChatMessage";
@@ -63,18 +64,10 @@ it("loads the saved switch into both the reader and the Your Documents section",
   for (const readHere of [true, false]) {
     if (!readHere) await store.saveSettings(DEFAULT_DESKTOP_SETTINGS);
     followReadHere(!readHere);
-    const settings = await store.loadSettings();
+    const app = createAppModel(kernel, {} as Parameters<typeof createAppModel>[1]);
+    await app.appSettings.load();
     expect(isReadHere()).toBe(readHere);
-    const html = renderToStaticMarkup(
-      createElement(SettingsView, {
-        kernel,
-        corpusStatus: null,
-        settings,
-        onSaveSettings: async () => {},
-        onLibrariesChanged: async () => {},
-        onKeysChanged: () => {},
-      }),
-    );
+    const html = renderToStaticMarkup(createElement(SettingsView, { model: app }));
     const section = html.split('id="settings-documents"')[1]?.split("</section>")[0];
     expect(section).toContain(READ_HERE);
     expect(section.includes('checked=""')).toBe(readHere);
