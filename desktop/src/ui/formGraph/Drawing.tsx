@@ -3,14 +3,14 @@
  * arrows when a person points at it, and opens the page of the form.
  */
 import { useMemo, useState } from "react";
-import {
-  FIELD_STATES,
-  type JurisdictionGraph,
-  type Link,
-  type OutsideForms,
-  type ScreenForm,
-  type StateCounts,
+import type {
+  JurisdictionGraph,
+  Link,
+  OutsideForms,
+  ScreenForm,
+  StateCounts,
 } from "../../core/formGraph";
+import { FIELD_STATES } from "../../viewModels/formGraphScreen";
 import {
   CARD,
   drawLanes,
@@ -19,7 +19,7 @@ import {
   SECTION_LABELS,
   type LaneBox,
   type Slot,
-} from "../../core/formGraphLayout";
+} from "./layout";
 import { STATE_COLOR, StateCountsLine } from "./states";
 
 const BAR = { inset: 8, top: 26, height: 6, gap: 2 };

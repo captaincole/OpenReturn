@@ -1,30 +1,36 @@
 /* The tabs of the library, and the search in the open one. */
 import type { FormEvent, ReactNode } from "react";
-import type { CorpusLibrary, Jurisdiction } from "../../kernel/types";
-
-export type JurisdictionFilter = "all" | Jurisdiction;
+import type { CorpusLibrary } from "../../kernel/types";
+import type {
+  JurisdictionFilter,
+  LibraryScreenActions,
+  LibraryScreenState,
+} from "../../viewModels/libraryScreen";
 
 const SECTION_EXAMPLE = { "law:federal": "469(g) or 1.469-5T", "law:CA": "17041(a)" };
 
 export function SearchForm(props: {
   tabs: ReactNode;
   library: CorpusLibrary;
-  filter: JurisdictionFilter;
-  onFilter: (filter: JurisdictionFilter) => void;
-  query: string;
-  onQuery: (query: string) => void;
-  searching: boolean;
-  onSearch: (event: FormEvent) => void;
+  state: LibraryScreenState;
+  actions: LibraryScreenActions;
 }) {
-  const { library, query, searching } = props;
+  const { library, state, actions } = props;
+  const { query, filter, searching } = state;
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    actions.search();
+  }
+
   return (
-    <form onSubmit={props.onSearch} className="space-y-3">
+    <form onSubmit={submit} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {props.tabs}
         {library === "corpus" && (
           <select
-            value={props.filter}
-            onChange={(event) => props.onFilter(event.target.value as JurisdictionFilter)}
+            value={filter}
+            onChange={(event) => actions.filterBy(event.target.value as JurisdictionFilter)}
             className="desktop-input"
           >
             <option value="all">Federal and California</option>
@@ -37,7 +43,7 @@ export function SearchForm(props: {
       <div className="flex gap-2.5">
         <input
           value={query}
-          onChange={(event) => props.onQuery(event.target.value)}
+          onChange={(event) => actions.write(event.target.value)}
           placeholder={
             library === "corpus"
               ? "Type to find a document by title. Press Enter to search the text."

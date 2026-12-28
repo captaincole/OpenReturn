@@ -5,6 +5,7 @@
  */
 import type { ModelConfig } from "../src/core/llm";
 import { followReadHere, stopIfReadHere } from "../src/core/readHere";
+import { StateCell, type Readable } from "../src/core/state/readable";
 import type { DbAdapter, DesktopKernel } from "../src/kernel/types";
 import { ingestEval } from "./ingest/definition";
 import { priorYearEval } from "./prior-year/definition";
@@ -79,6 +80,7 @@ export async function listRuns(db: DbAdapter, evalId: string): Promise<EvalRun[]
       .filter((row) => row.run_id === run.id)
       .map((row) => JSON.parse(String(row.row_json)) as EvalRow),
     current: null,
+    currentSince: null,
     error: run.error == null ? null : String(run.error),
   }));
 }
@@ -88,20 +90,13 @@ export async function deleteRun(db: DbAdapter, runId: string): Promise<void> {
 }
 
 /* The run that is going on, or the last one of this start of the app. */
-let latest: EvalRun | null = null;
+const latest = new StateCell<EvalRun | null>(null);
+export const latestRun: Readable<EvalRun | null> = latest;
 let stopAsked = false;
-const listeners = new Set<() => void>();
 
-function show(next: EvalRun): void {
-  latest = next;
-  for (const listener of listeners) listener();
-}
-
-export const latestRun = () => latest;
-export function onRunChange(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const show = (next: EvalRun): void => latest.set(next);
+/** Changes the run that is going on. */
+const change = (next: Partial<EvalRun>): void => latest.update((run) => run && { ...run, ...next });
 
 /** Ends the run after the document that Cade reads now. */
 export function stopRun(): void {
@@ -130,6 +125,7 @@ const newRun = ({ model, evalId, scope }: StartOptions, started: number): EvalRu
   total: 0,
   rows: [],
   current: "Getting the documents",
+  currentSince: started,
   error: null,
 });
 
@@ -138,7 +134,7 @@ export async function startRun(options: StartOptions): Promise<EvalRun> {
   const { kernel, model, evalId, scope } = options;
   const definition = EVALS.find((one) => one.id === evalId);
   if (!definition) throw new Error(`No eval "${evalId}"`);
-  if (latest?.status === "running") throw new Error("An eval is running. Stop it first.");
+  if (latest.get()?.status === "running") throw new Error("An eval is running. Stop it first.");
   stopAsked = false;
   const started = Date.now();
   const base = newRun(options, started);
@@ -168,26 +164,26 @@ export async function startRun(options: StartOptions): Promise<EvalRun> {
     );
     for (const [position, one] of cases.entries()) {
       if (stopAsked) break;
-      show({ ...latest!, current: one.name });
+      change({ current: one.name, currentSince: Date.now() });
       const row = await one.run({ kernel, model });
       await kernel.db.execute(
         `INSERT INTO evals.eval_rows (run_id, position, row_json) VALUES (?, ?, ?)`,
         [base.id, position, JSON.stringify(row)],
       );
-      show({ ...latest!, rows: [...latest!.rows, row], durationMs: Date.now() - started });
+      change({ rows: [...latest.get()!.rows, row], durationMs: Date.now() - started });
     }
     await end(kernel.db, stopAsked ? "stopped" : "completed", null, started);
   } catch (err) {
     await end(kernel.db, "failed", err instanceof Error ? err.message : String(err), started);
   }
-  return latest!;
+  return latest.get()!;
 }
 
 async function end(db: DbAdapter, status: RunStatus, error: string | null, started: number) {
   const durationMs = Date.now() - started;
   await db.execute(
     `UPDATE evals.eval_runs SET status = ?, error = ?, duration_ms = ? WHERE id = ?`,
-    [status, error, durationMs, latest!.id],
+    [status, error, durationMs, latest.get()!.id],
   );
-  show({ ...latest!, status, error, durationMs, current: null });
+  change({ status, error, durationMs, current: null, currentSince: null });
 }

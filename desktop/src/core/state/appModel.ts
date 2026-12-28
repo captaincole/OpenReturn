@@ -12,6 +12,7 @@ import { Conversations } from "./conversations";
 import { DatabaseWrites } from "./databaseWrites";
 import { DocumentWork } from "./documentWork";
 import { FormFills } from "./formFills";
+import { libraryOf } from "./library";
 import { Questions } from "./questions";
 import { StateCell, type Readable } from "./readable";
 import { ReturnList } from "./returnList";
@@ -58,6 +59,8 @@ export function createAppModel(
   return {
     kernel,
     store,
+    /** Names the tables of each write, for a state that a screen keeps. */
+    writes,
     returnList,
     returns,
     homeReturns,
@@ -65,6 +68,7 @@ export function createAppModel(
     conversations,
     reviews: new Reviews(store, writes),
     activity: activityOf(kernel.db, writes),
+    library: libraryOf(kernel),
     shelves,
     documentWork: new DocumentWork(kernel, store, shelf, shelves),
     questions: new Questions(store, writes),

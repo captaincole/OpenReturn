@@ -64,7 +64,7 @@ const progress = (from: number) =>
   browser.executeAsync((seen: number, done: (run: EvalRun | null) => void) => {
     const runs = "/evals/runs.ts";
     void import(runs).then(({ latestRun }) => {
-      const run = latestRun() as EvalRun | null;
+      const run = latestRun.get() as EvalRun | null;
       done(run && { ...run, rows: run.rows.slice(seen) });
     });
   }, from);
