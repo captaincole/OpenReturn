@@ -25,6 +25,8 @@ export interface QuickJumpActions {
   write(query: string): void;
   goTo(section: NavSection): void;
   openForm(formId: string): void;
+  /** The documents of the library, where the passages are. */
+  openDocuments(): void;
   close(): void;
 }
 
@@ -103,6 +105,10 @@ export function quickJump(
       openForm(formId) {
         nav.selectedForm.set(formId);
         goTo("forms");
+      },
+      openDocuments() {
+        goTo("library");
+        nav.libraryTab.set("corpus");
       },
       close,
     },

@@ -124,7 +124,7 @@ export function CommandPalette({ model, nav }: { model: AppModel; nav: Navigatio
         <div className="max-h-[460px] overflow-y-auto p-2">
           <ViewCommands screens={state.screens} onPick={actions.goTo} />
           <FormCommands forms={state.forms} onPick={actions.openForm} />
-          <LibraryHits hits={state.hits} onPick={() => actions.goTo("library")} />
+          <LibraryHits hits={state.hits} onPick={actions.openDocuments} />
         </div>
       </div>
     </div>

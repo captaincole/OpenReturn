@@ -1,5 +1,5 @@
 import type { CorpusLibrary } from "../../kernel/types";
-import type { LibraryTab } from "../../viewModels/libraryScreen";
+import type { LibraryTab } from "../../viewModels/navigation";
 
 export function LibraryTabs(props: {
   counts: Record<CorpusLibrary, number>;
@@ -8,10 +8,10 @@ export function LibraryTabs(props: {
 }) {
   const { counts, open } = props;
   const tabs: [LibraryTab, string][] = [
+    ["graph", "Form graph"],
     ["corpus", `IRS and FTB (${counts.corpus})`],
     ["law:federal", `Federal law (${counts["law:federal"]})`],
     ["law:CA", `California law (${counts["law:CA"]})`],
-    ["graph", "Form graph"],
   ];
   return (
     <div
