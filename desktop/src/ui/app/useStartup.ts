@@ -5,7 +5,6 @@ import { connectCade } from "../../core/cade";
 import {
   DEFAULT_DESKTOP_SETTINGS,
   type DesktopSettings,
-  type FilingRecord,
   type FilingStore,
 } from "../../core/filingStore";
 import type { CorpusStatus, DesktopKernel } from "../../kernel/types";
@@ -31,13 +30,9 @@ async function withKeyFromEnvironment(
 
 export type Startup = ReturnType<typeof useStartup>;
 
-/** Both callbacks must keep their identity: a new one starts the app again. */
-export function useStartup(
-  services: AppServices,
-  onSettings: (settings: DesktopSettings) => void,
-  onReturns: (filings: FilingRecord[]) => void,
-) {
-  const { kernel, store, engineClient, cardEngine } = services;
+/** The callback must keep its identity: a new one starts the app again. */
+export function useStartup(services: AppServices, onSettings: (settings: DesktopSettings) => void) {
+  const { model, kernel, store, engineClient, cardEngine } = services;
   const [startupError, setStartupError] = useState<string | null>(null);
   const [corpusStatus, setCorpusStatus] = useState<CorpusStatus | null>(null);
 
@@ -47,17 +42,16 @@ export function useStartup(
       await connectCade(kernel);
       setFormFiller(cardEngine.fillForCade);
       await store.deleteEvalReturns();
-      const [loadedSettings, status, existingFilings] = await Promise.all([
+      const [loadedSettings, status] = await Promise.all([
         store.loadSettings().catch(() => DEFAULT_DESKTOP_SETTINGS),
         kernel.corpus.status().catch(() => null),
-        store.listFilings(),
+        model.returnList.load(),
       ]);
       if (!active) return;
       const startSettings = await withKeyFromEnvironment(kernel, store, loadedSettings);
       if (!active) return;
       onSettings(startSettings);
       setCorpusStatus(status);
-      onReturns(existingFilings);
     })().catch((err: unknown) => {
       if (active) setStartupError(err instanceof Error ? err.message : String(err));
     });
@@ -66,7 +60,7 @@ export function useStartup(
       engineClient.terminate();
       cardEngine.terminate();
     };
-  }, [kernel, store, engineClient, cardEngine, onSettings, onReturns]);
+  }, [model, kernel, store, engineClient, cardEngine, onSettings]);
 
   async function refreshCorpusStatus() {
     setCorpusStatus(await kernel.corpus.status().catch(() => null));

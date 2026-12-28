@@ -1,6 +1,7 @@
 import type { OpenQuestionRecord } from "../../core/filingStore";
 import type { PlanItem } from "../../core/memory";
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
+import type { InspectorState } from "../../viewModels/inspector";
 import { formatMoney } from "../format";
 
 function LiveTaxPicture({ summary }: { summary: EngineEvaluationSummary | null }) {
@@ -189,13 +190,8 @@ function ActiveQuestions({ activeQuestions }: { activeQuestions: OpenQuestionRec
 }
 
 /** Default Inspector (Cade Chat / Deductions): Live Tax Picture + Plan + Pending */
-export function ReturnInspector(props: {
-  summary: EngineEvaluationSummary | null;
-  plan: PlanItem[];
-  openQuestions: OpenQuestionRecord[];
-}) {
-  const { summary, plan, openQuestions } = props;
-  const activeQuestions = openQuestions.filter((question) => question.status === "open");
+export function ReturnInspector(props: { shown: Extract<InspectorState, { kind: "return" }> }) {
+  const { summary, plan, openQuestions } = props.shown;
   return (
     <>
       <LiveTaxPicture summary={summary} />
@@ -208,7 +204,7 @@ export function ReturnInspector(props: {
 
       {summary && summary.notHandled.length > 0 && <WhyNoResult notHandled={summary.notHandled} />}
 
-      {activeQuestions.length > 0 && <ActiveQuestions activeQuestions={activeQuestions} />}
+      {openQuestions.length > 0 && <ActiveQuestions activeQuestions={openQuestions} />}
     </>
   );
 }

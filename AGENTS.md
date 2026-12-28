@@ -113,11 +113,12 @@ The app follows MVVM (Model–View–ViewModel) with a one-way data flow: state 
 | Layer | Folder in `desktop/src/` | Its job | It never |
 | --- | --- | --- | --- |
 | Model | `core/` (its live state is in `core/state/`), `engine/`, `kernel/` | keeps what is saved, and runs every work that takes time | imports a view model, a view or React |
-| View model | `viewModels/`, one file per screen | joins the Model's state into what one screen shows, and takes its actions | imports React, waits for work, or keeps a result |
+| View model | `viewModels/`, one file per screen or panel | joins the Model's state into what one screen shows, and takes its actions | imports React, waits for work, or keeps a result |
 | View | `ui/` | draws the state and sends actions; keeps only what the eye needs (a scroll position, an open menu) | calls the database, the engine or Cade |
 
 - **Work that takes time belongs to the Model,** under the name of its return and its form or conversation (`core/state/formFills.ts`, `conversations.ts`, `documentWork.ts`, `questions.ts`, `studies.ts`). A view model lives as long as its screen, so work in it ends up nowhere, or in the wrong place. If you want to ask "is this still open?" after an `await`, the work is in the wrong layer. When a screen must open what the work makes, the Model gives an id at once (`Questions.ask`, `Studies.add`), and the view model opens that id.
 - **A write announces itself.** The Model's database names the table of each write (`core/state/databaseWrites.ts`), and the return on the screen is read again. Do not pass a refresh callback. A new table that a return is read from goes in `TABLES` of `core/state/returnStates.ts`; any other saved state is a `savedState` that names its tables (`core/state/rereading.ts`).
+- **Which returns there are, and which one is open, is `core/state/returnList.ts`.** Where the person is (the screen, the open form, the selected decision) is `viewModels/navigation.ts`; it lives as long as the window, and a view model gets it when a screen leads to another.
 - **A request to the engine carries its return.** The worker remembers none.
 - **State is a `StateCell`, or `derived` from others** (`core/state/readable.ts`), and a new value replaces the old one. `ui/useViewModel.ts` is the only file that connects it to React.
 - **Test a view model in Node** (`desktop/tests/<screen>Screen.test.ts`, with `tests/support/appModel.ts`). One with slow work has this test: begin the work, open something else, end the work, and look where the result is. A window test is for what needs a real window.

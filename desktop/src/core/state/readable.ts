@@ -47,13 +47,24 @@ export function following<S, T>(
   source: Readable<S>,
   choose: (value: S) => Readable<T>,
 ): Readable<T> {
+  let chosen: { by: S; readable: Readable<T> } | null = null;
+  const readableNow = () => {
+    const by = source.get();
+    if (!chosen || !Object.is(chosen.by, by)) chosen = { by, readable: choose(by) };
+    return chosen.readable;
+  };
   return {
-    get: () => choose(source.get()).get(),
+    get: () => readableNow().get(),
     subscribe(listener) {
-      let stop = choose(source.get()).subscribe(listener);
+      let followed = readableNow();
+      let stop = followed.subscribe(listener);
       const stopSource = source.subscribe(() => {
-        stop();
-        stop = choose(source.get()).subscribe(listener);
+        const next = readableNow();
+        if (next !== followed) {
+          stop();
+          followed = next;
+          stop = next.subscribe(listener);
+        }
         listener();
       });
       return () => {
@@ -63,6 +74,10 @@ export function following<S, T>(
     },
   };
 }
+
+/** The values of a list of readables, as one list. */
+export const together = <T>(readables: Readable<T>[]): Readable<T[]> =>
+  derived<T[], T[]>(readables as never, (...values) => values);
 
 /** A value made from others. It is made again only when one of them changed. */
 export function derived<Values extends unknown[], T>(

@@ -7,14 +7,16 @@ import type { DesktopKernel } from "../../kernel/types";
 import { DocumentShelf } from "../documentShelf";
 import { FilingStore, type FilingRecord } from "../filingStore";
 import type { ModelConfig } from "../llm";
+import { activityOf } from "./activity";
 import { Conversations } from "./conversations";
 import { DatabaseWrites } from "./databaseWrites";
 import { DocumentWork } from "./documentWork";
 import { FormFills } from "./formFills";
 import { Questions } from "./questions";
 import { StateCell, type Readable } from "./readable";
-import { savedState } from "./rereading";
+import { ReturnList } from "./returnList";
 import { ReturnStates, type Evaluator } from "./returnStates";
+import { Reviews } from "./reviews";
 import { ShelfStates } from "./shelfStates";
 import { Studies } from "./studies";
 
@@ -39,11 +41,15 @@ export type AppModel = ReturnType<typeof createAppModel>;
 export function createAppModel(
   hostKernel: DesktopKernel,
   engine: Evaluator & Pick<ProtectedEngineClient, "fillForms">,
+  /** Computes the returns on Home, so the open return does not wait for them. */
+  homeEngine: Evaluator = engine,
 ) {
   const writes = new DatabaseWrites();
   const kernel: DesktopKernel = { ...hostKernel, db: writes.watch(hostKernel.db) };
   const store = new FilingStore(kernel);
+  const returnList = new ReturnList(store, writes);
   const returns = new ReturnStates(store, engine, writes);
+  const homeReturns = new ReturnStates(store, homeEngine, writes);
   const fills = new FormFills(kernel, store, engine);
   const conversations = new Conversations(kernel, store);
   const shelf = new DocumentShelf(kernel);
@@ -52,17 +58,13 @@ export function createAppModel(
   return {
     kernel,
     store,
+    returnList,
     returns,
+    homeReturns,
     fills,
     conversations,
-    /** Every return on this computer, the demo user's too. */
-    filings: savedState<FilingRecord[]>({
-      what: "list of returns",
-      writes,
-      tables: ["filings", "filing_members", "users"],
-      nothing: [],
-      read: () => store.listFilings(),
-    }).state,
+    reviews: new Reviews(store, writes),
+    activity: activityOf(kernel.db, writes),
     shelves,
     documentWork: new DocumentWork(kernel, store, shelf, shelves),
     questions: new Questions(store, writes),
@@ -74,8 +76,10 @@ export function createAppModel(
         await store.deleteFiling(filing.id);
       } finally {
         returns.forget(filing);
+        homeReturns.forget(filing);
         fills.forget(filing.id);
         conversations.forget(filing.id);
+        await returnList.forget(filing);
       }
     },
   };

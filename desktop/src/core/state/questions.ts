@@ -8,7 +8,7 @@ import type { AskThreadRecord, FilingStore } from "../filingStore";
 import { modelErrorText } from "../modelErrorText";
 import type { DatabaseWrites } from "./databaseWrites";
 import { StateCell, type Readable } from "./readable";
-import { savedState, type Saved } from "./rereading";
+import { savedByKey, savedState, type Saved } from "./rereading";
 
 export interface RunningQuestion {
   threadId: string;
@@ -34,13 +34,19 @@ export class Questions {
 
   private readonly runningCell = new StateCell<RunningQuestion | null>(null);
   private readonly problemCell = new StateCell<Readonly<Record<string, string>>>({});
-  private readonly turns = new Map<string, Saved<AskTurn[]>>();
+  private readonly turnsOf: (threadId: string) => Saved<AskTurn[]>;
   private readonly noTurns = new StateCell<AskTurn[]>([]);
 
-  constructor(
-    store: FilingStore,
-    private readonly writes: DatabaseWrites,
-  ) {
+  constructor(store: FilingStore, writes: DatabaseWrites) {
+    this.turnsOf = savedByKey((threadId) =>
+      savedState<AskTurn[]>({
+        what: "answers",
+        writes,
+        tables: ["ask_turns"],
+        nothing: [],
+        read: async () => (await readAskThread(threadId))?.turns ?? [],
+      }),
+    );
     this.running = this.runningCell;
     this.problems = this.problemCell;
     this.threads = savedState<AskThreadRecord[]>({
@@ -86,19 +92,5 @@ export class Questions {
     } finally {
       this.runningCell.set(null);
     }
-  }
-
-  private turnsOf(threadId: string): Saved<AskTurn[]> {
-    const known = this.turns.get(threadId);
-    if (known) return known;
-    const turns = savedState<AskTurn[]>({
-      what: "answers",
-      writes: this.writes,
-      tables: ["ask_turns"],
-      nothing: [],
-      read: async () => (await readAskThread(threadId))?.turns ?? [],
-    });
-    this.turns.set(threadId, turns);
-    return turns;
   }
 }
