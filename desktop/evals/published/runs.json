@@ -1,0 +1,241 @@
+[
+  {
+    "evalId": "ingest",
+    "model": "anthropic/claude-haiku-5-5",
+    "scope": "short",
+    "startedAt": "2026-12-24T22:02:43Z",
+    "durationMs": 135400,
+    "rows": [
+      {
+        "id": "marcus/02-marcus-1099-wealthfront.pdf 1",
+        "name": "1099-INT · marcus/02-marcus-1099-wealthfront.pdf",
+        "share": 1,
+        "seconds": 7.6,
+        "wrong": []
+      },
+      {
+        "id": "marcus/03-marcus-1099-schwab.pdf 1",
+        "name": "Consolidated 1099 · marcus/03-marcus-1099-schwab.pdf",
+        "share": 1,
+        "seconds": 12.7,
+        "wrong": []
+      },
+      {
+        "id": "jordan/01-example-corp-w2.pdf 1",
+        "name": "W-2 · jordan/01-example-corp-w2.pdf",
+        "share": 1,
+        "seconds": 5.9,
+        "wrong": []
+      },
+      {
+        "id": "jordan/03-example-broker-stock-plan-1099.pdf 1",
+        "name": "1099-B · jordan/03-example-broker-stock-plan-1099.pdf",
+        "share": 1,
+        "seconds": 9.9,
+        "wrong": []
+      },
+      {
+        "id": "jordan/05-example-exchange-1099-da.pdf 1",
+        "name": "1099-DA · jordan/05-example-exchange-1099-da.pdf",
+        "share": 1,
+        "seconds": 7.3,
+        "wrong": []
+      },
+      {
+        "id": "jordan/06-example-exchange-1099-misc.pdf 1",
+        "name": "1099-MISC · jordan/06-example-exchange-1099-misc.pdf",
+        "share": 1,
+        "seconds": 5.1,
+        "wrong": []
+      },
+      {
+        "id": "jordan/09-example-hsa-1099-sa.pdf 1",
+        "name": "1099-SA · jordan/09-example-hsa-1099-sa.pdf",
+        "share": 1,
+        "seconds": 3.6,
+        "wrong": []
+      },
+      {
+        "id": "carter/01-liberty-trust-1099-r-code-q.pdf 1",
+        "name": "1099-R · carter/01-liberty-trust-1099-r-code-q.pdf",
+        "share": 0.8571428571428571,
+        "seconds": 5.6,
+        "wrong": [
+          {
+            "expected": 0,
+            "field": "box4",
+            "got": null,
+            "ok": false
+          }
+        ]
+      },
+      {
+        "id": "carter/03-example-reit-fund-1099-div.pdf 1",
+        "name": "1099-DIV · carter/03-example-reit-fund-1099-div.pdf",
+        "share": 1,
+        "seconds": 3.6,
+        "wrong": []
+      },
+      {
+        "id": "carter/04-ssa-1099.pdf 1",
+        "name": "SSA-1099 · carter/04-ssa-1099.pdf",
+        "share": 1,
+        "seconds": 3.4,
+        "wrong": []
+      },
+      {
+        "id": "tara/03-household-employee-w-2-copy-d.pdf 1",
+        "name": "Household W-2 · tara/03-household-employee-w-2-copy-d.pdf",
+        "share": 1,
+        "seconds": 5.2,
+        "wrong": []
+      },
+      {
+        "id": "tara/04-bay-area-door-invoice.pdf 1",
+        "name": "Energy invoice · tara/04-bay-area-door-invoice.pdf",
+        "share": 1,
+        "seconds": 6.9,
+        "wrong": []
+      },
+      {
+        "id": "tcb-us-006/02-poker-club-w2g.pdf 1",
+        "name": "W-2G · tcb-us-006/02-poker-club-w2g.pdf",
+        "share": 1,
+        "seconds": 3.9,
+        "wrong": []
+      },
+      {
+        "id": "tcb-us-006/05-metro-rides-1099-k.pdf 1",
+        "name": "1099-K · tcb-us-006/05-metro-rides-1099-k.pdf",
+        "share": 1,
+        "seconds": 6.8,
+        "wrong": []
+      },
+      {
+        "id": "tcb-ca-005/07-chase-bank-1098.pdf 1",
+        "name": "1098 · tcb-ca-005/07-chase-bank-1098.pdf",
+        "share": 1,
+        "seconds": 5.6,
+        "wrong": []
+      },
+      {
+        "id": "perrin/01-rio-grande-valley-1098-t.pdf 1",
+        "name": "1098-T · perrin/01-rio-grande-valley-1098-t.pdf",
+        "share": 1,
+        "seconds": 4.1,
+        "wrong": []
+      },
+      {
+        "id": "galad/02-foreign-income-larchmont.pdf 1",
+        "name": "Foreign income statement · galad/02-foreign-income-larchmont.pdf",
+        "share": 1,
+        "seconds": 5.9,
+        "wrong": []
+      },
+      {
+        "id": "hollis/01-1099-b-ridgeline-futures.pdf 1",
+        "name": "1099-B futures · hollis/01-1099-b-ridgeline-futures.pdf",
+        "share": 1,
+        "seconds": 4.0,
+        "wrong": []
+      },
+      {
+        "id": "ottilie/01-sunflower-hill-care-statement.pdf 1",
+        "name": "Care provider statement · ottilie/01-sunflower-hill-care-statement.pdf",
+        "share": 1,
+        "seconds": 3.9,
+        "wrong": []
+      },
+      {
+        "id": "thaddeus/03-evergreen-ma-1099-sa-code-1.pdf 1",
+        "name": "1099-SA · thaddeus/03-evergreen-ma-1099-sa-code-1.pdf",
+        "share": 1,
+        "seconds": 5.3,
+        "wrong": []
+      },
+      {
+        "id": "thaddeus/05-mount-rainier-1099-ltc.pdf 1",
+        "name": "1099-LTC · thaddeus/05-mount-rainier-1099-ltc.pdf",
+        "share": 1,
+        "seconds": 5.1,
+        "wrong": []
+      },
+      {
+        "id": "min/01-schedule-k1-baerlon-bindery.pdf 1",
+        "name": "Schedule K-1 (Form 1120-S) · min/01-schedule-k1-baerlon-bindery.pdf",
+        "share": 1,
+        "seconds": 6.1,
+        "wrong": []
+      },
+      {
+        "id": "mat/01-schedule-k1-shandalle-family-trust.pdf 1",
+        "name": "Schedule K-1 (Form 1041) · mat/01-schedule-k1-shandalle-family-trust.pdf",
+        "share": 1,
+        "seconds": 7.9,
+        "wrong": []
+      }
+    ]
+  },
+  {
+    "evalId": "prior-year",
+    "model": "anthropic/claude-haiku-5-5",
+    "scope": "full",
+    "startedAt": "2026-12-24T21:21:56Z",
+    "durationMs": 214400,
+    "rows": [
+      {
+        "id": "alex-smoke",
+        "name": "alex-smoke · 8 pages · 28 of 28 lines",
+        "share": 1.0,
+        "seconds": 24.7,
+        "wrong": []
+      },
+      {
+        "id": "tcb-us-010-2024",
+        "name": "tcb-us-010-2024 · 2 pages · 3 of 3 lines",
+        "share": 1.0,
+        "seconds": 7.2,
+        "wrong": []
+      },
+      {
+        "id": "porter-politician",
+        "name": "porter-politician · 10 pages · 35 of 35 lines",
+        "share": 1.0,
+        "seconds": 28.1,
+        "wrong": []
+      },
+      {
+        "id": "mahan-politician",
+        "name": "mahan-politician · 17 pages · 42 of 42 lines",
+        "share": 1.0,
+        "seconds": 30.9,
+        "wrong": []
+      },
+      {
+        "id": "becerra-2024",
+        "name": "becerra-2024 · 34 pages · 37 of 39 lines",
+        "share": 0.9487179487179487,
+        "seconds": 50.2,
+        "wrong": [
+          {
+            "field": "sched1.line1",
+            "expected": 1443,
+            "got": null
+          },
+          {
+            "field": "sched1.line3",
+            "expected": 151711,
+            "got": null
+          }
+        ]
+      },
+      {
+        "id": "hilton-2024",
+        "name": "hilton-2024 · 113 pages · 43 of 43 lines",
+        "share": 1.0,
+        "seconds": 73.3,
+        "wrong": []
+      }
+    ]
+  }
+]

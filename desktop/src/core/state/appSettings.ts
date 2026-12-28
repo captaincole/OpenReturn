@@ -16,7 +16,7 @@ import {
   type DesktopSettings,
 } from "../desktopSettings";
 import type { ModelConfig } from "../llm";
-import { cadeModelOf, judgeModelOf, PROVIDERS } from "../modelConfig";
+import { cadeModelOf, connectedModelsOf, judgeModelOf, PROVIDERS } from "../modelConfig";
 import { modelErrorText } from "../modelErrorText";
 import { StateCell, type Readable } from "./readable";
 
@@ -87,6 +87,8 @@ export class AppSettings {
     ready: true,
     canonReady: false,
   });
+  /** Every model that can answer now. */
+  readonly connectedModels = new StateCell<ModelConfig[]>([]);
   /** Canon's model while it can answer, else null. */
   readonly canonModel = new StateCell<ModelConfig | null>(null);
 
@@ -231,6 +233,7 @@ export class AppSettings {
       ready: this.canUse(settings.provider),
       canonReady,
     });
+    this.connectedModels.set(connectedModelsOf(settings, (provider) => this.canUse(provider)));
     const canon = canonReady ? judgeModelOf(settings) : null;
     if (JSON.stringify(canon) !== JSON.stringify(this.canonModel.get())) this.canonModel.set(canon);
   }

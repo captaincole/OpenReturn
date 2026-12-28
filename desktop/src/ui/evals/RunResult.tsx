@@ -1,4 +1,5 @@
 /* What one run gave: its score, the document Cade reads now, and each document's misses. */
+import { useState } from "react";
 import { scoreOf, type EvalRow, type EvalRun } from "../../../evals/types";
 import { useElapsedSeconds } from "../useElapsedSeconds";
 import { PANEL, percent, SECONDARY, shareColor, TERTIARY, valueText } from "./evalText";
@@ -42,12 +43,34 @@ function DocumentRow(props: { row: EvalRow }) {
   );
 }
 
+/* What went wrong is what a person looks for: the documents that are all right wait for a click. */
+function DocumentRows({ rows }: { rows: EvalRow[] }) {
+  const [showAll, setShowAll] = useState(false);
+  const worstFirst = [...rows].sort((left, right) => (left.share ?? -1) - (right.share ?? -1));
+  const perfect = rows.filter((row) => row.share === 1).length;
+  const shown = showAll ? worstFirst : worstFirst.filter((row) => row.share !== 1);
+  return (
+    <div className="rounded-xl border" style={PANEL}>
+      {shown.map((row) => (
+        <DocumentRow key={row.id} row={row} />
+      ))}
+      {perfect > 0 && (
+        <button
+          onClick={() => setShowAll(!showAll)}
+          className="w-full px-4 py-2.5 text-left text-[13.5px] font-medium hover:underline"
+          style={{ color: "var(--accent-fg)" }}
+        >
+          {showAll ? "Show only the mistakes" : `Show the ${perfect} with every value right`}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function RunResult(props: { run: EvalRun; onStop: () => void }) {
   const { run } = props;
   const score = scoreOf(run.rows);
   const seconds = useElapsedSeconds(run.currentSince);
-  /* What went wrong is what a person looks for. */
-  const rows = [...run.rows].sort((left, right) => (left.share ?? -1) - (right.share ?? -1));
   return (
     <div className="space-y-4" data-testid="eval-run">
       <div className="grid grid-cols-4 gap-3">
@@ -74,13 +97,7 @@ export function RunResult(props: { run: EvalRun; onStop: () => void }) {
           {run.error}
         </div>
       )}
-      {rows.length > 0 && (
-        <div className="rounded-xl border" style={PANEL}>
-          {rows.map((row) => (
-            <DocumentRow key={row.id} row={row} />
-          ))}
-        </div>
-      )}
+      {run.rows.length > 0 && <DocumentRows rows={run.rows} />}
     </div>
   );
 }

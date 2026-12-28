@@ -38,6 +38,7 @@ describe("the models of a command", () => {
     const args = ["ingest", "--full", "--runs=3", "--only=alex", "--out=x"];
     const options = optionsFromArgs(args, () => "default");
     expect(options).toMatchObject({ evalId: "ingest", scope: "full", filter: "alex", outDir: "x" });
+    expect(options.publish).toBe(false);
     expect(options.models[0].runs).toBe(3);
   });
 });

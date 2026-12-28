@@ -1,5 +1,5 @@
 /* The page of one eval: start it, read a run, and choose an earlier run. */
-import { scoreOf, type EvalRun, type EvalScope } from "../../../evals/types";
+import { scoreOf, type EvalRun } from "../../../evals/types";
 import type {
   EvalsScreenActions,
   EvalsScreenState,
@@ -9,6 +9,7 @@ import {
   dateOf,
   duration,
   HEADING,
+  madeBy,
   PANEL,
   percent,
   SECONDARY,
@@ -17,19 +18,69 @@ import {
 } from "./evalText";
 import { RunResult } from "./RunResult";
 
-function StartRun(props: {
-  definition: EvalSummary["definition"];
-  running: EvalRun | null;
-  modelReady: boolean;
-  onStart: (scope: EvalScope) => void;
+/* The model of the next run. Settings connects another one. */
+function ModelChoice(props: {
+  models: string[];
+  chosen: string | null;
+  onChoose: (name: string) => void;
   onOpenSettings: () => void;
 }) {
-  const { definition, running, modelReady } = props;
+  const { models, chosen } = props;
+  const settings = (words: string) => (
+    <button
+      onClick={props.onOpenSettings}
+      className="font-medium hover:underline"
+      style={{ color: "var(--accent-fg)" }}
+    >
+      {words}
+    </button>
+  );
+  if (chosen === null)
+    return (
+      <p className="mb-3 text-[13.5px]" style={SECONDARY}>
+        A run needs a model. {settings("Connect one in Settings")}
+      </p>
+    );
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-3 text-[13.5px]">
+      <label className="flex items-center gap-2.5">
+        Model
+        <select
+          value={chosen}
+          onChange={(event) => props.onChoose(event.target.value)}
+          className="desktop-input"
+        >
+          {models.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </label>
+      {settings("Connect another in Settings")}
+      <span style={TERTIARY}>
+        A run costs model calls. It goes on while you use another screen.
+      </span>
+    </div>
+  );
+}
+
+function StartRun(props: {
+  definition: EvalSummary["definition"];
+  state: EvalsScreenState;
+  actions: EvalsScreenActions;
+}) {
+  const { definition, actions } = props;
+  const { running, models, model } = props.state;
   return (
     <section>
       <h2 className={`${HEADING} mb-3`} style={TERTIARY}>
-        Start a run
+        Start your own run
       </h2>
+      <ModelChoice
+        models={models}
+        chosen={model}
+        onChoose={actions.useModel}
+        onOpenSettings={actions.openSettings}
+      />
       <div className="grid grid-cols-2 gap-3">
         {(["short", "full"] as const).map((scope) => (
           <div
@@ -46,8 +97,8 @@ function StartRun(props: {
               </div>
             </div>
             <button
-              onClick={() => props.onStart(scope)}
-              disabled={running !== null || !modelReady}
+              onClick={() => actions.start(scope)}
+              disabled={running !== null || model === null}
               className={`desktop-btn shrink-0 ${scope === "short" ? "desktop-btn-primary" : ""}`}
             >
               Start {scope} run
@@ -55,18 +106,6 @@ function StartRun(props: {
           </div>
         ))}
       </div>
-      {!modelReady && (
-        <p className="mt-2.5 text-[13.5px]" style={SECONDARY}>
-          A run needs a model.{" "}
-          <button
-            onClick={props.onOpenSettings}
-            className="font-medium hover:underline"
-            style={{ color: "var(--accent-fg)" }}
-          >
-            Connect one in Settings
-          </button>
-        </p>
-      )}
       {running && running.evalId !== definition.id && (
         <p className="mt-2.5 text-[13.5px]" style={SECONDARY}>
           Another eval is running. One runs at a time.
@@ -100,7 +139,7 @@ function RunList(props: {
             >
               <span>{dateOf(run)}</span>
               <span className="truncate" style={SECONDARY}>
-                {run.model}
+                {run.model}, {madeBy(run)}
               </span>
               <span style={SECONDARY}>
                 {STATUS_WORDS[run.status]} · {run.rows.length} of {run.total}
@@ -112,7 +151,7 @@ function RunList(props: {
             <button
               onClick={() => props.onDelete(run.id)}
               disabled={run.status === "running"}
-              className="desktop-btn h-7 px-2 text-[12px]"
+              className={`desktop-btn h-7 px-2 text-[12px] ${run.published ? "invisible" : ""}`}
             >
               Remove
             </button>
@@ -129,7 +168,7 @@ export function EvalPage(props: {
   actions: EvalsScreenActions;
 }) {
   const { definition, runs } = props.open;
-  const { shown, running, modelReady } = props.state;
+  const { shown } = props.state;
   const { actions } = props;
   return (
     <div className="space-y-8">
@@ -147,23 +186,17 @@ export function EvalPage(props: {
         </p>
       </div>
 
-      <StartRun
-        definition={definition}
-        running={running}
-        modelReady={modelReady}
-        onStart={actions.start}
-        onOpenSettings={actions.openSettings}
-      />
-
       {shown && (
         <section>
           <h2 className={`${HEADING} mb-3`} style={TERTIARY}>
             {STATUS_WORDS[shown.status]} · {dateOf(shown)} · {shown.model}
-            {shown.durationMs > 0 && ` · ${duration(shown.durationMs)}`}
+            {shown.durationMs > 0 && ` · ${duration(shown.durationMs)}`} · {madeBy(shown)}
           </h2>
           <RunResult run={shown} onStop={actions.stop} />
         </section>
       )}
+
+      <StartRun definition={definition} state={props.state} actions={actions} />
 
       {runs.length > 0 && (
         <RunList runs={runs} shownId={shown?.id} onPick={actions.pick} onDelete={actions.remove} />

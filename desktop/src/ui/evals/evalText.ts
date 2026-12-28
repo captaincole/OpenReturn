@@ -20,6 +20,7 @@ export const dateOf = (run: EvalRun) =>
   new Date(run.startedAt).toLocaleString("en-US", {
     month: "short",
     day: "numeric",
+    year: "numeric",
     hour: "numeric",
     minute: "2-digit",
   });
@@ -30,6 +31,9 @@ export const STATUS_WORDS: Record<EvalRun["status"], string> = {
   stopped: "Stopped",
   failed: "Failed",
 };
+
+/** Who made a run: a person on this computer, or the project. */
+export const madeBy = (run: EvalRun) => (run.published ? "by the OpenReturn project" : "by you");
 
 export function shareColor(share: number | null): string {
   if (share === null) return "var(--danger-fg)";

@@ -2,8 +2,10 @@
  * The evals: a list, and a page for each one with its runs. Only the lazy screen of the evals
  * imports this file, so a build has neither the evals nor their documents.
  */
+import { PUBLISHED_RUNS } from "../../evals/published";
 import { deleteRun, EVALS, latestRun, listRuns, startRun, stopRun } from "../../evals/runs";
 import type { EvalDefinition, EvalRun, EvalScope } from "../../evals/types";
+import { modelName } from "../core/modelConfig";
 import type { AppModel } from "../core/state/appModel";
 import { derived, StateCell } from "../core/state/readable";
 import { savedState } from "../core/state/rereading";
@@ -22,14 +24,16 @@ export interface EvalsScreenState {
   /** The run that the page shows: the one that the person picked, or the newest. */
   shown: EvalRun | null;
   running: EvalRun | null;
-  /** "anthropic/claude-haiku-5-5" */
-  modelName: string;
-  modelReady: boolean;
+  /** The models that are connected, such as "anthropic/claude-haiku-5-5". */
+  models: string[];
+  /** The one that the next run uses; null when none is connected. */
+  model: string | null;
 }
 
 export interface EvalsScreenActions {
   open(evalId: string): void;
   close(): void;
+  useModel(name: string): void;
   start(scope: EvalScope): void;
   stop(): void;
   pick(runId: string): void;
@@ -39,9 +43,16 @@ export interface EvalsScreenActions {
 
 type RunsByEval = Readonly<Record<string, EvalRun[]>>;
 
-/* The run that is going on is newer than what is stored of it. */
+const newestFirst = (left: EvalRun, right: EvalRun) =>
+  Date.parse(right.startedAt) - Date.parse(left.startedAt);
+
+/*
+ * The runs of this computer, and the ones that the project committed. The run that is going on
+ * is newer than what is stored of it.
+ */
 function runsOf(evalId: string, stored: RunsByEval, latest: EvalRun | null): EvalRun[] {
-  const runs = stored[evalId] ?? [];
+  const published = PUBLISHED_RUNS.filter((run) => run.evalId === evalId);
+  const runs = [...(stored[evalId] ?? []), ...published].sort(newestFirst);
   const isNewer = latest?.evalId === evalId && (latest.status === "running" || latest.total === 0);
   return isNewer ? [latest, ...runs.filter((run) => run.id !== latest.id)] : runs;
 }
@@ -59,17 +70,28 @@ const storedRuns = ({ kernel, writes }: AppModel) =>
     },
   }).state;
 
+/* The model of the next run: the one that the person chose, and Cade's until then. */
+function nextModel({ appSettings }: AppModel) {
+  const name = new StateCell<string | null>(null);
+  const model = derived(
+    [appSettings.connectedModels, name],
+    (models, wanted) => models.find((one) => modelName(one) === wanted) ?? models.at(0) ?? null,
+  );
+  return { model, choose: name.set };
+}
+
 export function evalsScreen(
   model: AppModel,
   nav: Navigation,
 ): ViewModel<EvalsScreenState, EvalsScreenActions> {
-  const { kernel, connection } = model;
+  const { kernel, appSettings } = model;
   const picked = new StateCell<string | null>(null);
   const stored = storedRuns(model);
+  const next = nextModel(model);
 
   const state = derived(
-    [stored, latestRun, nav.openEval, picked, connection],
-    (saved, latest, openId, pickedId, { cadeModel, ready }): EvalsScreenState => {
+    [stored, latestRun, nav.openEval, picked, appSettings.connectedModels, next.model],
+    (saved, latest, openId, pickedId, models, chosen): EvalsScreenState => {
       const evals = EVALS.map((definition) => ({
         definition,
         runs: runsOf(definition.id, saved, latest),
@@ -80,8 +102,8 @@ export function evalsScreen(
         open,
         shown: open?.runs.find((run) => run.id === pickedId) ?? open?.runs[0] ?? null,
         running: latest?.status === "running" ? latest : null,
-        modelName: cadeModel ? `${cadeModel.provider}/${cadeModel.model}` : "the model",
-        modelReady: ready,
+        models: models.map(modelName),
+        model: chosen && modelName(chosen),
       };
     },
   );
@@ -96,12 +118,13 @@ export function evalsScreen(
       open: show,
       close: () => show(null),
       start(scope) {
-        const { cadeModel } = connection.get();
+        const chosen = next.model.get();
         const evalId = nav.openEval.get();
-        if (!cadeModel || !evalId || state.get().running) return;
+        if (!chosen || !evalId || state.get().running) return;
         picked.set(null);
-        void startRun({ kernel, model: cadeModel, evalId, scope });
+        void startRun({ kernel, model: chosen, evalId, scope });
       },
+      useModel: next.choose,
       stop: stopRun,
       pick: picked.set,
       remove: (runId) => void deleteRun(kernel.db, runId),
