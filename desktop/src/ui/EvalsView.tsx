@@ -8,7 +8,7 @@ import type { AppModel } from "../core/state/appModel";
 import { evalsScreen, type EvalSummary } from "../viewModels/evalsScreen";
 import type { Navigation } from "../viewModels/navigation";
 import { EvalPage } from "./evals/EvalPage";
-import { dateOf, PANEL, percent, SECONDARY, TERTIARY } from "./evals/evalText";
+import { dateOf, madeBy, PANEL, percent, SECONDARY, TERTIARY } from "./evals/evalText";
 import { useViewModel } from "./useViewModel";
 
 function EvalCard(props: { shown: EvalSummary; onOpen: () => void }) {
@@ -17,7 +17,7 @@ function EvalCard(props: { shown: EvalSummary; onOpen: () => void }) {
   return (
     <button
       onClick={props.onOpen}
-      className="flex w-full items-start justify-between gap-6 rounded-2xl border p-5 text-left transition-colors hover:bg-[var(--bg-hover)]"
+      className="group flex w-full cursor-pointer items-start justify-between gap-6 rounded-2xl border p-5 text-left transition-colors hover:border-[var(--accent-fg)] hover:bg-[var(--bg-hover)]"
       style={PANEL}
     >
       <span className="min-w-0">
@@ -27,8 +27,14 @@ function EvalCard(props: { shown: EvalSummary; onOpen: () => void }) {
         </span>
         <span className="mt-2.5 block text-[13px]" style={TERTIARY}>
           {last
-            ? `${last.status === "running" ? "Running now" : `Last run ${dateOf(last)}`} · ${last.model} · ${last.rows.length} of ${last.total} documents`
+            ? `${last.status === "running" ? "Running now" : `Latest result: ${dateOf(last)}, ${madeBy(last)}`} · ${last.model} · ${last.rows.length} of ${last.total} documents`
             : "Not run yet"}
+        </span>
+        <span
+          className="mt-3 block text-[13.5px] font-medium group-hover:underline"
+          style={{ color: "var(--accent-fg)" }}
+        >
+          {last ? "See the results, or start your own run" : "Start a run"} →
         </span>
       </span>
       <span className="shrink-0 text-right">
@@ -56,9 +62,9 @@ export function EvalsView(props: { model: AppModel; nav: Navigation }) {
             <header>
               <h1 className="text-[26px] font-semibold tracking-tight">Evals</h1>
               <p className="mt-1.5 max-w-[680px] text-[14.5px] leading-relaxed" style={SECONDARY}>
-                How well {state.modelName} reads documents through this app. The taxpayers are made
-                up or public; your own returns are not used. A run costs model calls, and it goes on
-                while you use another screen.
+                How well a model reads documents through this app. The taxpayers are made up or
+                public; your own returns are not used. Open an eval to see each wrong value, or to
+                run it with a model that you connected.
               </p>
             </header>
             <div className="space-y-3">

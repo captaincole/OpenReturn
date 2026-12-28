@@ -25,6 +25,10 @@ describe("the evals", () => {
   it("have their own place in the sidebar, and a page each", async () => {
     await openScreen("Evals");
     await expect($("main").$("h1")).toHaveText("Evals");
+    await expect($("main").$("button*=Reading documents")).toHaveText(
+      expect.stringContaining("by the OpenReturn project"),
+    );
+    await screenshot("evals-list");
     await $("main").$("button*=Reading documents").click();
     await expect($("main").$("h1")).toHaveText("Reading documents");
     await screenshot("evals-page");
@@ -66,6 +70,7 @@ describe("the evals", () => {
       expect.stringContaining("should be 79000, read as 7900"),
     );
     await screenshot("evals-run");
+    /* The result of the project is in the list too, with no button to remove it. */
     await $("button=Remove").click();
     await browser.waitUntil(async () => (await runsKept()) === before);
     expect(await evalReturns()).toEqual([]);

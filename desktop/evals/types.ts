@@ -51,6 +51,8 @@ export interface EvalRun {
   /** When he began it; null when none is read. */
   currentSince: number | null;
   error: string | null;
+  /** The project committed this result: it did not run on this computer. */
+  published?: boolean;
 }
 
 /** Fetches a document that evalFiles.ts serves; null when it is not on this computer. */

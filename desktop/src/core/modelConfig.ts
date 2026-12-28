@@ -12,6 +12,8 @@ export const PROVIDERS: Array<{
   label: string;
   model: string;
   judgeModel: string;
+  /** Others that a person can pick with the same key. */
+  otherModels?: string[];
   needsKey: boolean;
 }> = [
   {
@@ -19,6 +21,7 @@ export const PROVIDERS: Array<{
     label: "Anthropic (Claude)",
     model: "claude-haiku-5-5",
     judgeModel: "claude-haiku-5-5",
+    otherModels: ["claude-sonnet-5-5", "claude-opus-5-5"],
     needsKey: true,
   },
   { id: "openai", label: "OpenAI", model: "gpt-4.1", judgeModel: "gpt-4.1-mini", needsKey: true },
@@ -64,4 +67,24 @@ export function cadeModelOf(settings: DesktopSettings): ModelConfig {
 
 export function judgeModelOf(settings: DesktopSettings): ModelConfig {
   return modelConfig(settings, settings.judgeProvider, settings.judgeModel);
+}
+
+/** "anthropic/claude-haiku-5-5" */
+export const modelName = ({ provider, model }: ModelConfig) => `${provider}/${model}`;
+
+/**
+ * The models that can answer now: those of Cade and of Canon first, then the ones that a key
+ * of this computer opens. A server of the person's own is there when Cade or Canon uses it.
+ */
+export function connectedModelsOf(
+  settings: DesktopSettings,
+  canUse: (provider: ProviderId) => boolean,
+): ModelConfig[] {
+  const inUse = [cadeModelOf(settings), judgeModelOf(settings)];
+  const byKey = PROVIDERS.filter(({ needsKey }) => needsKey).flatMap(
+    ({ id, model, judgeModel, otherModels = [] }) =>
+      [model, judgeModel, ...otherModels].map((name) => modelConfig(settings, id, name)),
+  );
+  const usable = [...inUse, ...byKey].filter(({ provider, model }) => model && canUse(provider));
+  return [...new Map(usable.map((config) => [modelName(config), config])).values()];
 }
