@@ -52,7 +52,7 @@ Work belongs to the Model, not to the screen where it began: you can leave a scr
 | Screen | What it shows |
 | --- | --- |
 | Home | Your returns, each with its refund or amount owed |
-| Documents | Your W-2s, 1099s, last year's return and other files, read once and used in each return |
+| Documents | Your W-2s, 1099s, last year's return and other files, read once. Cade looks through them and adds a file to the return you ask him in |
 | Analyze a Return | A filed return of anybody, read and explained; it never changes your own. The model you connected gets its pages once, to read them into tax facts. Your questions then send those facts, with no Social Security number, and never the file |
 | Ask the Tax Code | Canon's answers, with the quotes they stand on |
 | Reference Library | The IRS and FTB documents with their charts, the law, section by section, and the form graph: which form reads which, and how many lines are verified |

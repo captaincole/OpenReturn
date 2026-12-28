@@ -54,8 +54,8 @@ export function AddDocuments(props: {
       <div className="text-[16px] font-semibold">Add your tax documents</div>
       <p className="mt-1 text-[14px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
         Add files, or the whole folder where you keep them: W-2s, 1099s, 1098s, statements. The app
-        keeps a copy on this computer, reads each file once, and each return takes the readings of
-        its tax year.
+        keeps a copy on this computer and reads each file once. Then open a return and ask Cade to
+        add the files that belong in it.
       </p>
       <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
         <button onClick={() => pick(true)} className="desktop-btn desktop-btn-primary">

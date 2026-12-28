@@ -38,8 +38,8 @@ export function createAppModel(
   const returns = new ReturnStates(store, engine, writes);
   const homeReturns = new ReturnStates(store, homeEngine, writes);
   const fills = new FormFills(kernel, store, engine);
-  const conversations = new Conversations(kernel, store);
   const shelf = new DocumentShelf(kernel);
+  const conversations = new Conversations(kernel, store, shelf);
   const shelves = new ShelfStates(shelf, writes);
 
   return {
