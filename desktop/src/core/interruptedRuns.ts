@@ -1,9 +1,10 @@
 /*
- * A review or an Ask answer runs in the app's page, so closing the app stops it and its row
- * would say "running" forever. At startup each such row is closed: a decision goes back in
- * line for its review (review_unreached), and a question shows that it was interrupted.
+ * A review, an Ask answer or the reading of a document runs in the app's page, so closing the
+ * app stops it and its row would say "running" forever. At startup each such row is closed: a
+ * decision goes back in line for its review (review_unreached), and a question or a document
+ * shows that it was interrupted.
  */
-import { getAppDb } from "../../../cade/src/mastra/db/appDb";
+import { getAppDb } from "../../../cade/src/db/appDb";
 
 const WHY = "The app closed before this finished.";
 
@@ -22,6 +23,10 @@ export async function settleInterruptedRuns(): Promise<void> {
       {
         sql: `UPDATE ask_turns SET status = 'failed', error = ? WHERE status = 'running'`,
         args: [`${WHY} Ask again.`],
+      },
+      {
+        sql: `UPDATE shelf_documents SET status = 'failed', error = ? WHERE status = 'reading'`,
+        args: [WHY],
       },
       {
         sql: `UPDATE trace_turns SET status = 'failed', error = ? WHERE status = 'running'`,

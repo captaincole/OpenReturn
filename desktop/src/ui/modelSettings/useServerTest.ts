@@ -18,8 +18,8 @@ export function useServerTest(kernel: DesktopKernel, saveDraft: () => Promise<vo
 
   async function testServer(provider: OwnServer, baseUrl: string) {
     setTestResult((prev) => ({ ...prev, [provider]: "Asking the server…" }));
-    await saveDraft();
     try {
+      await saveDraft();
       const res = await kernel.llm.jsonRequest({
         provider,
         url: `${withoutTrailingSlashes(baseUrl)}/models`,

@@ -2,8 +2,8 @@
  * What a button does that Cade can do too: the button calls Cade's own tool, with the return
  * it is on. So a click and a sentence to Cade write the same facts under the same keys.
  */
-import { attachDocument } from "../../../cade/src/mastra/tools/core/attachDocument";
-import { confirmPriorYearCarryforward } from "../../../cade/src/mastra/tools/ingest/priorYearTools";
+import { attachDocument } from "../../../cade/src/tools/core/attachDocument";
+import { confirmPriorYearCarryforward } from "../../../cade/src/tools/ingest/priorYearTools";
 import { requestContextFor } from "./cade";
 import type { FilingRecord, FilingStore } from "./filingStore";
 
@@ -25,6 +25,17 @@ export function confirmUnchanged(
 ): Promise<{ recorded: string[]; skipped: { key: string; reason: string }[] }> {
   const tool = confirmPriorYearCarryforward as unknown as CadeTool;
   return runTool(filing, tool, { year: filing.taxYear, fields: [field] });
+}
+
+/** The same for a file that the person chose on a screen. */
+export async function attachFile(
+  store: FilingStore,
+  filing: FilingRecord,
+  attachmentKey: string,
+  file: File,
+): Promise<void> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  await attachToReturn(store, filing, attachmentKey, { name: file.name, type: file.type, bytes });
 }
 
 /** Stores a file and records it as one of the return's required attachments. */

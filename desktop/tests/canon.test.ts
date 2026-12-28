@@ -3,16 +3,13 @@
  * checks, over a small library and a scripted judge.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  enqueueReview,
-  retryUnreachedReviews,
-} from "../../cade/src/mastra/workflows/reviewDecision";
-import { askAnswerSchema } from "../../canon/src/mastra/workflows/ask/judges/askAnswerer";
-import { askQueriesSchema } from "../../canon/src/mastra/workflows/ask/judges/askQueryFormulator";
+import { enqueueReview, retryUnreachedReviews } from "../../cade/src/workflows/reviewDecision";
+import { askAnswerSchema } from "../../canon/src/workflows/ask/judges/askAnswerer";
+import { askQueriesSchema } from "../../canon/src/workflows/ask/judges/askQueryFormulator";
 import {
   riskAssessmentSchema,
   ruleStructuredOutputSchema,
-} from "../../canon/src/mastra/workflows/ground/schemas";
+} from "../../canon/src/workflows/ground/schemas";
 import { connectCanon } from "../src/canonHost";
 import { askQuestion, readAskThread } from "../src/core/askTurn";
 import { cadeAgent, connectCade } from "../src/core/cade";
@@ -96,6 +93,8 @@ async function openReturn(answers: Record<string, unknown>) {
 
 afterEach(() => vi.restoreAllMocks());
 
+const FIRST_QUESTION = { threadId: "thread-1", turnId: "turn-1", first: true };
+
 describe("Ask The Tax Code", () => {
   const ANSWERS = {
     namedDocuments: { queries: ["standard deduction single 2025"], namedDocuments: [] },
@@ -119,7 +118,7 @@ describe("Ask The Tax Code", () => {
     connectCanon(kernel, MODEL);
     const stages: string[] = [];
     const thread = await askQuestion({
-      threadId: null,
+      ...FIRST_QUESTION,
       question: "What is the 2025 standard deduction for a single filer?",
       jurisdictions: ["federal"],
       onStage: (words) => stages.push(words),
@@ -136,7 +135,7 @@ describe("Ask The Tax Code", () => {
     const { kernel } = await openReturn(ANSWERS);
     connectCanon(kernel, null);
     const thread = await askQuestion({
-      threadId: null,
+      ...FIRST_QUESTION,
       question: "What is the standard deduction?",
       jurisdictions: ["federal", "CA"],
       onStage: () => {},

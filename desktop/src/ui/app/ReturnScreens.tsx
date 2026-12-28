@@ -1,96 +1,55 @@
 /* The screens of the open return: its summary, both conversations, its forms and its ledger. */
 import type { FilingRecord } from "../../core/filingStore";
+import type { AppModel } from "../../core/state/appModel";
+import type { Navigation } from "../../viewModels/navigation";
+import { RETURN_SECTIONS, type NavSection } from "../../viewModels/sections";
 import { ChatWorkspace } from "../ChatWorkspace";
 import { FormsView } from "../FormsView";
 import { LedgerView } from "../LedgerView";
 import { OverviewView } from "../OverviewView";
-import type { AppServices } from "./useAppServices";
-import type { Models } from "./useModels";
-import type { Navigation } from "./useNavigation";
-import type { OpenReturn } from "./useOpenReturn";
 
+/** Each screen has the return in its key: for another return it opens again. */
 export function ReturnScreens(props: {
-  services: AppServices;
+  model: AppModel;
   nav: Navigation;
+  section: NavSection;
   filing: FilingRecord | null;
-  openReturn: OpenReturn;
-  models: Models;
-  documentsToUse: number;
 }) {
-  const { nav, filing, openReturn, models } = props;
-  const { kernel, store, engineClient } = props.services;
-  const { section, setSection } = nav;
-  const { summary, openQuestions, requestedActions } = openReturn;
-  const attachRequiredDoc = (key: string, file: File) =>
-    void openReturn.attachRequiredDoc(key, file);
-  const chatProps = {
-    kernel,
-    store,
-    summary,
-    requestedActions,
-    cadeModel: models.cadeModel,
-    judgeModel: models.judgeModel,
-    modelReady: models.modelReady,
-    onOpenSettings: () => setSection("settings"),
-    onOpenReturn: () => setSection("chat"),
-    onPlanChanged: openReturn.setPlan,
-    onStateMutated: () => openReturn.refresh(filing),
-  };
+  const { model, nav, section, filing } = props;
+  if (!RETURN_SECTIONS.includes(section)) return null;
+  if (!filing) {
+    return (
+      <div
+        className="flex h-full items-center justify-center p-12 text-[15px]"
+        style={{ color: "var(--text-secondary)" }}
+      >
+        No return is open. Start one from Home.
+      </div>
+    );
+  }
 
+  const chatProps = {
+    model,
+    filing,
+    onOpenSettings: () => nav.show("settings"),
+    onOpenReturn: () => nav.show("chat"),
+  };
   return (
     <>
       {section === "overview" && (
-        <OverviewView
-          filing={filing}
-          summary={summary}
-          openQuestions={openQuestions}
-          documentsToUse={props.documentsToUse}
-          onAttachRequiredDoc={attachRequiredDoc}
-          onNavigate={setSection}
-          onSelectForm={nav.setSelectedFormId}
-        />
+        <OverviewView key={filing.id} model={model} nav={nav} filing={filing} />
       )}
-      {section === "chat" && filing && (
-        <ChatWorkspace key={filing.id} filing={filing} conversation="return" {...chatProps} />
+      {section === "chat" && (
+        <ChatWorkspace key={`${filing.id}::return`} conversation="return" {...chatProps} />
       )}
-      {section === "deductions" && filing && (
-        <ChatWorkspace key={filing.id} filing={filing} conversation="deductions" {...chatProps} />
+      {section === "deductions" && (
+        <ChatWorkspace key={`${filing.id}::deductions`} conversation="deductions" {...chatProps} />
       )}
       {section === "forms" && (
-        <FormsView
-          kernel={kernel}
-          store={store}
-          filing={filing}
-          engineClient={engineClient}
-          summary={summary}
-          inputsChangedAt={openReturn.changedAt}
-          selectedFormId={nav.selectedFormId}
-          onSelectForm={nav.setSelectedFormId}
-          onSavedDraft={() => void openReturn.refresh(filing)}
-        />
+        <FormsView key={filing.id} model={model} filing={filing} selectedForm={nav.selectedForm} />
       )}
       {section === "ledger" && (
-        <LedgerView
-          tab={nav.ledgerTab}
-          onTab={nav.setLedgerTab}
-          kernel={kernel}
-          store={store}
-          filing={filing}
-          summary={summary}
-          facts={openReturn.facts}
-          decisions={openReturn.decisions}
-          openQuestions={openQuestions}
-          requestedActions={requestedActions}
-          documents={openReturn.documents}
-          inputsChangedAt={openReturn.changedAt}
-          onOpenDocuments={() => setSection("documents")}
-          onAttachRequiredDoc={attachRequiredDoc}
-          selectedDecisionId={nav.selectedDecisionId}
-          onSelectDecision={nav.setSelectedDecisionId}
-          onMutated={async () => {
-            await openReturn.refresh(filing);
-          }}
-        />
+        <LedgerView key={filing.id} model={model} nav={nav} filing={filing} />
       )}
     </>
   );
