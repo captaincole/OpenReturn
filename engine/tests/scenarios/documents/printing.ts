@@ -1,31 +1,9 @@
-/*
- * What the layouts with their own look share: two more typefaces, numbers the way
- * issuers print them, and text that stays inside its box.
- */
+/* What the layouts of an issuer share: numbers as issuers print them, text that stays inside its box, and the made-up line. */
 
-import { PDFFont, StandardFontEmbedder, StandardFonts } from "@cantoo/pdf-lib";
-import { alignedWidth, drawText, fmtMoney, widthOf, wrapText, type Ctx } from "./draw.js";
+import { rgb, type PDFFont } from "@cantoo/pdf-lib";
+import { PAGE_H, drawText, fmtMoney, widthOf, wrapText, type Ctx } from "./draw.js";
 
 type DrawOpts = NonNullable<Parameters<typeof drawText>[4]>;
-
-type FontName = Parameters<typeof StandardFontEmbedder.for>[0];
-
-const TYPEFACES = {
-  Courier: [StandardFonts.Courier, StandardFonts.CourierBold, StandardFonts.CourierOblique],
-  Times: [StandardFonts.TimesRoman, StandardFonts.TimesRomanBold, StandardFonts.TimesRomanItalic],
-} as const;
-
-/* The same page and recorder in another typeface. PDFDocument.embedFont() is async; this is not. */
-export function withTypeface(ctx: Ctx, typeface: keyof typeof TYPEFACES): Ctx {
-  const { doc } = ctx.page;
-  const [reg, bold, italic] = TYPEFACES[typeface].map((name) => {
-    /* The two libraries name the same 14 fonts in two enums. */
-    const embedder = StandardFontEmbedder.for(name as unknown as FontName);
-    const ref = embedder.embedIntoContext(doc.context, doc.context.nextRef());
-    return PDFFont.of(ref, doc, embedder);
-  });
-  return { ...ctx, reg, bold, italic };
-}
 
 export const moneyOrBlank = (amount: number | undefined): string =>
   amount === undefined ? "" : fmtMoney(amount);
@@ -40,13 +18,7 @@ export const maskTin = (tin: string): string => tin.replace(/\d(?=(?:\D*\d){4})/
 const SMALLEST = 4.5;
 
 /* The largest size at which the text takes no more than so many lines. Too long at 4.5 points: an error. */
-export function fitLines(
-  font: PDFFont,
-  text: string,
-  width: number,
-  size: number,
-  maxLines = 1,
-): { size: number; lines: string[] } {
+function fitLines(font: PDFFont, text: string, width: number, size: number, maxLines: number) {
   for (let trial = size; trial >= SMALLEST; trial -= 0.25) {
     const lines = wrapText(font, text, width, trial);
     if (lines.length <= maxLines && lines.every((line) => widthOf(font, line, trial) <= width))
@@ -77,31 +49,9 @@ export function drawFitted(
   return yPos + wanted - size + lines.length * (size + lineGap);
 }
 
-export interface TextPart {
-  text: string;
-  field?: string;
-}
-
-/* One string in one piece, with each part that names a field recorded on its own. `right`: x is its end. */
-export function drawParts(
-  ctx: Ctx,
-  parts: TextPart[],
-  xPos: number,
-  yPos: number,
-  { right, ...opts }: DrawOpts & { right?: boolean } = {},
-) {
-  const { size = 9 } = opts;
-  const font = opts.bold ? ctx.bold : opts.italic ? ctx.italic : ctx.reg;
-  const whole = parts.map(({ text }) => text).join("");
-  const xStart = right ? xPos - alignedWidth(font, whole, size) : xPos;
-  drawText(ctx, whole, xStart, yPos, opts);
-  const page = ctx.page.doc.getPages().indexOf(ctx.page) + 1;
-  const height = size * 0.72;
-  let xPart = xStart;
-  for (const { text, field } of parts) {
-    const width = widthOf(font, text, size);
-    if (field !== undefined && text !== "")
-      ctx.drawn?.push({ field, text, page, box: [xPart, yPos + size - height, width, height] });
-    xPart += width;
-  }
+/* The line at the foot of each page. */
+export function markAsMadeUp(ctx: Ctx) {
+  const mark = "Made-up document for software tests. Not a real person, business or tax form.";
+  for (const page of ctx.page.doc.getPages())
+    drawText({ ...ctx, page }, mark, 36, PAGE_H - 14, { size: 5, color: rgb(0.6, 0.6, 0.6) });
 }

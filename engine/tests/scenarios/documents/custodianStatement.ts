@@ -4,7 +4,8 @@
  * The samples it was compared with are in README.md.
  */
 
-import { rgb } from "@cantoo/pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "@cantoo/pdf-lib";
+import type { RetirementDistributionFactValue } from "../../../src/facts/index.js";
 import {
   PAGE_H,
   PAGE_W,
@@ -17,9 +18,17 @@ import {
   widthOf,
   type Ctx,
 } from "./draw.js";
-import type { Distribution, PrintedDistribution } from "./form1099R.js";
-import type { DocumentParties, DrawLayout } from "./layout.js";
-import { drawFitted, maskTin } from "./printing.js";
+import type { Form1099RParties } from "./form1099R.js";
+import { drawFitted, markAsMadeUp, maskTin } from "./printing.js";
+
+/* One distribution's boxes: the payer is the statement's. */
+export type Distribution = Omit<RetirementDistributionFactValue, "payerName" | "payerTin">;
+
+/* A RetirementDistributionFactValue is a PrintedDistribution: a statement with one block. */
+export interface PrintedDistribution extends RetirementDistributionFactValue {
+  /* The payer's other distributions of the year, such as one with another code. */
+  more?: Distribution[];
+}
 
 const NAVY = rgb(0.11, 0.2, 0.36);
 const PALE = rgb(0.92, 0.94, 0.97);
@@ -111,7 +120,6 @@ function drawBand(ctx: Ctx, payerName: string, taxYear: number) {
     size: 15,
     bold: true,
     color: WHITE,
-    field: "issuer.name",
   });
   drawTextRight(ctx, `${taxYear} Retirement Tax Statement`, X_END, 13, {
     size: 11,
@@ -121,48 +129,34 @@ function drawBand(ctx: Ctx, payerName: string, taxYear: number) {
   drawTextRight(ctx, "Form 1099-R", X_END, 27, { size: 9, color: WHITE });
 }
 
-function drawCheck(
-  ctx: Ctx,
-  xPos: number,
-  yPos: number,
-  checked: boolean | undefined,
-  field: string,
-) {
+function drawCheck(ctx: Ctx, xPos: number, yPos: number, checked: boolean) {
   drawBox(ctx, xPos, yPos, 7.5, 7.5);
-  if (checked === true) drawText(ctx, "X", xPos + 1.4, yPos + 0.3, { size: 7, bold: true, field });
+  if (checked) drawText(ctx, "X", xPos + 1.4, yPos + 0.3, { size: 7, bold: true });
 }
 
-function drawParties(ctx: Ctx, form: PrintedDistribution, parties: DocumentParties) {
-  const { issuer, recipient, accountNumber } = parties;
-  const block = (xPos: number, title: string, lines: Array<[string | undefined, string]>) => {
+function drawParties(ctx: Ctx, form: PrintedDistribution, parties: Form1099RParties) {
+  const block = (xPos: number, title: string, lines: string[]) => {
     drawText(ctx, title, xPos, 60, { size: 7, bold: true, color: NAVY });
-    lines.forEach(([text, field], index) =>
-      drawFitted(ctx, text ?? "", xPos, 71 + index * 11.5, 256, { size: 9, field }),
+    lines.forEach((text, index) =>
+      drawFitted(ctx, text, xPos, 71 + index * 11.5, 256, { size: 9 }),
     );
   };
-  block(X_LEFT, "RECIPIENT", [
-    [recipient.name, "recipient.name"],
-    [recipient.street, "recipient.street"],
-    [recipient.cityStateZip, "recipient.cityStateZip"],
-  ]);
-  block(316, "PAYER", [
-    [form.payerName, "issuer.name"],
-    [issuer.street, "issuer.street"],
-    [issuer.cityStateZip, "issuer.cityStateZip"],
-    [issuer.phone, "issuer.phone"],
-  ]);
+  const { recipientName, recipientStreet, recipientCityStateZip } = parties;
+  block(X_LEFT, "RECIPIENT", [recipientName, recipientStreet, recipientCityStateZip]);
+  const { payerStreet, payerCityStateZip, payerPhone = "" } = parties;
+  block(316, "PAYER", [form.payerName, payerStreet, payerCityStateZip, payerPhone]);
   drawBox(ctx, X_LEFT, 122, X_END - X_LEFT, 26, { fill: PALE, borderWidth: 0 });
-  const numbers: Array<[xPos: number, label: string, text: string, field: string]> = [
-    [X_LEFT + 6, "Account number", accountNumber ?? "", "accountNumber"],
-    [230, "Recipient's TIN", maskTin(recipient.tin), "recipient.tin"],
-    [316, "Payer's TIN", form.payerTin ?? "", "issuer.tin"],
+  const numbers: Array<[xPos: number, label: string, text: string]> = [
+    [X_LEFT + 6, "Account number", parties.accountNumber ?? ""],
+    [230, "Recipient's TIN", maskTin(parties.recipientTin)],
+    [316, "Payer's TIN", form.payerTin ?? ""],
   ];
-  for (const [xPos, label, text, field] of numbers) {
+  for (const [xPos, label, text] of numbers) {
     drawText(ctx, label, xPos, 125, { size: 6.5 });
-    drawFitted(ctx, text, xPos, 134, 180, { size: 9.5, bold: true, field });
+    drawFitted(ctx, text, xPos, 134, 180, { size: 9.5, bold: true });
   }
   drawText(ctx, "CORRECTED (if checked)", 470, 131, { size: 7 });
-  drawCheck(ctx, 556, 131, form.corrected, "corrected");
+  drawCheck(ctx, 556, 131, false);
 }
 
 function drawTitle(ctx: Ctx, yPos: number) {
@@ -178,13 +172,7 @@ function drawTitle(ctx: Ctx, yPos: number) {
 }
 
 /* 4   Federal income tax withheld ........ $2,400.00 */
-function drawLines(
-  ctx: Ctx,
-  lines: Line[],
-  form: Distribution,
-  path: string,
-  [xPos, yPos]: [number, number],
-) {
+function drawLines(ctx: Ctx, lines: Line[], form: Distribution, xPos: number, yPos: number) {
   const xEnd = xPos + 252;
   lines.forEach(([box, label, field], index) => {
     const yLine = yPos + index * LINE;
@@ -196,10 +184,10 @@ function drawLines(
     drawText(ctx, label, xPos + 16, yLine, { size: 7.5, bold });
     let width = 7.5;
     if (CHECKBOXES.includes(field)) {
-      drawCheck(ctx, xEnd - width, yLine - 0.5, value === true, `${path}${field}`);
+      drawCheck(ctx, xEnd - width, yLine - 0.5, value === true);
     } else {
       const text = textOf(field, value);
-      const style = { size: 8.5, bold, right: true, field: `${path}${field}` };
+      const style = { size: 8.5, bold, right: true };
       drawFitted(ctx, text, xEnd - 92, yLine - 1, 92, style);
       width = Math.min(widthOf(font, text, 8.5), 92);
     }
@@ -211,18 +199,18 @@ function drawLines(
 }
 
 /* One distribution: a Form 1099-R of its own. */
-function drawDistribution(ctx: Ctx, form: Distribution, path: string, title: string, yPos: number) {
+function drawDistribution(ctx: Ctx, form: Distribution, title: string, yPos: number) {
   const height = BLOCK - 8;
   drawBox(ctx, X_LEFT, yPos, X_END - X_LEFT, 14, { fill: PALE, borderWidth: 0 });
   drawBox(ctx, X_LEFT, yPos, X_END - X_LEFT, height, { borderWidth: 0.8, borderColor: NAVY });
   drawText(ctx, title, X_LEFT + 6, yPos + 3, { size: 8, bold: true });
   if (form.planName !== undefined) {
     drawText(ctx, "Plan", 150, yPos + 3.5, { size: 7.5 });
-    drawFitted(ctx, form.planName, 172, yPos + 3, 398, { size: 8, field: `${path}planName` });
+    drawFitted(ctx, form.planName, 172, yPos + 3, 398, { size: 8 });
   }
   drawLine(ctx, 306, yPos + 14, 306, yPos + height);
-  drawLines(ctx, LEFT, form, path, [X_LEFT + 6, yPos + 20]);
-  drawLines(ctx, RIGHT, form, path, [316, yPos + 20]);
+  drawLines(ctx, LEFT, form, X_LEFT + 6, yPos + 20);
+  drawLines(ctx, RIGHT, form, 316, yPos + 20);
 }
 
 /* The codes on this statement, each with its meaning. */
@@ -242,12 +230,18 @@ function drawLegend(ctx: Ctx, forms: Distribution[], yPos: number) {
   drawWrapped(ctx, notice, X_LEFT, yLine, width, { size: 7.5 });
 }
 
-export const distributionCustodian: DrawLayout<PrintedDistribution> = (
-  ctx,
-  form,
-  parties,
-  taxYear,
-) => {
+export async function custodianStatementPdf(
+  form: PrintedDistribution,
+  parties: Form1099RParties,
+  taxYear: number,
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const ctx: Ctx = {
+    page: doc.addPage([PAGE_W, PAGE_H]),
+    reg: await doc.embedFont(StandardFonts.Helvetica),
+    bold: await doc.embedFont(StandardFonts.HelveticaBold),
+    italic: await doc.embedFont(StandardFonts.HelveticaOblique),
+  };
   const forms: Distribution[] = [form, ...(form.more ?? [])];
   drawBand(ctx, form.payerName, taxYear);
   drawParties(ctx, form, parties);
@@ -259,10 +253,11 @@ export const distributionCustodian: DrawLayout<PrintedDistribution> = (
       drawBand(ctx, form.payerName, taxYear);
       yPos = 62;
     }
-    const path = index === 0 ? "" : `more.${index - 1}.`;
     const title = `Distribution ${index + 1} of ${forms.length}`;
-    drawDistribution(ctx, distribution, path, title, yPos);
+    drawDistribution(ctx, distribution, title, yPos);
     yPos += BLOCK;
   });
   drawLegend(ctx, forms, yPos + 2);
-};
+  markAsMadeUp(ctx);
+  return doc.save();
+}

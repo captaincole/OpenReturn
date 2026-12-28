@@ -4,6 +4,8 @@
  * The samples it was compared with are in README.md.
  */
 
+import { PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
+import type { InterestFactValue } from "../../../src/facts/index.js";
 import {
   PAGE_H,
   PAGE_W,
@@ -14,9 +16,28 @@ import {
   fmtMoney,
   type Ctx,
 } from "./draw.js";
-import type { InterestAccount, PrintedInterest } from "./form1099Int.js";
-import type { DocumentParties, DrawLayout } from "./layout.js";
-import { drawFitted, maskTin, withTypeface } from "./printing.js";
+import type { Form1099IntParties } from "./form1099Int.js";
+import { drawFitted, markAsMadeUp, maskTin } from "./printing.js";
+
+/* One of the accounts behind the boxes. The accounts add up to the boxes. */
+export interface InterestAccount {
+  accountNumber: string;
+  description: string;
+  box1?: number;
+  box2?: number;
+  box3?: number;
+  box4?: number;
+  box8?: number;
+}
+
+/* An InterestFactValue is a PrintedInterest: without accounts, the letter has the boxes alone. */
+export interface PrintedInterest extends InterestFactValue {
+  accounts?: InterestAccount[];
+}
+
+export interface BankLetterParties extends Form1099IntParties {
+  payerPhone?: string;
+}
 
 const X_LEFT = 60;
 const X_RIGHT = 552;
@@ -72,27 +93,24 @@ function checkAccounts(form: PrintedInterest, accounts: InterestAccount[]) {
 
 function drawLetterhead(
   ctx: Ctx,
-  form: PrintedInterest,
-  { issuer }: DocumentParties,
+  payerName: string,
+  { payerStreet, payerCityStateZip, payerPhone = "" }: BankLetterParties,
   year: number,
 ) {
-  drawFitted(ctx, form.payerName, X_LEFT, 40, 330, {
+  drawFitted(ctx, payerName, X_LEFT, 40, 330, {
     size: 19,
     bold: true,
     maxLines: 2,
     lineGap: 0,
-    field: "issuer.name",
   });
-  const address: Array<[string, string]> = [
-    [issuer.street, "issuer.street"],
-    [issuer.cityStateZip, "issuer.cityStateZip"],
-    [issuer.phone ?? "", "issuer.phone"],
-  ];
   let yLine = 38;
-  for (const [text, field] of address) {
-    const style = { size: 8.5, maxLines: 2, right: true, field };
-    yLine = drawFitted(ctx, text, 402, yLine, X_RIGHT - 402, style);
-  }
+  for (const text of [payerStreet, payerCityStateZip, payerPhone])
+    yLine = drawFitted(ctx, text, 402, yLine, X_RIGHT - 402, {
+      size: 8.5,
+      maxLines: 2,
+      right: true,
+    });
+  if (yLine > 84) throw new Error(`${payerName}: the address has no room above the line`);
   drawLine(ctx, X_LEFT, 84, X_RIGHT, 84, { thickness: 1.5 });
   drawLine(ctx, X_LEFT, 87, X_RIGHT, 87, { thickness: 0.5 });
   drawText(ctx, `${year} INTEREST STATEMENT`, X_LEFT, 96, { size: 13, bold: true });
@@ -101,30 +119,23 @@ function drawLetterhead(
     italic: true,
   });
   drawTextRight(ctx, "OMB No. 1545-0112", X_RIGHT, 98, { size: 8.5 });
-  if (form.corrected === true)
-    drawTextRight(ctx, "CORRECTED", X_RIGHT, 110, { size: 12, bold: true, field: "corrected" });
 }
 
-function drawRecipient(ctx: Ctx, form: PrintedInterest, parties: DocumentParties) {
-  const { recipient, accountNumber } = parties;
-  const lines: Array<[string, string]> = [
-    [recipient.name, "recipient.name"],
-    [recipient.street, "recipient.street"],
-    [recipient.cityStateZip, "recipient.cityStateZip"],
-  ];
-  lines.forEach(([text, field], index) =>
-    drawFitted(ctx, text, X_LEFT + 14, 146 + index * 13, 250, { size: 11, field }),
+function drawRecipient(ctx: Ctx, form: PrintedInterest, parties: BankLetterParties) {
+  const { recipientName, recipientStreet, recipientCityStateZip } = parties;
+  [recipientName, recipientStreet, recipientCityStateZip].forEach((text, index) =>
+    drawFitted(ctx, text, X_LEFT + 14, 146 + index * 13, 250, { size: 11 }),
   );
-  const numbers: Array<[string, string, string]> = [
-    ["Payer's TIN", form.payerTin ?? "", "issuer.tin"],
-    ["Recipient's TIN", maskTin(recipient.tin), "recipient.tin"],
-    [form.accounts ? "Customer number" : "Account number", accountNumber ?? "", "accountNumber"],
+  const numbers: Array<[label: string, text: string]> = [
+    ["Payer's TIN", form.payerTin ?? ""],
+    ["Recipient's TIN", maskTin(parties.recipientTin)],
+    [form.accounts ? "Customer number" : "Account number", parties.accountNumber ?? ""],
   ];
-  numbers.forEach(([label, text, field], index) => {
+  numbers.forEach(([label, text], index) => {
     if (text === "") return;
     const yPos = 146 + index * 14;
     drawText(ctx, label, 346, yPos, { size: 10 });
-    drawFitted(ctx, text, 430, yPos, X_RIGHT - 430, { size: 10, right: true, field });
+    drawFitted(ctx, text, 430, yPos, X_RIGHT - 430, { size: 10, right: true });
   });
 }
 
@@ -146,29 +157,26 @@ function drawAccounts(ctx: Ctx, accounts: InterestAccount[], yTop: number): numb
   const width = X_RIGHT - X_LEFT - columns.length * 66;
   let yPos = yTop + 26;
   drawAccountHead(ctx, columns, yTop);
-  accounts.forEach((account, index) => {
+  for (const account of accounts) {
     if (yPos > PAGE_H - 70) {
       ctx.page = ctx.page.doc.addPage([PAGE_W, PAGE_H]);
       drawAccountHead(ctx, columns, 50);
       yPos = 76;
     }
-    const path = `accounts.${index}`;
     drawFitted(ctx, account.description, X_LEFT, yPos, width - 6, {
       size: 10,
-      field: `${path}.description`,
     });
     drawFitted(ctx, account.accountNumber, X_LEFT, yPos + 11.5, width - 6, {
       size: 8.5,
-      field: `${path}.accountNumber`,
     });
     columns.forEach(([box], column) => {
       const amount = account[box];
       if (amount === undefined) return;
       const xEnd = X_RIGHT - (columns.length - 1 - column) * 66;
-      drawTextRight(ctx, fmtMoney(amount), xEnd, yPos, { size: 10, field: `${path}.${box}` });
+      drawTextRight(ctx, fmtMoney(amount), xEnd, yPos, { size: 10 });
     });
     yPos += ACCOUNT_ROW;
-  });
+  }
   drawLine(ctx, X_LEFT, yPos - 2, X_RIGHT, yPos - 2);
   return yPos + 12;
 }
@@ -187,15 +195,25 @@ function drawBoxes(ctx: Ctx, form: PrintedInterest, yTop: number): number {
     drawText(ctx, `Box ${box.slice(3)}`, X_LEFT + 14, yPos, { size: 10.5, bold });
     drawText(ctx, label, X_LEFT + 62, yPos, { size: 10.5, bold });
     const text = typeof value === "number" ? `$${fmtMoney(value)}` : String(value ?? "");
-    drawTextRight(ctx, text, X_RIGHT - 60, yPos, { size: 10.5, bold, field: box });
+    drawTextRight(ctx, text, X_RIGHT - 60, yPos, { size: 10.5, bold });
   });
   return yTop + 20 + rows.length * ROW + 10;
 }
 
-export const interestLetter: DrawLayout<PrintedInterest> = (page, form, parties, taxYear) => {
-  const ctx = withTypeface(page, "Times");
+export async function bankInterestLetterPdf(
+  form: PrintedInterest,
+  parties: BankLetterParties,
+  taxYear: number,
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const ctx: Ctx = {
+    page: doc.addPage([PAGE_W, PAGE_H]),
+    reg: await doc.embedFont(StandardFonts.TimesRoman),
+    bold: await doc.embedFont(StandardFonts.TimesRomanBold),
+    italic: await doc.embedFont(StandardFonts.TimesRomanItalic),
+  };
   const { accounts } = form;
-  drawLetterhead(ctx, form, parties, taxYear);
+  drawLetterhead(ctx, form.payerName, parties, taxYear);
   drawRecipient(ctx, form, parties);
   const opening = accounts
     ? `Dear Customer: This is the interest we paid you in ${taxYear}, account by account. We report the total of your accounts on one Form 1099-INT.`
@@ -219,4 +237,6 @@ export const interestLetter: DrawLayout<PrintedInterest> = (page, form, parties,
   yPos += 14;
   for (const note of NOTES)
     yPos = drawWrapped(ctx, note, X_LEFT, yPos, width, { size: 9, lineGap: 2 }) + 3;
-};
+  markAsMadeUp(ctx);
+  return doc.save();
+}

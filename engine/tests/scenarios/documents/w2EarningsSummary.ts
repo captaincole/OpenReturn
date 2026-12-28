@@ -1,30 +1,42 @@
 /*
  * The rows of the summary that payroll providers print beside a W-2: from gross
  * pay down to the wages in boxes 1, 3, 5 and 16. Every column ends at its box.
- * With no `earnings` in the value, gross pay is the least that explains the
- * boxes, and whatever stays open is one line of other items.
  */
 
-import type { PrintedW2, W2EarningsLine, WageBox } from "./printedW2.js";
+import type { W2FactValue } from "../../../src/facts/index.js";
+
+type WageBox = "box1" | "box3" | "box5" | "box16";
+
+/* One line between gross pay and the wages in the boxes it names. The amount is positive. */
+export interface W2EarningsLine {
+  label: string;
+  amount: number;
+  boxes: WageBox[];
+}
+
+/* What the W-2 does not hold. Deferrals, life insurance and tips come from boxes 12 and 7. */
+export interface W2Earnings {
+  grossPay: number;
+  plus?: W2EarningsLine[];
+  less?: W2EarningsLine[];
+}
 
 export interface SummaryColumn {
   box: WageBox;
-  field: string;
-  state?: string;
+  title: string;
   amount: number;
 }
 
 export interface SummaryRow {
   label: string;
-  /* The label's own part in the value object, after "Less " or "Plus ". */
-  labelField?: string;
   /* One for each column; undefined where the row does not apply. */
   cells: Array<number | undefined>;
-  /* The value the row comes from. A row without it is worked out. */
-  field?: string;
 }
 
-/* Deferrals that are in Social Security wages but not in box 1. */
+/*
+ * Deferrals that are in Social Security wages but not in box 1, nor in box 16. A state
+ * that taxes some of them needs a line of its own in `plus`.
+ */
 const DEFERRALS: Record<string, string> = {
   D: "401(k)",
   E: "403(b)",
@@ -34,107 +46,50 @@ const DEFERRALS: Record<string, string> = {
   S: "SIMPLE plan",
 };
 
-/* The most wages Social Security taxes in a year. */
-const WAGE_BASE: Record<number, number> = { 2024: 168_600, 2025: 176_100 };
+const EVERY_BOX: WageBox[] = ["box1", "box3", "box5", "box16"];
 
-const cents = (dollars: number): number => Math.round(dollars * 100);
-
-export function summaryColumns(w2: PrintedW2): SummaryColumn[] {
-  const columns: SummaryColumn[] = [{ box: "box1", field: "box1", amount: w2.box1 }];
-  if (w2.box3 !== undefined) columns.push({ box: "box3", field: "box3", amount: w2.box3 });
-  if (w2.box5 !== undefined) columns.push({ box: "box5", field: "box5", amount: w2.box5 });
-  [w2, ...(w2.moreStates ?? [])].forEach(({ box15, box16 }, index) => {
-    if (box16 === undefined) return;
-    const path = index === 0 ? "" : `moreStates.${index - 1}.`;
-    columns.push({ box: "box16", field: `${path}box16`, state: box15, amount: box16 });
-  });
-  return columns;
-}
-
-/* Without `earnings`: Medicare wages, or box 1 with the deferrals back in, less taxable insurance. */
-function leastGrossPay(w2: PrintedW2, lifeInsurance: number): number {
-  const deferrals = (w2.box12 ?? [])
-    .filter(({ code }) => code in DEFERRALS)
-    .reduce((total, { amount }) => total + cents(amount), 0);
-  const taxed = Math.max(cents(w2.box5 ?? 0), cents(w2.box1) + deferrals);
-  return Math.max(taxed - lifeInsurance, 0);
-}
-
-export function earningsRows(w2: PrintedW2, taxYear: number): SummaryRow[] {
-  const { earnings, box12 = [], moreStates = [], box7 = 0 } = w2;
-  const columns = summaryColumns(w2);
-  const lifeInsurance = box12.findIndex(({ code }) => code === "C");
-  const insured = lifeInsurance < 0 ? 0 : cents(box12[lifeInsurance].amount);
-  const gross = earnings ? cents(earnings.grossPay) : leastGrossPay(w2, insured);
-  const balance = columns.map(() => gross);
-  const rows: SummaryRow[] = [];
-
-  const add = (sign: 1 | -1, row: Omit<SummaryRow, "cells">, amounts: number[]) => {
-    if (amounts.every((amount) => amount === 0)) return;
-    amounts.forEach((amount, index) => (balance[index] += sign * amount));
-    rows.push({
-      ...row,
-      cells: amounts.map((amount) => (amount === 0 ? undefined : amount / 100)),
-    });
+export function summaryColumns(w2: W2FactValue): SummaryColumn[] {
+  const titles = {
+    box1: "Wages",
+    box3: "Social Security",
+    box5: "Medicare",
+    box16: `${w2.box15 ?? "State"} wages`,
   };
-  const inBoxes = (boxes: WageBox[], amount: number) =>
-    columns.map(({ box }) => (boxes.includes(box) ? cents(amount) : 0));
-  const given = (sign: 1 | -1, word: string, key: string, lines: W2EarningsLine[] = []) =>
-    lines.forEach(({ label, amount, boxes }, index) => {
-      const path = `earnings.${key}.${index}`;
-      const row = {
-        label: `${word} ${label}`,
-        labelField: `${path}.label`,
-        field: `${path}.amount`,
-      };
-      add(sign, row, inBoxes(boxes, amount));
-    });
-  /* What a column still holds over its box. */
-  const over = (applies: (column: SummaryColumn) => boolean) =>
-    columns.map((column, index) =>
-      applies(column) ? Math.max(balance[index] - cents(column.amount), 0) : 0,
-    );
+  return EVERY_BOX.flatMap((box) => {
+    const amount = w2[box];
+    return amount === undefined ? [] : [{ box, title: titles[box], amount }];
+  });
+}
 
-  rows.push({
-    label: "Gross pay",
-    cells: columns.map(() => gross / 100),
-    field: earnings ? "earnings.grossPay" : "printed.grossPay",
+/* A summary that does not end at the boxes would test nothing. */
+function checkTotals(w2: W2FactValue, columns: SummaryColumn[], totals: number[]) {
+  columns.forEach(({ box, amount }, index) => {
+    if (Math.abs(totals[index] - amount) > 0.005)
+      throw new Error(`${w2.employerName}: the summary adds up to ${totals[index]} in ${box}`);
   });
-  if (insured > 0)
-    add(
-      1,
-      { label: "Plus group-term life (Box 12, code C)", field: `box12.${lifeInsurance}.amount` },
-      columns.map(() => insured),
-    );
-  given(1, "Plus", "plus", earnings?.plus);
-  given(-1, "Less", "less", earnings?.less);
-  box12.forEach(({ code, amount }, index) => {
-    if (!(code in DEFERRALS)) return;
-    const label = `Less ${DEFERRALS[code]} (Box 12, code ${code})`;
-    add(-1, { label, field: `box12.${index}.amount` }, inBoxes(["box1", "box16"], amount));
-  });
-  add(-1, { label: "Less Social Security tips (Box 7)", field: "box7" }, inBoxes(["box3"], box7));
-  if ((w2.box3 ?? 0) + box7 >= (WAGE_BASE[taxYear] ?? Infinity))
-    add(
-      -1,
-      { label: "Less wages over the Social Security limit", field: "printed.overLimit" },
-      over(({ box }) => box === "box3"),
-    );
-  if (moreStates.length > 0)
-    add(
-      -1,
-      { label: "Less wages earned in another state", field: "printed.otherState" },
-      over(({ box }) => box === "box16"),
-    );
-  add(
-    -1,
-    { label: "Less other items not taxed", field: "printed.notTaxed" },
-    over(() => true),
-  );
-  add(
-    1,
-    { label: "Plus other taxable items", field: "printed.taxable" },
-    columns.map(({ amount }, index) => cents(amount) - balance[index]),
-  );
+}
+
+export function earningsRows(w2: W2FactValue, earnings: W2Earnings): SummaryRow[] {
+  const { box7 = 0, box12 = [] } = w2;
+  const columns = summaryColumns(w2);
+  const totals = columns.map(() => earnings.grossPay);
+  const rows: SummaryRow[] = [{ label: "Gross pay", cells: [...totals] }];
+  const add = (sign: 1 | -1, { label, amount, boxes }: W2EarningsLine) => {
+    const cells = columns.map(({ box }) => (boxes.includes(box) ? amount : undefined));
+    cells.forEach((cell, index) => (totals[index] += sign * (cell ?? 0)));
+    rows.push({ label: `${sign === 1 ? "Plus" : "Less"} ${label}`, cells });
+  };
+  earnings.plus?.forEach((line) => add(1, line));
+  earnings.less?.forEach((line) => add(-1, line));
+  for (const { code, amount } of box12)
+    if (code in DEFERRALS) {
+      const label = `${DEFERRALS[code]} (Box 12, code ${code})`;
+      add(-1, { label, amount, boxes: ["box1", "box16"] });
+    }
+  for (const { code, amount } of box12)
+    if (code === "C")
+      add(1, { label: "group-term life (Box 12, code C)", amount, boxes: EVERY_BOX });
+  if (box7 > 0) add(-1, { label: "Social Security tips (Box 7)", amount: box7, boxes: ["box3"] });
+  checkTotals(w2, columns, totals);
   return rows;
 }
