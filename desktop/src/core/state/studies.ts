@@ -7,6 +7,7 @@ import { analyzeAsFiledReturn } from "../documentAnalysis";
 import type { DocumentShelf, ShelfDocument, ShelfProfile } from "../documentShelf";
 import type { ModelConfig } from "../llm";
 import { modelErrorText } from "../modelErrorText";
+import { publishedReturnFile, type PublishedReturn } from "../publishedReturns";
 import { askAboutReturn, StudyChat, type StudyMessage, type StudyState } from "../returnStudy";
 import { StateCell, type Readable } from "./readable";
 import type { ShelfStates } from "./shelfStates";
@@ -83,6 +84,13 @@ export class Studies {
       return first ? new File([first.bytes as BlobPart], first.name) : null;
     };
     void this.addAndRead(ticket, choose, model);
+    return ticket;
+  }
+
+  /** The same for a return that a public figure published. The second time opens the first one. */
+  addPublished(published: PublishedReturn, model: ModelConfig | null): string {
+    const ticket = crypto.randomUUID();
+    void this.addAndRead(ticket, () => publishedReturnFile(published), model);
     return ticket;
   }
 

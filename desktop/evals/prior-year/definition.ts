@@ -1,8 +1,8 @@
 /* "How well Cade reads a filed return": last year's return, as a person adds it. */
-import { PDFDocument } from "@cantoo/pdf-lib";
 import { evaluateScenario, priorYearWorkpaper } from "@openreturn/engine";
 import type { TaxFactRow } from "@openreturn/engine/facts";
 import { readReturnPdf, type FiledReturnReading } from "../../src/core/filedReturn";
+import { mergePdfs } from "../../src/core/mergePdfs";
 import type { EvalCase, EvalDefinition } from "../types";
 import { evalFile } from "../types";
 import { PRIOR_YEAR_CASES, type PriorYearEvalCase } from "./cases";
@@ -15,14 +15,7 @@ async function pdfOf(paths: string[]): Promise<Uint8Array | null> {
   const files = await Promise.all(paths.map(evalFile));
   const found = files.filter((file) => file !== null);
   if (found.length < files.length) return null;
-  if (found.length === 1) return found[0];
-  const merged = await PDFDocument.create();
-  for (const file of found) {
-    const source = await PDFDocument.load(file);
-    for (const page of await merged.copyPages(source, source.getPageIndices()))
-      merged.addPage(page);
-  }
-  return merged.save({ objectsPerTick: Infinity });
+  return found.length === 1 ? found[0] : mergePdfs(found);
 }
 
 /* What the engine takes from the reading for the return of the next year. */

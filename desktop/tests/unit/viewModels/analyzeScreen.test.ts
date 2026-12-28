@@ -1,4 +1,6 @@
 /* Analyze a Return without a window: a reading and an answer belong to their own return. */
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DocumentShelf, FILED_RETURN_READER } from "../../../src/core/documentShelf";
 import { analyzeScreen } from "../../../src/viewModels/analyzeScreen";
@@ -23,6 +25,12 @@ vi.mock("../../../src/core/documentAnalysis", async (original) => ({
       });
     })) satisfies Read,
 }));
+
+/* The address of a form is a path of the repository here, and not one of a server. */
+vi.stubGlobal("fetch", async (url: string) => {
+  const path = resolve(__dirname, "../../../..", `.${url.slice(url.indexOf("/engine/"))}`);
+  return new Response(new Uint8Array(await readFile(path)));
+});
 
 let app: TestApp;
 beforeEach(async () => {
@@ -76,6 +84,25 @@ describe("Analyze a Return", () => {
     await (await nextReading()).end();
     await vi.waitFor(() => expect(back.state.get().returns[0].result).toBe("ready"));
     expect(back.state.get().working).toBeNull();
+  });
+
+  it("reads a published return, and opens the same one the second time", async () => {
+    const { state, actions } = open();
+    const { published } = state.get();
+    expect(published.map((one) => one.name)).toEqual([
+      "Matt Mahan",
+      "Katie Porter",
+      "Xavier Becerra",
+    ]);
+    actions.addPublished(published[1]);
+    await (await nextReading()).end();
+    const added = { filename: "Katie Porter 2025.pdf", result: "ready" };
+    await vi.waitFor(() => expect(state.get().open).toMatchObject(added));
+    actions.close();
+    actions.addPublished(published[1]);
+    await vi.waitFor(() => expect(state.get().open).toMatchObject(added));
+    expect(state.get().returns).toHaveLength(1);
+    expect(readings).toHaveLength(0);
   });
 
   it("does not open an added return over one that the person opened since", async () => {

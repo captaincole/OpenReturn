@@ -58,6 +58,59 @@ function AddReturn(props: {
   );
 }
 
+type Published = AnalyzeScreenState["published"][number];
+
+/* A person with no file at hand starts with one of these. */
+function PublishedReturns(props: {
+  published: AnalyzeScreenState["published"];
+  disabled: boolean;
+  onAdd: (published: Published) => void;
+}) {
+  return (
+    <section aria-label="Published returns">
+      <h2
+        className="text-[12.5px] font-semibold tracking-wider uppercase"
+        style={{ color: "var(--text-tertiary)" }}
+      >
+        Or start with a published return
+      </h2>
+      <p className="mt-1.5 mb-3 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+        Three candidates for governor of California published these federal returns. The amounts are
+        theirs. The Social Security numbers, the addresses and the children&apos;s names are made
+        up.
+      </p>
+      <div className="grid grid-cols-3 gap-3">
+        {props.published.map((one) => (
+          <button
+            key={one.id}
+            onClick={() => props.onAdd(one)}
+            disabled={props.disabled}
+            className="group flex flex-col rounded-xl border p-4 text-left transition-colors enabled:cursor-pointer enabled:hover:border-[var(--accent-fg)] disabled:opacity-60"
+            style={{ background: "var(--bg-panel)" }}
+          >
+            <span className="text-[14.5px] font-semibold">{one.name}</span>
+            <span className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
+              {one.taxYear} federal return
+            </span>
+            <span
+              className="mt-2 mb-3 flex-1 text-[13px] leading-relaxed"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              {one.about}
+            </span>
+            <span
+              className="text-[13px] font-medium group-enabled:group-hover:underline"
+              style={{ color: "var(--accent-fg)" }}
+            >
+              Analyze →
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 const detailOf = (one: StudiedReturn) =>
   ({
     ready: `${one.filename} · ${formatBytes(one.sizeBytes)}`,
@@ -97,10 +150,11 @@ export function StartScreen(props: {
   state: AnalyzeScreenState;
   onAdd: () => void;
   onDropFile: (file: File) => void;
+  onAddPublished: (published: Published) => void;
   onOpen: (documentId: string) => void;
   onOpenSettings: () => void;
 }) {
-  const { modelReady, working, notice, returns } = props.state;
+  const { modelReady, working, notice, returns, published } = props.state;
   return (
     <div className="mx-auto max-w-[860px] space-y-7 px-8 py-10">
       <header>
@@ -119,6 +173,12 @@ export function StartScreen(props: {
         onAdd={props.onAdd}
         onDropFile={props.onDropFile}
         onOpenSettings={props.onOpenSettings}
+      />
+
+      <PublishedReturns
+        published={published}
+        disabled={!modelReady || working !== null}
+        onAdd={props.onAddPublished}
       />
 
       <Notice>
