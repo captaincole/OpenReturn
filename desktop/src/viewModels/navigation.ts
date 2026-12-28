@@ -4,14 +4,13 @@
  */
 import type { LawPlace } from "../canonHost/lawReader";
 import { derived, StateCell, type Readable } from "../core/state/readable";
-import type { CorpusLibrary } from "../kernel/types";
 import type { NavSection } from "./sections";
 
 export type LedgerTab =
   "facts" | "decisions" | "priorYear" | "questions" | "documents" | "activity";
 
-/** The tabs of the Reference Library: how the forms connect, or the documents of one library. */
-export type LibraryTab = CorpusLibrary | "graph";
+/** The tabs of the Reference Library. */
+export type LibraryTab = "graph" | "forms" | "law";
 
 /** The way through the law reader: each page opened from the last, and where it began. */
 interface LawTrail {

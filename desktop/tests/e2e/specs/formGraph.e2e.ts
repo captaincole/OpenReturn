@@ -36,7 +36,7 @@ describe("the form graph", () => {
   it("goes to California's forms, and leaves for another tab", async () => {
     await card("State return").click();
     await expect(card("Form 540")).toBeDisplayed();
-    await $("main").$("button*=IRS and FTB").click();
+    await $("main").$("button=Forms and publications").click();
     await expect($("main").$("button*=Search the text")).toBeDisplayed();
   });
 });

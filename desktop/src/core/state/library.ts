@@ -24,6 +24,7 @@ const MAX_SECTIONS = 400;
 const MAX_BLOCKS = 120;
 const MAX_HITS = 18;
 const MAX_QUICK_HITS = 5;
+const COUNT_SECTIONS = "SELECT doc_id, count(*) AS sections FROM ref_sections GROUP BY doc_id";
 
 export interface DocumentOf {
   library: CorpusLibrary;
@@ -48,6 +49,8 @@ export type LawPage =
 export interface Library {
   documents(library: CorpusLibrary): Readable<Loaded<LibraryDocument[]>>;
   sections(document: DocumentOf): Readable<Loaded<LibrarySection[]>>;
+  /** How many sections each document of a library has, by document. */
+  sectionCounts(library: CorpusLibrary): Readable<Loaded<Record<string, number>>>;
   blocks(section: SectionOf): Readable<Loaded<LibraryBlock[]>>;
   /** The publisher's own PDF; empty for a document that is a web page. */
   pdf(document: DocumentOf): Readable<Loaded<Uint8Array>>;
@@ -79,6 +82,10 @@ export function libraryOf({ corpus }: DesktopKernel): Library {
     sections: loadedBy(({ library, docId }: DocumentOf) =>
       corpus.getSections(docId, library, MAX_SECTIONS),
     ),
+    sectionCounts: loadedBy(async (library: CorpusLibrary) => {
+      const rows = await corpus.query(library, COUNT_SECTIONS, []);
+      return Object.fromEntries(rows.map((row) => [String(row.doc_id), Number(row.sections)]));
+    }),
     blocks: loadedBy(({ library, docId, sectionId }: SectionOf) =>
       corpus.getBlocks(docId, sectionId, library, MAX_BLOCKS),
     ),

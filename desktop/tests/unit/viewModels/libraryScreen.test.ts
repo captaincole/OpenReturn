@@ -4,6 +4,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CorpusLibrary, DesktopKernel, LibraryDocument } from "../../../src/kernel/types";
+import { libraryRows, type LibraryRows } from "../../../src/viewModels/libraryRows";
 import { libraryScreen } from "../../../src/viewModels/libraryScreen";
 import { createNavigation, type Navigation } from "../../../src/viewModels/navigation";
 import { openTestApp, type TestApp } from "../support/appModel";
@@ -39,6 +40,9 @@ const CODE = {
   format: "uslm",
 } as LibraryDocument;
 
+const titles = ({ forms, publications }: LibraryRows) =>
+  [...forms, ...publications].map(({ title }) => title);
+
 let app: TestApp;
 let nav: Navigation;
 let requests: Request[];
@@ -61,6 +65,7 @@ beforeEach(async () => {
       if (library === "law:CA") throw new Error("Library database not found: law:CA");
       return library === "corpus" ? [W2, BOOKLET] : [CODE];
     },
+    query: async () => [{ doc_id: "usc-26", sections: 2394 }],
     getSections: (docId) => waits(`sections of ${docId}`),
     getBlocks: (docId, sectionId) => waits(`text of ${docId} ${sectionId}`),
     getSource: (docId) => waits(`file of ${docId}`),
@@ -71,8 +76,8 @@ beforeEach(async () => {
 async function open() {
   const { state, actions } = libraryScreen(app.model, nav);
   state.subscribe(() => {});
-  actions.openTab("corpus");
-  await vi.waitFor(() => expect(state.get().total).toBe(2));
+  actions.openTab("forms");
+  await vi.waitFor(() => expect(state.get().rows.publications).toHaveLength(2));
   return { state, actions };
 }
 
@@ -90,7 +95,7 @@ describe("the Reference Library", () => {
   it("opens on the form graph, also after the person was on another tab", async () => {
     expect(libraryScreen(app.model, nav).state.get().tab).toBe("graph");
     const { state } = await open();
-    expect(state.get().tab).toBe("corpus");
+    expect(state.get().tab).toBe("forms");
     nav.goTo("library");
     expect(state.get().tab).toBe("graph");
   });
@@ -98,10 +103,41 @@ describe("the Reference Library", () => {
   it("lists the documents whose title has what is typed", async () => {
     const { state, actions } = await open();
     actions.write("booklet");
-    expect(state.get().documents).toEqual([BOOKLET]);
+    expect(titles(state.get().rows)).toEqual([BOOKLET.title]);
     actions.write("");
     actions.filterBy("federal");
-    expect(state.get()).toMatchObject({ documents: [W2], total: 2 });
+    expect(titles(state.get().rows)).toEqual([W2.title]);
+  });
+
+  it("gives a form one row, with its printed form before its instructions", () => {
+    const rows = libraryRows(
+      [
+        documentOf(
+          "irs-8959-inst-2025",
+          "2025 Instructions for Form 8959 — Additional Medicare Tax",
+        ),
+        documentOf("irs-8959-face-2025", "2025 Form 8959 (form face) — Additional Medicare Tax"),
+        documentOf("irs-709-inst-2025", "2025 Instructions for Form 709"),
+        documentOf("ca-540-2ez-booklet-2025", "2025 Form 540 2EZ Booklet", "FTB"),
+        documentOf("irs-pub-915-2025", "Publication 915 (2025)"),
+      ],
+      "",
+    );
+    expect(
+      rows.forms.map(({ title, parts }) => [title, ...parts.map(({ label }) => label)]),
+    ).toEqual([
+      ["2025 Form 8959 — Additional Medicare Tax", "Form", "Instructions"],
+      ["2025 Instructions for Form 709", "Instructions"],
+      ["2025 Form 540 2EZ Booklet", "Instructions"],
+    ]);
+    expect(rows.publications.map(({ title }) => title)).toEqual(["Publication 915 (2025)"]);
+  });
+
+  it("counts the sections of each book of the law", async () => {
+    const { state, actions } = await open();
+    actions.openTab("law");
+    await vi.waitFor(() => expect(state.get().sectionCounts).toEqual({ "usc-26": 2394 }));
+    expect(state.get()).toMatchObject({ books: [CODE], filter: "federal" });
   });
 
   it("shows the text of the open document, and not of the one that was open before", async () => {
@@ -152,7 +188,7 @@ describe("the Reference Library", () => {
     await Promise.resolve();
     expect(state.get().hits?.map((hit) => hit.text)).toEqual(["second"]);
     actions.closeSearch();
-    expect(state.get()).toMatchObject({ hits: null, documents: [] });
+    expect(state.get()).toMatchObject({ hits: null, rows: { forms: [], publications: [] } });
   });
 
   it("opens the law at a typed citation, and keeps the search of one tab out of another", async () => {
@@ -160,13 +196,13 @@ describe("the Reference Library", () => {
     actions.write("469(g)");
     actions.search();
     expect(nav.law.get().place).toBeNull();
-    actions.openTab("law:federal");
-    await vi.waitFor(() => expect(state.get().documents).toEqual([CODE]));
+    actions.openTab("law");
+    await vi.waitFor(() => expect(state.get().books).toEqual([CODE]));
     expect(state.get()).toMatchObject({ hits: null, searching: false });
     actions.search();
     expect(nav.law.get().place).toEqual({ kind: "section", citation: "469(g)" });
     actions.backFromLaw();
-    actions.openTab("law:CA");
+    actions.filterBy("CA");
     await vi.waitFor(() => expect(state.get().problem).toContain("law:CA"));
     actions.write("17041");
     actions.search();
@@ -177,9 +213,9 @@ describe("the Reference Library", () => {
     const { state, actions } = await open();
     actions.openDocument(W2);
     actions.openTab("graph");
-    actions.openTab("corpus");
+    actions.openTab("forms");
     expect(state.get().open?.document).toEqual(W2);
-    actions.openTab("law:federal");
+    actions.openTab("law");
     expect(state.get().open).toBeNull();
   });
 });

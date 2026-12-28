@@ -14,6 +14,7 @@ import type {
 } from "../kernel/types";
 import { chartsOf, type ChartOf } from "./charts";
 import { lawPageState, type LawReaderState } from "./lawPage";
+import { libraryRows, type LibraryRows } from "./libraryRows";
 import type { LibraryTab, Navigation } from "./navigation";
 import type { ViewModel } from "./viewModel";
 
@@ -32,17 +33,17 @@ export interface OpenDocument {
 
 export interface LibraryScreenState {
   tab: LibraryTab;
-  /** How many documents each library has. */
-  counts: Record<CorpusLibrary, number>;
   /** The page of the law that is open, above everything else. */
   law: LawReaderState | null;
   open: OpenDocument | null;
   query: string;
+  /** The jurisdictions that the open tab shows. The law shows one at a time. */
   filter: JurisdictionFilter;
-  /** The documents whose title has what is typed. */
-  documents: LibraryDocument[];
-  /** How many documents the tab has. */
-  total: number;
+  /** The forms and publications whose title has what is typed. */
+  rows: LibraryRows;
+  /** The books of the law, and how many sections each has. */
+  books: LibraryDocument[];
+  sectionCounts: Readonly<Record<string, number>> | null;
   /** The passages that the last search found; null when the list of documents shows. */
   hits: LibraryHit[] | null;
   searching: boolean;
@@ -90,23 +91,32 @@ const FIRST_CHOICES: Choices = {
 
 const CLOSED = { document: null, sectionId: null, pdfOpen: false };
 
+/* The library behind a tab. The graph has none: it keeps the one of the tab before. */
+function libraryOn(tab: LibraryTab, { library, filter }: Choices): CorpusLibrary {
+  if (tab === "graph") return library;
+  if (tab === "forms") return "corpus";
+  return filter === "CA" ? "law:CA" : "law:federal";
+}
+
 /* What was open or searched in one library does not show in another. */
 function choicesOn(tab: LibraryTab, chosen: Choices): Choices {
-  if (tab === "graph" || tab === chosen.library) return chosen;
-  return { ...chosen, library: tab, ...CLOSED, searched: null };
+  const library = libraryOn(tab, chosen);
+  if (library === chosen.library) return chosen;
+  return { ...chosen, library, ...CLOSED, searched: null };
 }
 
 const PUBLISHER_OF: Record<Jurisdiction, string> = { federal: "IRS", CA: "FTB" };
 const NOTHING: Readable<Loaded<never>> = new StateCell<Loaded<never>>(NOT_LOADED);
 
+const NO_ROWS: LibraryRows = { forms: [], publications: [] };
+
 /* What is typed filters the titles at once; a search looks at the text itself. */
 function listed(documents: LibraryDocument[], { library, filter, query }: Choices) {
-  if (library !== "corpus") return documents;
-  const typed = query.trim().toLowerCase();
-  return documents.filter((document) => {
-    const inJurisdiction = filter === "all" || document.publisher === PUBLISHER_OF[filter];
-    return inJurisdiction && document.title.toLowerCase().includes(typed);
-  });
+  if (library !== "corpus") return { rows: NO_ROWS, books: documents };
+  const chosen = documents.filter(
+    ({ publisher }) => filter === "all" || publisher === PUBLISHER_OF[filter],
+  );
+  return { rows: libraryRows(chosen, query), books: [] };
 }
 
 /* On the California tab a bare number is California's: "17041" is "CA 17041". */
@@ -168,6 +178,11 @@ export function libraryScreen(
     derived([choices], ({ library }) => library),
     (library) => model.library.documents(library),
   );
+  const list = derived([documents, choices], ({ value }, chosen) => listed(value ?? [], chosen));
+  const sectionCounts = following(
+    derived([choices], ({ library }) => library),
+    (library) => (library === "corpus" ? NOTHING : model.library.sectionCounts(library)),
+  );
   const chartOf = chartsOf(model);
 
   const state = derived(
@@ -178,21 +193,17 @@ export function libraryScreen(
       openDocument(model, choices),
       searchOf(model, choices),
       lawPageState(model, nav),
-      model.appSettings.libraries,
+      list,
+      sectionCounts,
     ],
-    (tab, chosen, { value, problem }, open, found, law, status): LibraryScreenState => ({
+    (tab, chosen, { problem }, open, found, law, shown, counted): LibraryScreenState => ({
+      ...shown,
       tab,
-      counts: {
-        corpus: status?.corpusDocCount ?? 0,
-        "law:federal": status?.federalLawDocCount ?? 0,
-        "law:CA": status?.caLawDocCount ?? 0,
-      },
       law,
       open,
       query: chosen.query,
-      filter: chosen.filter,
-      documents: listed(value ?? [], chosen),
-      total: value?.length ?? 0,
+      filter: tab === "law" && chosen.filter === "all" ? "federal" : chosen.filter,
+      sectionCounts: counted.value,
       hits: found.value,
       searching: chosen.searched !== null && !found.value && !found.problem,
       problem: found.problem ?? problem,

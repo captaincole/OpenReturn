@@ -108,7 +108,7 @@ export function quickJump(
       },
       openDocuments() {
         goTo("library");
-        nav.libraryTab.set("corpus");
+        nav.libraryTab.set("forms");
       },
       close,
     },

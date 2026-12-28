@@ -10,39 +10,12 @@ import {
   type FormGraphScreenActions,
   type GraphState,
 } from "../../viewModels/formGraphScreen";
+import { Choice } from "../Choice";
 import { useViewModel } from "../useViewModel";
 import { Drawing } from "./Drawing";
 import { FormPage } from "./FormPage";
 import { MAX_WIDTH } from "./layout";
 import { STATE_LABELS, STATE_MEANINGS, StateBar, StateDot } from "./states";
-
-function Choice<T extends string>(props: {
-  options: readonly (readonly [T, string])[];
-  value: T;
-  onPick: (value: T) => void;
-}) {
-  return (
-    <div
-      className="inline-flex rounded-lg border p-1 text-[13px]"
-      style={{ background: "var(--bg-subtle)" }}
-    >
-      {props.options.map(([id, label]) => (
-        <button
-          key={id}
-          onClick={() => props.onPick(id)}
-          aria-pressed={props.value === id}
-          className="rounded-md px-3 py-1 font-medium"
-          style={{
-            background: props.value === id ? "var(--bg-canvas)" : "transparent",
-            color: props.value === id ? "var(--text-primary)" : "var(--text-secondary)",
-          }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function Totals({ totals }: { totals: GraphState["totals"] }) {
   const { forms, lines, scenarios, states } = totals;
