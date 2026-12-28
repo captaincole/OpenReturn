@@ -45,10 +45,9 @@ export function MainPane(props: {
           <ReturnScreens model={model} nav={nav} section={section} filing={open} />
           <DocumentScreens model={model} nav={nav} section={section} profile={profile} />
           <ReferenceScreens
-            services={services}
+            model={model}
             nav={nav}
             section={section}
-            models={models}
             corpusStatus={startup.corpusStatus}
           />
           {section === "settings" && (

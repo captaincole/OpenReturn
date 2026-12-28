@@ -1,7 +1,6 @@
 /* What one run gave: its score, the document Cade reads now, and each document's misses. */
-import { useEffect, useState } from "react";
-import { stopRun } from "../../../evals/runs";
 import { scoreOf, type EvalRow, type EvalRun } from "../../../evals/types";
+import { useElapsedSeconds } from "../useElapsedSeconds";
 import { PANEL, percent, SECONDARY, shareColor, TERTIARY, valueText } from "./evalText";
 
 function Figure(props: { label: string; value: string }) {
@@ -43,23 +42,10 @@ function DocumentRow(props: { row: EvalRow }) {
   );
 }
 
-/* Seconds since Cade began the current document, so a long one does not look stuck. */
-function useSeconds(current: string | null): number {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    if (current === null) return;
-    const started = Date.now();
-    setSeconds(0);
-    const timer = setInterval(() => setSeconds(Math.round((Date.now() - started) / 1000)), 1000);
-    return () => clearInterval(timer);
-  }, [current]);
-  return seconds;
-}
-
-export function RunResult(props: { run: EvalRun }) {
+export function RunResult(props: { run: EvalRun; onStop: () => void }) {
   const { run } = props;
   const score = scoreOf(run.rows);
-  const seconds = useSeconds(run.current);
+  const seconds = useElapsedSeconds(run.currentSince);
   /* What went wrong is what a person looks for. */
   const rows = [...run.rows].sort((left, right) => (left.share ?? -1) - (right.share ?? -1));
   return (
@@ -78,7 +64,7 @@ export function RunResult(props: { run: EvalRun }) {
           <span className="min-w-0 truncate">
             <span className="font-semibold">{run.current}</span> · {seconds} s
           </span>
-          <button onClick={stopRun} className="desktop-btn h-8 shrink-0 px-3 text-[13px]">
+          <button onClick={props.onStop} className="desktop-btn h-8 shrink-0 px-3 text-[13px]">
             Stop after this one
           </button>
         </div>

@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  CARD,
-  MAX_WIDTH,
-  drawLanes,
-  lanesOf,
-  linkPath,
-  rowsFor,
-} from "../src/core/formGraphLayout";
+import { CARD, MAX_WIDTH, drawLanes, lanesOf, linkPath, rowsFor } from "../src/ui/formGraph/layout";
 
 describe("lanesOf", () => {
   const { main, lanes } = lanesOf([

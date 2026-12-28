@@ -12,7 +12,9 @@ const DESKTOP_VIEWS_WITH_A_VIEW_MODEL = [
   "desktop/src/ui/{ChatWorkspace,FormsView,DeductionReplies,DeductionsStrip,UploadCards}.tsx",
   "desktop/src/ui/{DocumentsView,AskView,AskAnswer,AnalyzeView}.tsx",
   "desktop/src/ui/{HomeView,Sidebar,SidebarFooter,ReturnButtons,OverviewView,LedgerView,InspectorPane}.tsx",
+  "desktop/src/ui/{LibraryView,LawReader,LawCitation,ChartPicture,EvalsView}.tsx",
   "desktop/src/ui/{chat,forms,documents,ask,analyze,overview,ledger,inspector}/**/*.{ts,tsx}",
+  "desktop/src/ui/{library,formGraph,evals}/**/*.{ts,tsx}",
 ];
 
 export default [
@@ -94,7 +96,11 @@ export default [
         {
           patterns: [
             {
-              group: ["**/core/**", "**/engine/**", "**/kernel/**", "**/cade/src/**"],
+              group: [
+                "**/{core,engine,kernel,canonHost,cadeHost}/**",
+                "**/cade/src/**",
+                "**/evals/runs",
+              ],
               allowTypeImports: true,
               message: "A view reads its state and sends actions: put this in its view model.",
             },
