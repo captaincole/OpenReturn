@@ -95,6 +95,10 @@ describe("the answer buttons of the deductions", () => {
     /* The buttons show in a conversation that has begun. */
     const added = (await returns()).filter((row) => !before.has(String(row.id)));
     for (const { id } of added) await cadeAsksIn(String(id));
+    /* Wait until the newest return is drawn at the top of the sidebar before opening Deductions. */
+    await $("nav")
+      .$(`button=${String(added[1].title)}`)
+      .waitForDisplayed();
     /* A new return opens on its own screen, and that can come after the first click. */
     await browser.waitUntil(async () => {
       await $("nav").$("button*=Deductions").click();

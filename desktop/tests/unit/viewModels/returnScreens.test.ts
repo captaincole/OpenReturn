@@ -64,6 +64,15 @@ describe("the list of returns", () => {
     });
   });
 
+  it("gives each new return its own name, also when asked for twice at once", async () => {
+    const side = openSidebar();
+    side.actions.createReturn();
+    side.actions.createReturn();
+    await vi.waitFor(() => expect(side.state.get().returns).toHaveLength(2));
+    expect(titles(side)).toEqual(["2025 Return (2)", "2025 Return"]);
+    expect(side.state.get().openId).toBe(side.state.get().returns[0].id);
+  });
+
   it("shows a new name on every screen", async () => {
     const [filing] = await newReturns(1);
     const side = openSidebar();
