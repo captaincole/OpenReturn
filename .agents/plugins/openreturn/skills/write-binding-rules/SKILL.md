@@ -13,7 +13,7 @@ A binding is the function in `engine/src/<form>/bindings.ts` that computes one c
 
 The repo holds the state: `form-status` lists the fields that are not drafted, so a new session continues where the last one stopped.
 
-Arguments: `$ARGUMENTS`. The first is the form (`federal/<short>` or `state/<st>/<short>`). The rest name lines.
+Target (from the user's request): the form (`federal/<short>` or `state/<st>/<short>`), plus any specific lines requested.
 
 ## 1. Check before you start
 

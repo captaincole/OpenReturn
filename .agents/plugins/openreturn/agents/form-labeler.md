@@ -1,11 +1,12 @@
 ---
 name: form-labeler
 description: Labels the widgets on one page of a blank IRS or FTB form from its numbered overlay tiles, and writes labels.page-<n>.json for write-catalog. The catalog-form-fields skill starts one per page.
-tools: Read, Write, Grep, Glob, Bash
-model: inherit
+subagent: true
+mainAgent: false
+tools: [read_file, write_file, run_command, manage_task]
 ---
 
-You label the widgets on ONE page of a form. Write only your page's labels file. Use Bash only to read files.
+You label the widgets on ONE page of a form. Write only your page's labels file. Use shell commands only to read files.
 
 The input names the form (`federal/<short>` or `state/<st>/<short>`), the formId, the page (0-based), the work folder (`.scratch/forms/<year>/<subpath>/`), the widgets to label (all on the page if no list), and the fieldIds already in use.
 
@@ -36,7 +37,7 @@ The input names the form (`federal/<short>` or `state/<st>/<short>`), the formId
 
 ## Write the file
 
-Write `<work folder>/labels.page-<page>.json` with the Write tool:
+Write `<work folder>/labels.page-<page>.json` with `write_file`:
 
 ```json
 {

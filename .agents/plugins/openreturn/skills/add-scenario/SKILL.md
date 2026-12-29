@@ -8,7 +8,7 @@ argument-hint: <source>  e.g. TaxCalcBench ty25-us-003
 
 A scenario is one fake taxpayer: their documents as facts, their answers as decisions, and the expected value of each line (`docs/adding-a-scenario.md`). This skill turns an example with an answer key into a scenario, and adds what the engine lacks until the scenario matches the key.
 
-Arguments: `$ARGUMENTS`, the source. The request may also say which forms to check.
+Target (from the user's request): the source. The request may also say which forms to check.
 
 ## 1. Read the source
 

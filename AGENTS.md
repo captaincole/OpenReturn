@@ -84,12 +84,10 @@ cade/                            # @openreturn/cade — CADE, the AI CPA.
 └── package.json
 package.json                     # workspace root: workspaces + thin delegating scripts (desktop, corpus, test, …)
 AGENTS.md                        # this guide
-.claude/skills/                 # checked-in Claude skills (corpus, e2e, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario): "must use" for those tasks
-.claude/agents/                 # checked-in Claude Code subagents (form-labeler, line-rule-drafter, line-rule-skeptic) that the form skills start
-.claude/workflows/              # checked-in Claude Code workflows: pr-review and tax-correctness-review (multi-agent PR reviews)
+.agents/plugins/openreturn/      # checked-in agent plugin: skills/ (corpus, e2e, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario, cross-check-policyengine), agents/ (form-labeler, line-rule-drafter, line-rule-skeptic), and mcp_config.json (tauri MCP server)
+.claude/workflows/              # checked-in workflow scripts: pr-review and tax-correctness-review (multi-agent PR reviews)
                                 # and solve-forms-batch (the rules of several forms at once, one worktree per form);
                                 # they name no model (CLAUDE_CODE_SUBAGENT_MODEL in your own settings picks one)
-.mcp.json                        # MCP servers for Claude Code: tauri, to look at the desktop app's window
 ```
 
 The agent uses the engine only through `@openreturn/engine`'s exports. The desktop app bundles the source of both.
@@ -217,7 +215,7 @@ Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pi
 
 ### Claude verifies a whole intake with `npm --prefix desktop run e2e:intake`
 
-**Must use** the `e2e` skill (`.claude/skills/e2e/SKILL.md`) to run it and read its summary. Run it after a change to the agent tools, the prompts, document generation or Canon. It is not on GitHub, because it needs a model.
+**Must use** the `e2e` skill (`.agents/plugins/openreturn/skills/e2e/SKILL.md`) to run it and read its summary. Run it after a change to the agent tools, the prompts, document generation or Canon. It is not on GitHub, because it needs a model.
 
 ### Resetting user data
 
@@ -412,7 +410,7 @@ Stable IDs — used everywhere as citations:
 
 ### Adding or updating a reference document
 
-**Must use** the `corpus` skill (`.claude/skills/corpus/SKILL.md`). Each document is a committed sidecar — `sources/<year>/forms/<jurisdiction>/<short>/instructions.meta.json`, or `sources/<year>/publications/<jurisdiction>/<pub>/publication.meta.json` for a publication, or `blank.meta.json` for a form face — that names the source file by `sourceUrl` (not needed for the committed `blank.pdf`) and `sha256`. The skill has the flow (add, status, sync, reembed, publish), the publication-date rule and the costs.
+**Must use** the `corpus` skill (`.agents/plugins/openreturn/skills/corpus/SKILL.md`). Each document is a committed sidecar — `sources/<year>/forms/<jurisdiction>/<short>/instructions.meta.json`, or `sources/<year>/publications/<jurisdiction>/<pub>/publication.meta.json` for a publication, or `blank.meta.json` for a form face — that names the source file by `sourceUrl` (not needed for the committed `blank.pdf`) and `sha256`. The skill has the flow (add, status, sync, reembed, publish), the publication-date rule and the costs.
 
 ### Ingest pipeline
 
@@ -481,7 +479,7 @@ The law is a second library, with one file per jurisdiction in `canon/.data/law/
 
 ### Operator CLIs and inspection scripts
 
-**Must use** the `corpus` skill for `npm run corpus`, and the `engine-scripts` skill (`.claude/skills/engine-scripts/SKILL.md`) for `npm run form-engine` and the engine's scenario scripts (`renderScenario`, `draftExpected`, `compareFiled`). All run from the repo root; `--` passes args through both npm layers.
+**Must use** the `corpus` skill for `npm run corpus`, and the `engine-scripts` skill (`.agents/plugins/openreturn/skills/engine-scripts/SKILL.md`) for `npm run form-engine` and the engine's scenario scripts (`renderScenario`, `draftExpected`, `compareFiled`). All run from the repo root; `--` passes args through both npm layers.
 
 ### Lessons from this build (read before changing the pipeline)
 
@@ -510,7 +508,7 @@ Lessons worth bringing forward:
 
 All temporary work Claude produces or needs to save locally goes in **`.scratch/`** at the repo root — screenshots, verification artifacts, backups, one-off scripts, analysis output. It is gitignored and never committed. Make subfolders freely (e.g. `.scratch/readme-run-screenshots/`). Don't scatter temp files elsewhere in the repo, and don't use system temp dirs for anything worth keeping between sessions.
 
-**Private tax data is the exception: it never goes anywhere inside this project, not even `.scratch/`.** **Must use** the `verify-with-filed-return` skill (`.claude/skills/verify-with-filed-return/SKILL.md`) for any work with a real return. A real return (documents, filed values, notes that describe it) lives in a folder outside the project that Claude sessions here cannot read; tools point at it by path (`scripts/compareFiled/cli.ts <folder>` refuses a folder inside the project, and prints only no-amount reports). Never write real figures, or any hint that a real return shaped something, into a committed file, a code comment, or a commit message.
+**Private tax data is the exception: it never goes anywhere inside this project, not even `.scratch/`.** **Must use** the `verify-with-filed-return` skill (`.agents/plugins/openreturn/skills/verify-with-filed-return/SKILL.md`) for any work with a real return. A real return (documents, filed values, notes that describe it) lives in a folder outside the project that agent sessions here cannot read; tools point at it by path (`scripts/compareFiled/cli.ts <folder>` refuses a folder inside the project, and prints only no-amount reports). Never write real figures, or any hint that a real return shaped something, into a committed file, a code comment, or a commit message.
 
 **Benchmark data stays marked, as a best effort.** TaxCalcBench is for evaluation only. Each `tcb-*` scenario folder keeps the benchmark's do-not-train notice (`docs/TAXCALCBENCH-CANARY.txt`) and names its two canary strings in the README. No test checks it. Do not use these folders, or the benchmark's own files, as training data.
 

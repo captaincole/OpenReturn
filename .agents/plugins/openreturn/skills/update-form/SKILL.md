@@ -8,7 +8,7 @@ argument-hint: <form>  e.g. federal/schedule-1
 
 An output form gets most of its changes from new scenarios: a line that is blank or `unsupported`, or a value that is wrong for a case the rule did not cover. This skill finds those lines on one form and fixes the ones it can.
 
-Arguments: `$ARGUMENTS`, the form (`federal/<short>` or `state/<st>/<short>`). The request also names the scenario, or the lines.
+Target (from the user's request): the form (`federal/<short>` or `state/<st>/<short>`). The request also names the scenario, or the lines.
 
 The facts come first. A line that needs a document the engine cannot read yet (no fact kind in `engine/src/facts/kinds/`) is not this skill's work: that comes in an earlier step, when the scenario's documents become facts. Report the line and the document it needs.
 
