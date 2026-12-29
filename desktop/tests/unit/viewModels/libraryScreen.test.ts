@@ -3,6 +3,10 @@
  * read late is found under its own document, tab or search.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Loaded } from "../../../src/core/state/loaded";
+import { StateCell } from "../../../src/core/state/readable";
+import type { StatuteCoverageData } from "../../../src/core/statuteCoverage";
+import generatedCoverage from "../../../src/data/statute-coverage.json";
 import type { CorpusLibrary, DesktopKernel, LibraryDocument } from "../../../src/kernel/types";
 import { libraryRows, type LibraryRows } from "../../../src/viewModels/libraryRows";
 import { libraryScreen } from "../../../src/viewModels/libraryScreen";
@@ -217,5 +221,28 @@ describe("the Reference Library", () => {
     expect(state.get().open?.document).toEqual(W2);
     actions.openTab("law");
     expect(state.get().open).toBeNull();
+  });
+
+  it("lists formally verified statutes for the active law jurisdiction and opens them", async () => {
+    const coverageCell = new StateCell<Loaded<StatuteCoverageData>>({
+      value: generatedCoverage as StatuteCoverageData,
+      problem: null,
+    });
+    app.model.library.statuteCoverage = () => coverageCell;
+
+    const { state, actions } = await open();
+    actions.openTab("law");
+    expect(state.get().verifiedSections.map((section) => section.citation)).toEqual([
+      "24",
+      "164",
+      "199A",
+    ]);
+
+    actions.openLaw("164");
+    expect(nav.law.get().place).toEqual({ kind: "section", citation: "164" });
+    actions.backFromLaw();
+
+    actions.filterBy("CA");
+    expect(state.get().verifiedSections).toEqual([]);
   });
 });

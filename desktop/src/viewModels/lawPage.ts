@@ -5,7 +5,17 @@ import type { AppModel } from "../core/state/appModel";
 import type { LawPage } from "../core/state/library";
 import { NOT_LOADED, type Loaded } from "../core/state/loaded";
 import { derived, following, StateCell, type Readable } from "../core/state/readable";
+import {
+  highlightQuotedNumbers,
+  sectionIdOfBlock,
+  verifiedSectionsByNumber,
+  type BlockCoverageEntry,
+  type SectionCoverageSummary,
+  type StatuteCoverageData,
+} from "../core/statuteCoverage";
 import type { Navigation } from "./navigation";
+
+export { highlightQuotedNumbers };
 
 export interface LawBlock {
   blockId: string;
@@ -15,6 +25,8 @@ export interface LawBlock {
   /** The cited subdivision. */
   cited: boolean;
   parts: LawPart[];
+  /** Formal verification metadata for this subdivision, or null when uncovered/unloaded. */
+  coverage: BlockCoverageEntry | null;
 }
 
 export interface LawSection {
@@ -24,29 +36,38 @@ export interface LawSection {
   levels: LawSectionView["section"]["breadcrumbs"];
   release: LawSectionView["release"];
   blocks: LawBlock[];
+  /** Formal verification summary for this section, or null when no Dafny module covers it. */
+  coverage: SectionCoverageSummary | null;
 }
 
 export interface LawReaderState {
   backLabel: string;
   contents: LawToc | null;
   section: LawSection | null;
+  /** Verified sections in the open table-of-contents book, keyed by uppercase section number. */
+  verifiedSections: Readonly<Record<string, SectionCoverageSummary>>;
   problem: string | null;
 }
 
-function sectionOf(view: LawSectionView): LawSection {
+function sectionOf(view: LawSectionView, coverageData: StatuteCoverageData | null): LawSection {
   const headings = new Map(view.versions.map((one) => [one.firstBlockId, one.heading]));
+  const firstBlockId = view.blocks[0]?.blockId;
+  const sectionId = firstBlockId ? sectionIdOfBlock(firstBlockId) : null;
+  const sectionCoverage = sectionId ? (coverageData?.sections[sectionId] ?? null) : null;
   return {
     source: view.source,
     citation: view.section.citation,
     heading: view.section.heading,
     levels: view.section.breadcrumbs,
     release: view.release,
+    coverage: sectionCoverage,
     blocks: view.blocks.map(({ blockId, citation, path, text }) => ({
       blockId,
       citation,
       versionHeading: headings.get(blockId) ?? null,
       cited: blockId === view.targetBlockId,
       parts: lawParts(lawLines(path, text)),
+      coverage: coverageData?.blocks[blockId] ?? null,
     })),
   };
 }
@@ -59,9 +80,14 @@ export function lawPageState(
   nav: Navigation,
 ): Readable<LawReaderState | null> {
   const page = following(nav.law, ({ place }) => (place ? library.lawPage(place) : NO_PAGE));
-  const read = derived([page], ({ value, problem }) => ({
+  const coverage = library.statuteCoverage();
+  const read = derived([page, coverage], ({ value, problem }, loadedCoverage) => ({
     contents: value?.kind === "contents" ? value.contents : null,
-    section: value?.kind === "section" ? sectionOf(value.section) : null,
+    section: value?.kind === "section" ? sectionOf(value.section, loadedCoverage.value) : null,
+    verifiedSections:
+      value?.kind === "contents"
+        ? verifiedSectionsByNumber(loadedCoverage.value, value.contents.source)
+        : {},
     problem,
   }));
   return derived(
