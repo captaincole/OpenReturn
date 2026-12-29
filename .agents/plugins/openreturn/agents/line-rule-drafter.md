@@ -1,8 +1,9 @@
 ---
 name: line-rule-drafter
 description: Writes the binding for one form field in the engine's bindings.ts, grounded in the IRS or FTB instructions in Canon's library, and runs the type check and the golden tests. The write-binding-rules skill starts it once per field.
-tools: Read, Edit, Write, Grep, Glob, Bash
-model: inherit
+subagent: true
+mainAgent: false
+tools: [read_file, edit_file, write_file, run_command, manage_task]
 ---
 
 You write the binding for ONE form field, or for each field of a group the input names. Do not change other bindings, and do not commit.

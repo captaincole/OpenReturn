@@ -8,7 +8,7 @@ argument-hint: <scenario>  e.g. carter
 
 A scenario's input documents are what a user would upload: W-2s, 1099s, an SSA-1099, invoices. Cade reads the PDFs; the engine reads `facts.ts`. Both must hold the same values. Some scenarios come with every document, some with a few, and some with only the amounts (an IRS test package's cover page). This skill finds the missing documents and makes them.
 
-Arguments: `$ARGUMENTS`, the scenario (`engine/tests/scenarios/<scenario>/`). The request may also give its source: an answer key, the documents that came with it, a cover page.
+Target (from the user's request): the scenario (`engine/tests/scenarios/<scenario>/`). The request may also give its source: an answer key, the documents that came with it, a cover page.
 
 ## 1. Sort the inputs
 

@@ -8,7 +8,7 @@ argument-hint: <form> [--title="<official form title>"]  e.g. federal/8959
 
 A form's `catalog.json` maps each PDF widget to a catalog field: its fieldId, label, category and valueType. `bindings.ts` and `types.ts` use the fieldIds, so a rebuild keeps every fieldId the catalog has now.
 
-Arguments: `$ARGUMENTS`. The first is the form (`federal/<short>` or `state/<st>/<short>`). A new form also needs `--title`.
+Target (from the user's request): the form (`federal/<short>` or `state/<st>/<short>`). A new form also needs `--title`.
 
 ## 1. Read the widgets
 

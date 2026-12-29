@@ -8,7 +8,7 @@ argument-hint: <form>  e.g. federal/8959
 
 The engine evaluates a form only when it is registered and has a resolver that says when the form must be filed. This skill adds those parts, with no bindings yet. `engine/README.md` ("Adding a form", steps 2–4) explains each part; Form 8959 is a short example to copy.
 
-Arguments: `$ARGUMENTS`, the form (`federal/<short>` or `state/<st>/<short>`).
+Target (from the user's request): the form (`federal/<short>` or `state/<st>/<short>`).
 
 ## 1. Check
 

@@ -1,0 +1,6 @@
+{
+  "name": "openreturn",
+  "displayName": "OpenReturn",
+  "version": "1.0.0",
+  "description": "OpenReturn form-engine skills, subagents, and Tauri desktop MCP server."
+}
