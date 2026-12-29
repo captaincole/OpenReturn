@@ -2,6 +2,8 @@
 
 This file is the guide for every coding agent and every person who works in this repository. The repository has no `CLAUDE.md`.
 
+**Agent skills, subagents, and MCP config live in `.agents/plugins/openreturn/`** (`skills/<name>/SKILL.md`, `agents/<name>.md`, and `mcp_config.json`). If your coding agent does not auto-discover `.agents/plugins/`, read the matching `SKILL.md` or agent prompt directly from that folder before running those workflows.
+
 ## What this is
 
 **OpenReturn** is an open-source desktop app: twin agents, Cade and Canon, prepare your US federal and California return or estimate on your own computer. Target user has W-2 income of $400k+/yr and $2–5M in investable assets, often with RSUs, K-1s, rental property, multi-state or foreign exposure, crypto, and meaningful charitable giving.
