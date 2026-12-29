@@ -73,9 +73,36 @@ function readSourceIdMap(sourceIdsFile) {
   );
 }
 
-/* Extracts each `Clause_*` function/predicate body (with balanced braces) from raw .dfy text. */
+/* Strips common leading whitespace across non-empty lines so Dafny snippets align flush-left. */
+function dedent(text) {
+  const lines = text.split("\n");
+  const indents = lines
+    .filter((line) => line.trim().length > 0)
+    .map((line) => line.match(/^ */)?.[0].length ?? 0);
+  const minIndent = indents.length > 0 ? Math.min(...indents) : 0;
+  return lines
+    .map((line) => line.slice(minIndent))
+    .join("\n")
+    .trim();
+}
+
+/* Reads contiguous `//` doc-comment lines immediately preceding a declaration line. */
+function extractDocSummary(rawLines, declLineNumber) {
+  const collected = [];
+  for (let idx = declLineNumber - 2; idx >= 0; idx--) {
+    const trimmed = rawLines[idx].trim();
+    if (!trimmed.startsWith("//")) break;
+    const text = trimmed.replace(/^\/\/\s*/, "").trim();
+    if (!text || /^[-=]{4,}$/.test(text)) break;
+    collected.unshift(text);
+  }
+  return collected.join(" ").trim();
+}
+
+/* Extracts each `Clause_*` function/predicate body (with balanced braces) and its doc summary. */
 function extractClauseBodies(rawSource) {
   const clean = stripComments(rawSource);
+  const rawFileLines = rawSource.split("\n");
   const clauses = new Map();
   const declRe = /\b(?:ghost\s+)?(?:opaque\s+)?(?:function|predicate)\s+(Clause_[A-Za-z0-9_]+)\b/g;
   let match;
@@ -98,17 +125,20 @@ function extractClauseBodies(rawSource) {
         }
       }
     }
-    const rawLines = rawSource.slice(startIdx, endIdx).split("\n");
+    const lineStart = rawSource.lastIndexOf("\n", startIdx) + 1;
+    const snippetLines = rawSource.slice(lineStart, endIdx).split("\n");
     const clipped =
-      rawLines.length > MAX_CLAUSE_LINES
+      snippetLines.length > MAX_CLAUSE_LINES
         ? [
-            ...rawLines.slice(0, MAX_CLAUSE_LINES),
+            ...snippetLines.slice(0, MAX_CLAUSE_LINES),
             "  // … (truncated; open .dfy file for full body)",
           ]
-        : rawLines;
+        : snippetLines;
     clauses.set(clauseName, {
       line: startLine,
-      code: clipped.join("\n").trim(),
+      summary: extractDocSummary(rawFileLines, startLine),
+      code: dedent(clipped.join("\n")),
+      cleanBody: clean.slice(openBrace, endIdx),
     });
   }
   return clauses;
@@ -382,16 +412,57 @@ function main() {
         totalNumbers += 1;
       }
 
+      /* Build intra-module caller map (`usedBy`) and StatuteNumber lookup for inline code badges. */
+      const primaryBlockOfClause = new Map();
+      for (const citation of mod.clauseCitations) {
+        const statuteBlock = citation.sources.find((src) => /^(?:usc-26|cfr-26|ca-rtc)-/.test(src));
+        if (statuteBlock) primaryBlockOfClause.set(citation.clauseName, statuteBlock);
+      }
+      const callersByClause = new Map();
+      for (const [callerName, callerInfo] of clauses.entries()) {
+        for (const calleeName of clauses.keys()) {
+          if (calleeName === callerName) continue;
+          if (new RegExp(`\\b${calleeName}\\b`).test(callerInfo.cleanBody)) {
+            const list = callersByClause.get(calleeName) ?? [];
+            list.push({
+              name: callerName,
+              summary: callerInfo.summary,
+              blockId: primaryBlockOfClause.get(callerName),
+            });
+            callersByClause.set(calleeName, list);
+          }
+        }
+      }
+      const numberByConst = new Map(
+        numbers.map((num) => [num.name, { value: num.value, printed: num.printed }]),
+      );
+
       /* Attach Clause_* source bodies to cited blocks. */
       const citedByModule = new Set();
       for (const citation of mod.clauseCitations) {
         const body = clauses.get(citation.clauseName);
+        const constants = {};
+        if (body) {
+          for (const [constName, info] of numberByConst.entries()) {
+            if (new RegExp(`\\b${constName}\\b`).test(body.cleanBody)) {
+              constants[constName] = info;
+            }
+          }
+        }
+        const usedBy = (callersByClause.get(citation.clauseName) ?? []).map((caller) => ({
+          name: caller.name,
+          ...(caller.summary ? { summary: caller.summary } : {}),
+          ...(caller.blockId ? { blockId: caller.blockId } : {}),
+        }));
         const clauseRef = {
           moduleName: mod.moduleName,
           file: relFile,
           line: body?.line ?? 1,
           name: citation.clauseName,
+          ...(body?.summary ? { summary: body.summary } : {}),
           code: body?.code ?? `// ${citation.clauseName} (open ${relFile})`,
+          ...(Object.keys(constants).length > 0 ? { constants } : {}),
+          ...(usedBy.length > 0 ? { usedBy } : {}),
         };
         for (const blockId of citation.sources) {
           citedByModule.add(blockId);
