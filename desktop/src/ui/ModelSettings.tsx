@@ -3,22 +3,21 @@
  * a key, an Ollama server (this computer or the network), or any server that
  * speaks the OpenAI chat completions API.
  */
-import { useEffect, useState } from "react";
-import { applyPreset, devModelPresets } from "../core/devPresets";
-import type { DesktopSettings } from "../core/filingStore";
-import { PROVIDERS } from "../core/modelConfig";
-import type { DesktopKernel, ProviderId } from "../kernel/types";
+import type { ModelPreset } from "../core/devPresets";
+import type { AppModel } from "../core/state/appModel";
+import type { ProviderId } from "../kernel/types";
+import { modelSettings, type OwnServer } from "../viewModels/modelSettings";
 import { AddressField } from "./modelSettings/AddressField";
 import { KeyField } from "./modelSettings/KeyField";
 import { ModelBlock } from "./modelSettings/ModelBlock";
 import { ThinkingField } from "./modelSettings/ThinkingField";
-import { useKeySources } from "./modelSettings/useKeySources";
-import { useServerTest, type OwnServer } from "./modelSettings/useServerTest";
+import { useViewModel } from "./useViewModel";
 
 export function DevPresetButtons(props: {
-  onPick: (apply: (s: DesktopSettings) => DesktopSettings) => void;
+  presets: ModelPreset[];
+  onPick: (preset: ModelPreset) => void;
 }) {
-  const presets = devModelPresets();
+  const { presets } = props;
   if (presets.length === 0) return null;
   return (
     <div className="rounded-lg border border-dashed p-3">
@@ -34,7 +33,7 @@ export function DevPresetButtons(props: {
             key={preset.label}
             type="button"
             title={`${preset.url ?? preset.provider} · ${preset.model}`}
-            onClick={() => props.onPick((settings) => applyPreset(settings, preset))}
+            onClick={() => props.onPick(preset)}
             className="desktop-btn h-8 px-3 text-[12.5px]"
           >
             {preset.label}
@@ -45,61 +44,20 @@ export function DevPresetButtons(props: {
   );
 }
 
-/** A new provider starts with the model that suits it. */
-function withCadeProvider(settings: DesktopSettings, provider: ProviderId): DesktopSettings {
-  return {
-    ...settings,
-    provider,
-    model: PROVIDERS.find((item) => item.id === provider)?.model ?? "",
-  };
-}
+export function ModelSettings({ model }: { model: AppModel }) {
+  const [state, actions] = useViewModel(() => modelSettings(model));
+  const { settings, providers, keys, serverAnswers } = state;
 
-function withCanonProvider(settings: DesktopSettings, judgeProvider: ProviderId): DesktopSettings {
-  return {
-    ...settings,
-    judgeProvider,
-    judgeModel: PROVIDERS.find((provider) => provider.id === judgeProvider)?.judgeModel ?? "",
-  };
-}
-
-export function ModelSettings(props: {
-  kernel: DesktopKernel;
-  settings: DesktopSettings;
-  onSaveSettings: (next: DesktopSettings) => Promise<void>;
-  onKeysChanged?: () => void;
-}) {
-  const { kernel, settings, onSaveSettings } = props;
-  const [draft, setDraft] = useState(settings);
-
-  useEffect(() => setDraft(settings), [settings]);
-
-  const { hasKey, refreshKeys } = useKeySources(kernel);
-  const { testResult, testServer } = useServerTest(kernel, () => onSaveSettings(draft));
-
-  async function save(next: DesktopSettings) {
-    setDraft(next);
-    await onSaveSettings(next);
-  }
-
-  async function keysChanged() {
-    await refreshKeys();
-    props.onKeysChanged?.();
-  }
-
-  function addressField(provider: OwnServer) {
-    const value = provider === "ollama" ? draft.ollamaUrl : draft.customUrl;
+  function addressField(server: OwnServer) {
+    const address = server === "ollama" ? settings.ollamaUrl : settings.customUrl;
     return (
       <AddressField
-        provider={provider}
-        value={value}
-        result={testResult[provider]}
-        onChange={(next) =>
-          setDraft(
-            provider === "ollama" ? { ...draft, ollamaUrl: next } : { ...draft, customUrl: next },
-          )
-        }
-        onCommit={() => void save(draft)}
-        onTest={() => void testServer(provider, value)}
+        provider={server}
+        value={address}
+        result={serverAnswers[address]}
+        onChange={(next) => actions.writeAddress(server, next)}
+        onCommit={actions.commit}
+        onTest={() => actions.test(server)}
       />
     );
   }
@@ -107,11 +65,11 @@ export function ModelSettings(props: {
   function keyField(provider: ProviderId, optional: boolean) {
     return (
       <KeyField
-        kernel={kernel}
-        provider={provider}
-        source={hasKey[provider] ?? "none"}
+        key={provider}
+        source={keys[provider] ?? "none"}
         optional={optional}
-        onChanged={() => void keysChanged()}
+        onSave={(apiKey) => actions.saveKey(provider, apiKey)}
+        onRemove={() => actions.removeKey(provider)}
       />
     );
   }
@@ -130,43 +88,37 @@ export function ModelSettings(props: {
     return keyField(provider, false);
   }
 
-  const usesOwnServer = [draft.provider, draft.judgeProvider].some(
-    (providerId) => providerId === "ollama" || providerId === "custom",
-  );
-  const judgesShareCade = draft.judgeProvider === draft.provider;
-
   return (
     <div className="space-y-4">
-      <DevPresetButtons onPick={(apply) => void save(apply(draft))} />
+      <DevPresetButtons presets={state.presets} onPick={actions.pickPreset} />
 
       <ModelBlock
         title="Cade"
         what="The model you talk to about a return."
-        provider={draft.provider}
-        model={draft.model}
+        providers={providers}
+        provider={settings.provider}
+        model={settings.model}
         sharedWith={null}
-        onProvider={(provider) => void save(withCadeProvider(draft, provider))}
-        onModel={(model) => setDraft({ ...draft, model })}
-        onCommit={() => void save(draft)}
-        connection={connectionOf(draft.provider)}
+        onProvider={(provider) => actions.pickProvider("cade", provider)}
+        onModel={(name) => actions.writeModel("cade", name)}
+        onCommit={actions.commit}
+        connection={connectionOf(settings.provider)}
       />
       <ModelBlock
         title="Canon"
         what="The model that answers tax questions and checks Cade's decisions. A smaller model is enough."
-        provider={draft.judgeProvider}
-        model={draft.judgeModel}
-        sharedWith={judgesShareCade ? "Cade" : null}
-        onProvider={(judgeProvider) => void save(withCanonProvider(draft, judgeProvider))}
-        onModel={(judgeModel) => setDraft({ ...draft, judgeModel })}
-        onCommit={() => void save(draft)}
-        connection={connectionOf(draft.judgeProvider)}
+        providers={providers}
+        provider={settings.judgeProvider}
+        model={settings.judgeModel}
+        sharedWith={settings.judgeProvider === settings.provider ? "Cade" : null}
+        onProvider={(provider) => actions.pickProvider("canon", provider)}
+        onModel={(name) => actions.writeModel("canon", name)}
+        onCommit={actions.commit}
+        connection={connectionOf(settings.judgeProvider)}
       />
 
-      {usesOwnServer && (
-        <ThinkingField
-          value={draft.reasoningEffort}
-          onChange={(reasoningEffort) => void save({ ...draft, reasoningEffort })}
-        />
+      {state.usesOwnServer && (
+        <ThinkingField value={settings.reasoningEffort} onChange={actions.think} />
       )}
     </div>
   );

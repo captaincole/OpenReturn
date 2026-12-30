@@ -1,28 +1,25 @@
 /*
  * Lists each recorded conflict that departs from the standard order of authority
- * (statute, then regulation, then form and instructions), and checks that
- * CONFLICT_ADJUDICATIONS.md links published evidence for it (see CONFLICTS.md).
+ * (statute, then regulation, then form and instructions), and checks that the
+ * statute's own `CONFLICT_ADJUDICATIONS.md` links published evidence for it
+ * (see CONFLICTS.md).
  *
  * A departure with no link fails when its module is converted (it declares its
  * numbers with StatuteNumber). In any other module it is printed as a note.
  *
- * Usage: node formal/dafny/scripts/checkEvidence.mjs [--scope=all|irs|ca]
+ * Usage: node formal/dafny/scripts/checkEvidence.mjs [--scope=all|irs|ca] [--statute=<id>]
  */
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { listJurisdictionModuleFiles } from "./checkWiring.mjs";
+import { listStatutes, parseScopeAndStatute } from "./statutes.mjs";
 
 const scriptsDir = dirname(fileURLToPath(import.meta.url));
 const dafnyRoot = resolve(scriptsDir, "..");
 
-const scope = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
-if (!["all", "irs", "ca"].includes(scope)) {
-  console.error(`Unknown --scope=${scope} (expected all, irs, or ca)`);
-  process.exit(1);
-}
+const { scope, statute: statuteArg } = parseScopeAndStatute(process.argv);
 
 const STATUTE = 0;
 const REGULATION = 1;
@@ -47,36 +44,33 @@ function ledgerEntry(ledger, id) {
   return lines.slice(start, next < 0 ? undefined : next).join("\n");
 }
 
-function readConflicts(jurisdiction) {
-  const args = [join(scriptsDir, "listConflicts.mjs"), `--${jurisdiction}`, "--json"];
+function readConflicts(statute) {
+  const args = [join(scriptsDir, "listConflicts.mjs"), `--statute=${statute.id}`, "--json"];
   return JSON.parse(execFileSync(process.execPath, args, { encoding: "utf8" }));
 }
 
-function checkJurisdiction(jurisdiction) {
-  const files = listJurisdictionModuleFiles(jurisdiction);
-  if (files.length === 0) return { total: 0, departures: [] };
-  const converted = new Set(
-    files
-      .filter((file) => readFileSync(file, "utf8").includes("StatuteNumber("))
-      .map((file) => basename(file, ".dfy")),
-  );
-  const ledgerPath = join(dafnyRoot, jurisdiction, "CONFLICT_ADJUDICATIONS.md");
-  const ledger = existsSync(ledgerPath) ? readFileSync(ledgerPath, "utf8") : "";
-  const records = readConflicts(jurisdiction);
-  const departures = records.filter(departs).map((record) => ({
-    ...record,
-    hasEvidence: /https?:\/\//.test(ledgerEntry(ledger, record.id)),
-    isConverted: converted.has(record.moduleName),
-  }));
-  return { total: records.length, departures };
+const statutes = listStatutes(scope, statuteArg, dafnyRoot);
+let total = 0;
+const departures = [];
+
+for (const statute of statutes) {
+  const isConverted = readFileSync(statute.dfyFile, "utf8").includes("StatuteNumber(");
+  const ledger = existsSync(statute.adjudicationsFile)
+    ? readFileSync(statute.adjudicationsFile, "utf8")
+    : "";
+  const records = readConflicts(statute);
+  total += records.length;
+  for (const record of records.filter(departs)) {
+    departures.push({
+      ...record,
+      hasEvidence: /https?:\/\//.test(ledgerEntry(ledger, record.id)),
+      isConverted,
+    });
+  }
 }
 
-const results = (scope === "all" ? ["irs", "ca"] : [scope]).map(checkJurisdiction);
-const total = results.reduce((sum, result) => sum + result.total, 0);
-const departures = results.flatMap((result) => result.departures);
 const missing = departures.filter((departure) => !departure.hasEvidence);
 const failing = missing.filter((departure) => departure.isConverted);
-
 const describe = ({ id, moduleName, kind }) => `  - ${id} (${moduleName}, ${kind})`;
 
 console.log(

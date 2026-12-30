@@ -26,12 +26,11 @@ Your returns are in the system's folder for the app's data, on a Mac `~/Library/
 
 ## How it reuses Cade and Canon
 
-`cadeBundle.ts` bundles `cade/src/mastra` and `canon/src` for the page and swaps three kinds of module:
+`cadeBundle.ts` bundles `cade/src` and `canon/src` for the page and swaps two kinds of module:
 
-| On a server | In the desktop app | Where |
+| In their own folders | In the desktop app | Where |
 | --- | --- | --- |
-| Mastra's agent, tool, skill and workflow modules | small stand-ins | `src/shims/mastra/` |
-| Cade's document store and MCP client to Canon | the kernel, and a direct call | `src/cadeHost/` |
+| Cade's document store and blank forms (Node files) | the kernel | `src/cadeHost/` |
 | Canon's library files (`canon/src/db/libsql.ts`) | the same SQL, run by the kernel | `src/canonHost/` |
 
 So a change to a tool, a prompt, a judge or a form arrives with no work here. The screens (`src/ui/`), `src/engine/engine.worker.ts` and `src/core/filingStore.ts` are the app's own.
@@ -53,10 +52,10 @@ Work belongs to the Model, not to the screen where it began: you can leave a scr
 | Screen | What it shows |
 | --- | --- |
 | Home | Your returns, each with its refund or amount owed |
-| Documents | Your W-2s, 1099s, last year's return and other files, read once and used in each return |
+| Documents | Your W-2s, 1099s, last year's return and other files, read once. Cade looks through them and adds a file to the return you ask him in |
 | Analyze a Return | A filed return of anybody, read and explained; it never changes your own. The model you connected gets its pages once, to read them into tax facts. Your questions then send those facts, with no Social Security number, and never the file |
 | Ask the Tax Code | Canon's answers, with the quotes they stand on |
-| Reference Library | The IRS and FTB documents with their charts, the law, section by section, and the form graph: which form reads which, and how many lines are verified |
+| Reference Library | The form graph, which it opens on: which form reads which, and how many lines are verified. Then the forms with their instructions and the publications, and the law, section by section. Each has a switch for federal and California |
 | Summary, Talk to Cade, Deductions, Forms & PDFs, Ledger | One return: its result, its two conversations, its filled forms, and each fact and decision |
 
 In the sidebar, the arrow of a return shows or hides its screens, the pencil renames it, and the bin deletes it. A deleted return cannot come back.
@@ -83,7 +82,7 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml         # after `npm --p
 npm --prefix desktop run e2e                                    # drives the real window, no model
 ```
 
-`npm run sandbox` opens a copy of the app with its own empty data. It runs no test; `e2e`, the intake and the evals then use its window. GitHub runs the four commands above on each pull request.
+`npm run sandbox` opens a copy of the app with its own empty data. It runs no test; `e2e`, the intake and the evals then use its window. A change to the page reloads by itself. After a change to the Rust side, `npm run sandbox:restart` builds it and opens a new window with the same model key, so you give the key once. GitHub runs the four commands above on each pull request.
 
 `npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a sandbox that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
 

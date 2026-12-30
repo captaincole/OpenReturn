@@ -3,13 +3,12 @@
  * detail behind the one-line status and the actions on it.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { DesktopSettings } from "../core/filingStore";
-import { providerLabel } from "../core/modelConfig";
-import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { CorpusStatus, DesktopKernel } from "../kernel/types";
-import { LIBRARY_NAMES, librariesOf, libraryIsOn, libraryVersion } from "./libraryInfo";
+import type { AppModel } from "../core/state/appModel";
+import type { Navigation } from "../viewModels/navigation";
+import { statusBar, type StatusBarState } from "../viewModels/statusBar";
 import { LibraryManager } from "./LibraryManager";
 import { ModelSettings } from "./ModelSettings";
+import { useViewModel } from "./useViewModel";
 
 type PanelId = "engine" | "library" | "model" | "data";
 
@@ -69,10 +68,20 @@ function PanelTitle(props: { children: ReactNode }) {
 interface PanelState {
   open: boolean;
   onToggle: () => void;
+  state: StatusBarState;
 }
 
-function EngineStatus(props: PanelState & { summary: EngineEvaluationSummary | null }) {
-  const { summary } = props;
+function Problem({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <p className="mt-3 text-[12.5px]" style={{ color: "var(--danger-fg)" }}>
+      {text}
+    </p>
+  );
+}
+
+function EngineStatus(props: PanelState) {
+  const { summary } = props.state;
   return (
     <StatusItem
       open={props.open}
@@ -110,18 +119,8 @@ function EngineStatus(props: PanelState & { summary: EngineEvaluationSummary | n
   );
 }
 
-function LibraryStatusItem(
-  props: PanelState & {
-    kernel: DesktopKernel;
-    corpusStatus: CorpusStatus | null;
-    settings: DesktopSettings;
-    onSaveSettings: (next: DesktopSettings) => Promise<void>;
-    onLibrariesChanged: () => Promise<void>;
-  },
-) {
-  const { corpusStatus, settings } = props;
-  const libraries = librariesOf(corpusStatus);
-  const corpus = libraries.find((library) => library.library === "corpus");
+function LibraryStatusItem(props: PanelState & { model: AppModel }) {
+  const { libraryVersion, laws, problem } = props.state;
   return (
     <StatusItem
       open={props.open}
@@ -129,46 +128,30 @@ function LibraryStatusItem(
       align="left"
       title="The reference libraries"
       label={
-        libraries.length === 0 ? (
+        libraryVersion === null ? (
           <span>No library</span>
         ) : (
           <>
-            <span>Library: {corpus ? libraryVersion(corpus) : "not installed"}</span>
-            {libraries
-              .filter((library) => library.library !== "corpus")
-              .map((library) => (
-                <span key={library.library} className="ml-1.5 flex items-center gap-1.5">
-                  <Dot on={library.exists && libraryIsOn(library.library, settings)} />
-                  {LIBRARY_NAMES[library.library].short}
-                </span>
-              ))}
+            <span>Library: {libraryVersion}</span>
+            {laws.map((law) => (
+              <span key={law.name} className="ml-1.5 flex items-center gap-1.5">
+                <Dot on={law.searched} />
+                {law.name}
+              </span>
+            ))}
           </>
         )
       }
     >
       <PanelTitle>Reference libraries</PanelTitle>
-      <LibraryManager
-        kernel={props.kernel}
-        corpusStatus={corpusStatus}
-        settings={settings}
-        onSaveSettings={props.onSaveSettings}
-        onLibrariesChanged={props.onLibrariesChanged}
-      />
+      <LibraryManager model={props.model} />
+      <Problem text={problem} />
     </StatusItem>
   );
 }
 
-function ModelStatus(
-  props: PanelState & {
-    kernel: DesktopKernel;
-    settings: DesktopSettings;
-    modelReady: boolean;
-    onSaveSettings: (next: DesktopSettings) => Promise<void>;
-    onKeysChanged: () => void;
-    onOpenSettings: () => void;
-  },
-) {
-  const { settings, modelReady } = props;
+function ModelStatus(props: PanelState & { model: AppModel; onOpenSettings: () => void }) {
+  const { modelName, provider, modelReady, problem } = props.state;
   return (
     <StatusItem
       open={props.open}
@@ -177,9 +160,7 @@ function ModelStatus(
       title="The model Cade uses"
       label={
         modelReady ? (
-          <span className="font-mono">
-            {settings.provider}/{settings.model}
-          </span>
+          <span className="font-mono">{modelName}</span>
         ) : (
           <>
             <Dot on={false} warn />
@@ -191,16 +172,12 @@ function ModelStatus(
       <PanelTitle>Models</PanelTitle>
       {!modelReady && (
         <p className="mb-3 leading-relaxed" style={{ color: "var(--warning-fg)" }}>
-          {providerLabel(settings.provider)} has no key or address yet. Your data stays readable;
-          Cade cannot answer until a model is connected.
+          {provider} has no key or address yet. Your data stays readable; Cade cannot answer until a
+          model is connected.
         </p>
       )}
-      <ModelSettings
-        kernel={props.kernel}
-        settings={settings}
-        onSaveSettings={props.onSaveSettings}
-        onKeysChanged={props.onKeysChanged}
-      />
+      <ModelSettings model={props.model} />
+      <Problem text={problem} />
       <button onClick={props.onOpenSettings} className="desktop-btn mt-4 h-8 px-3 text-[12.5px]">
         All settings…
       </button>
@@ -208,23 +185,22 @@ function ModelStatus(
   );
 }
 
-function DataStatus(
-  props: PanelState & { kernel: DesktopKernel; appDbPath?: string; onOpenSettings: () => void },
-) {
+function DataStatus(props: PanelState & { onOpenSettings: () => void }) {
+  const { isApp, dataPath } = props.state;
   return (
     <StatusItem
       open={props.open}
       onToggle={props.onToggle}
       align="right"
       title="Where your data is"
-      label={<span>{props.kernel.mode === "tauri" ? "On this computer" : "Preview"}</span>}
+      label={<span>{isApp ? "On this computer" : "Preview"}</span>}
     >
       <PanelTitle>Your data</PanelTitle>
       <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
         Returns, facts and documents are in one file on this computer. Only the messages you send to
         Cade go to the model you chose.
       </p>
-      <div className="mt-2.5 font-mono text-[12px] break-all">{props.appDbPath ?? "—"}</div>
+      <div className="mt-2.5 font-mono text-[12px] break-all">{dataPath ?? "—"}</div>
       <button onClick={props.onOpenSettings} className="desktop-btn mt-3.5 h-8 px-3 text-[12.5px]">
         Back up or change settings…
       </button>
@@ -232,18 +208,8 @@ function DataStatus(
   );
 }
 
-export function StatusBar(props: {
-  kernel: DesktopKernel;
-  summary: EngineEvaluationSummary | null;
-  corpusStatus: CorpusStatus | null;
-  settings: DesktopSettings;
-  modelReady: boolean;
-  onSaveSettings: (next: DesktopSettings) => Promise<void>;
-  onLibrariesChanged: () => Promise<void>;
-  onOpenSettings: () => void;
-  onKeysChanged: () => void;
-}) {
-  const { kernel, corpusStatus, settings } = props;
+export function StatusBar({ model, nav }: { model: AppModel; nav: Navigation }) {
+  const [state, actions] = useViewModel(() => statusBar(model, nav));
   const [openPanel, setOpenPanel] = useState<PanelId | null>(null);
   const barRef = useRef<HTMLElement>(null);
 
@@ -264,10 +230,14 @@ export function StatusBar(props: {
   }, [openPanel]);
 
   const toggle = (id: PanelId) => () => setOpenPanel((current) => (current === id ? null : id));
-  const panel = (id: PanelId): PanelState => ({ open: openPanel === id, onToggle: toggle(id) });
+  const panel = (id: PanelId): PanelState => ({
+    open: openPanel === id,
+    onToggle: toggle(id),
+    state,
+  });
   const openSettings = () => {
     setOpenPanel(null);
-    props.onOpenSettings();
+    actions.openSettings();
   };
 
   return (
@@ -277,33 +247,13 @@ export function StatusBar(props: {
       style={{ background: "var(--bg-toolbar)", color: "var(--text-tertiary)" }}
     >
       <div className="flex h-full items-center">
-        <EngineStatus {...panel("engine")} summary={props.summary} />
-        <LibraryStatusItem
-          {...panel("library")}
-          kernel={kernel}
-          corpusStatus={corpusStatus}
-          settings={settings}
-          onSaveSettings={props.onSaveSettings}
-          onLibrariesChanged={props.onLibrariesChanged}
-        />
+        <EngineStatus {...panel("engine")} />
+        <LibraryStatusItem {...panel("library")} model={model} />
       </div>
 
       <div className="flex h-full items-center">
-        <ModelStatus
-          {...panel("model")}
-          kernel={kernel}
-          settings={settings}
-          modelReady={props.modelReady}
-          onSaveSettings={props.onSaveSettings}
-          onKeysChanged={props.onKeysChanged}
-          onOpenSettings={openSettings}
-        />
-        <DataStatus
-          {...panel("data")}
-          kernel={kernel}
-          appDbPath={corpusStatus?.appDbPath}
-          onOpenSettings={openSettings}
-        />
+        <ModelStatus {...panel("model")} model={model} onOpenSettings={openSettings} />
+        <DataStatus {...panel("data")} onOpenSettings={openSettings} />
       </div>
     </footer>
   );

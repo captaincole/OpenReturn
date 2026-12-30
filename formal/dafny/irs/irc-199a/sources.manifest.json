@@ -1,0 +1,13 @@
+{
+  "moduleName": "IrsSourceIds",
+  "lawDb": "federal.db",
+  "lawDocId": "usc-26-2025",
+  "statuteSections": ["s199a"],
+  "cfrSections": [],
+  "corpusSections": [],
+  "corpusBlocks": [
+    "irs-8995a-face-2025::sec::face-header::b01",
+    "irs-8995a-face-2025::sec::face-part-iii::b01",
+    "irs-8995a-inst-2025::sec::line-15::b01"
+  ]
+}

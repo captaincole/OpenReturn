@@ -31,5 +31,6 @@
     "cadeBundle.ts",
     "pdfjsFiles.ts",
     "evalFiles.ts"
-  ]
+  ],
+  "exclude": ["tests/e2e"]
 }

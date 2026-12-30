@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-Canon (`@openreturn/canon`) is OpenReturn's tax attorney. It holds the IRS and FTB reference library, searches it, answers tax-code questions with citations, and grounds each of Cade's decisions in the published text. Canon is written with [Mastra](https://mastra.ai). The [desktop app](../desktop/README.md) runs its search and its workflows in its own window. Coding agents read the library with the `corpus` commands. Canon has no user data and no conversation of its own.
+Canon (`@openreturn/canon`) is OpenReturn's tax attorney. It holds the IRS and FTB reference library, searches it, answers tax-code questions with citations, and grounds each of Cade's decisions in the published text. The [desktop app](../desktop/README.md) runs its search and its workflows in its own window. Coding agents read the library with the `corpus` commands. Canon has no user data and no conversation of its own.
 
 <p align="center">
   <img src="../static/screenshots/desktop-ask.png" alt="Ask the Tax Code in the desktop app: the 2025 HSA limit for self-only coverage, with three quotes from the Form 8889 instructions and Publication 969" width="880">
@@ -99,9 +99,9 @@ These settings are for the corpus CLI, and each one is optional. The desktop app
 canon/
 ├── src/db/                     corpus schema, store, hybrid search (corpusSearch.ts)
 ├── src/refdocs/                the ingest pipeline: parse, contextualize, embed; html/ for FTB pages
-├── src/mastra/
-│   ├── workflows/ask/          Ask The Tax Code
-│   └── workflows/ground/       grounding: the judges, their prompts and schemas
+├── src/workflows/ask/          Ask The Tax Code
+├── src/workflows/ground/       grounding: the judges, their prompts and schemas
+├── src/judge.ts                one judge call: a prompt, and a schema for the answer
 ├── scripts/corpus/             the corpus CLI
 ├── seed/corpus.manifest.json   the prebuilt corpus release
 └── tests/unit/                 search, parsing, Ask validation, the ground loop, the boundary

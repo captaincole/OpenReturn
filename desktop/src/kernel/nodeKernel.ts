@@ -14,7 +14,7 @@ export interface MockKernelOptions {
   loadBlankPdf?: (taxYear: number, relativeDir: string) => Promise<Uint8Array>;
 }
 
-/* Cade's and Canon's SQL needs a real database: tests use tests/support/sqliteKernel.ts. */
+/* Cade's and Canon's SQL needs a real database: tests use tests/unit/support/sqliteKernel.ts. */
 function noDatabase(): Promise<never> {
   return Promise.reject(new Error("The memory kernel has no SQL database; open the desktop app."));
 }

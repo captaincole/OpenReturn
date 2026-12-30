@@ -1,7 +1,9 @@
 /* One document of the library: its passages by section, or the publisher's own PDF. */
 import type { LibraryBlock, LibraryDocument, LibrarySection } from "../../kernel/types";
+import type { ChartOf } from "../../viewModels/charts";
+import type { LibraryScreenActions, OpenDocument } from "../../viewModels/libraryScreen";
 import { ChartPicture } from "../ChartPicture";
-import type { OpenDocument } from "./useOpenDocument";
+import { useObjectUrl } from "../useObjectUrl";
 
 function DocumentHeader(props: {
   document: LibraryDocument;
@@ -46,17 +48,17 @@ function DocumentHeader(props: {
   );
 }
 
-function SectionText(props: { blocks: LibraryBlock[] }) {
+function SectionText({ blocks, chartOf }: { blocks: LibraryBlock[] | null; chartOf: ChartOf }) {
   return (
     <div className="flex-1 overflow-y-auto px-8 pb-8">
       <div className="mx-auto max-w-[740px] space-y-4">
-        {props.blocks.map((block) => (
+        {blocks?.map((block) => (
           <div key={block.blockId} title={block.blockId}>
             <p className="text-[15.5px] leading-[1.7] whitespace-pre-wrap">{block.text}</p>
-            <ChartPicture blockId={block.blockId} />
+            <ChartPicture blockId={block.blockId} chartOf={chartOf} />
           </div>
         ))}
-        {props.blocks.length === 0 && (
+        {blocks?.length === 0 && (
           <div className="text-[14.5px]" style={{ color: "var(--text-tertiary)" }}>
             This section has no text.
           </div>
@@ -100,35 +102,32 @@ function SectionList(props: {
 }
 
 export function DocumentReader(props: {
-  document: LibraryDocument;
   open: OpenDocument;
-  error: string | null;
+  chartOf: ChartOf;
+  actions: LibraryScreenActions;
 }) {
-  const { document, open } = props;
-  const { sections, pdfUrl } = open;
+  const { open, actions } = props;
+  const { document, sections } = open;
+  const pdfUrl = useObjectUrl(open.pdf);
   return (
     <div className="flex h-full overflow-hidden">
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <DocumentHeader
           document={document}
           pdfOpen={pdfUrl !== null}
-          error={props.error}
-          onClose={open.close}
-          onTogglePdf={() => (pdfUrl ? open.hidePdf() : void open.showPdf(document))}
+          error={open.problem}
+          onClose={actions.closeDocument}
+          onTogglePdf={actions.togglePdf}
         />
         {pdfUrl ? (
           <iframe title={document.title} src={pdfUrl} className="h-full w-full flex-1 bg-white" />
         ) : (
-          <SectionText blocks={open.blocks} />
+          <SectionText blocks={open.blocks} chartOf={props.chartOf} />
         )}
       </div>
 
       {!pdfUrl && sections.length > 1 && (
-        <SectionList
-          sections={sections}
-          openId={open.selectedSectionId}
-          onOpen={open.setSelectedSectionId}
-        />
+        <SectionList sections={sections} openId={open.openSectionId} onOpen={actions.openSection} />
       )}
     </div>
   );

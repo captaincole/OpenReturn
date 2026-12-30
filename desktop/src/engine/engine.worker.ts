@@ -24,14 +24,14 @@ import {
   type RequiredAttachment,
   type ScenarioInputs,
 } from "@openreturn/engine";
-import { deductionsView } from "../../../cade/src/mastra/deductions/state";
-import type { FilledForm } from "../../../cade/src/mastra/fillForms";
+import { deductionsView } from "../../../cade/src/deductions/state";
+import type { FilledForm } from "../../../cade/src/fillForms";
 import {
   CALIFORNIA_PAYMENT_LINES,
   FEDERAL_PAYMENT_LINES,
   refundOrOwed,
   type PaymentLines,
-} from "../../../cade/src/mastra/tools/core/refundOrOwed";
+} from "../../../cade/src/tools/core/refundOrOwed";
 
 export interface SerializedField {
   fieldId: string;
@@ -193,12 +193,12 @@ function moneyOf(scenario: EvaluatedScenario): EngineEvaluationSummary["money"] 
     agi: readNum(scenario, "form-1040", "form-1040.line.11b"),
     taxableIncome: readNum(scenario, "form-1040", "form-1040.line.15"),
     federalTax: readNum(scenario, "form-1040", "form-1040.line.24"),
-    federalWithheld: readNum(scenario, "form-1040", "form-1040.line.33"),
+    federalWithheld: readNum(scenario, "form-1040", "form-1040.line.25d"),
     federalRefund: federal.refund,
     federalOwed: federal.owed,
     caAgi: readNum(scenario, "form-540", "form-540.line.17_ca_agi"),
     caTax: readNum(scenario, "form-540", "form-540.line.64_total_tax"),
-    caWithheld: readNum(scenario, "form-540", "form-540.line.78_total_payments"),
+    caWithheld: readNum(scenario, "form-540", "form-540.line.71_ca_income_tax_withheld"),
     caRefund: california.refund,
     caOwed: california.owed,
   };

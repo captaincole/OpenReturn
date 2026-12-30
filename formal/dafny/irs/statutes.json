@@ -1,0 +1,7 @@
+{
+  "statutes": [
+    { "id": "irc-024", "module": "IRC_024_ChildTaxCredit" },
+    { "id": "irc-164", "module": "IRC_164_SaltCap" },
+    { "id": "irc-199a", "module": "IRC_199A_QBI" }
+  ]
+}

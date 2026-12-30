@@ -3,10 +3,12 @@
  * now. A turn belongs to its conversation, not to the screen where it began, so it goes on
  * while the person is elsewhere and its words are there when they come back.
  */
-import { workSignal } from "../../../../cade/src/mastra/returnWork";
+import { workSignal } from "../../../../cade/src/returnWork";
 import type { DesktopKernel } from "../../kernel/types";
 import { runAgentTurn } from "../agent";
 import { cadeAgent, type Conversation } from "../cade";
+import type { DocumentShelf } from "../documentShelf";
+import { documentTools } from "../documentTools";
 import type { FilingRecord, FilingStore, RequestedActionRecord } from "../filingStore";
 import type { ModelConfig } from "../llm";
 import { ThreadMemoryStore, type PlanItem } from "../memory";
@@ -57,6 +59,7 @@ export class Conversations {
   constructor(
     private readonly kernel: DesktopKernel,
     private readonly store: FilingStore,
+    private readonly shelf: DocumentShelf,
   ) {
     this.memory = new ThreadMemoryStore(kernel.db);
   }
@@ -130,7 +133,8 @@ export class Conversations {
     const reply: DisplayMsg = { id: replyId, role: "assistant", content: "" };
     cell.update((state) => ({ ...state, messages: [...state.messages, said, reply] }));
 
-    const { instructions, registry } = cadeAgent(conversation, this.memory, threadId);
+    const documents = documentTools(this.store, this.shelf);
+    const { instructions, registry } = cadeAgent(conversation, this.memory, threadId, documents);
     await runAgentTurn({
       kernel: this.kernel,
       memory: this.memory,
