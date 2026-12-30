@@ -1,5 +1,6 @@
 import type { MarketplaceCoverageAmounts, QsehraMonth } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Form8814Totals } from "../8814/filingInfo.js";
 import type { Receipt } from "../passThrough/receipts.js";
 
 export interface Form8962FilingInfo extends BaseFilingInfo {
@@ -37,8 +38,12 @@ export interface Form8962FilingInfo extends BaseFilingInfo {
   claimableTaxpayer?: boolean;
   /** Whether the MFJ spouse can be claimed as a dependent on another person's return. */
   claimableSpouse?: boolean;
-  /** Dependents the taxpayer lists (tax family size, line 1; dependents' MAGI, line 2b). */
+  /** Dependents the taxpayer claims (tax family size, line 1). */
   dependentCount?: number;
+  /** Line 2b: the stated modified AGI of the dependents who must file a return, 0 when none must or none is claimed; undefined while unanswered. */
+  dependentsModifiedAgi?: number;
+  /* Line 2b: each child's income on Form 8814 (8814/resolveInfo.ts). */
+  form8814Totals?: Form8814Totals;
   /* Form 1040 line 2a's Schedule K-1 part (1040/resolveInfo.ts): line 2a waits while it waits. */
   passThroughTaxExemptInterest?: Receipt;
 }
