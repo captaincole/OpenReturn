@@ -17,6 +17,14 @@ export const PROVIDERS: Array<{
   needsKey: boolean;
 }> = [
   {
+    id: "google",
+    label: "Google (Gemini)",
+    model: "gemini-helium",
+    judgeModel: "gemini-helium",
+    otherModels: ["gemini-4-neon", "gemini-4-carbon"],
+    needsKey: true,
+  },
+  {
     id: "anthropic",
     label: "Anthropic (Claude)",
     model: "claude-haiku-5-5",

@@ -80,7 +80,7 @@ describe("the start of the app", () => {
     expect(setup.state.get().problem).toBe("Enter the API key.");
     setup.actions.finish(` ${KEY} `);
     await vi.waitFor(() => expect(frame.state.get().phase).toBe("open"));
-    expect(keys.get("anthropic")).toBe(KEY);
+    expect(keys.get("google")).toBe(KEY);
     expect(app.model.connection.get()).toMatchObject({ ready: true, canonReady: true });
     const kept = JSON.stringify([setup.state.get(), app.model.appSettings.work.get()]);
     expect(kept).not.toContain(KEY);
@@ -125,11 +125,11 @@ describe("the models", () => {
     await started();
     const { state, actions } = shown(modelSettings(app.model));
     expect(app.model.connection.get().ready).toBe(false);
-    actions.saveKey("anthropic", KEY);
+    actions.saveKey("google", KEY);
     await vi.waitFor(() => expect(app.model.connection.get().ready).toBe(true));
-    expect(state.get().keys.anthropic).toBe("keychain");
+    expect(state.get().keys.google).toBe("keychain");
     expect(JSON.stringify(state.get())).not.toContain(KEY);
-    actions.removeKey("anthropic");
+    actions.removeKey("google");
     await vi.waitFor(() => expect(app.model.connection.get()).toMatchObject({ ready: false }));
     expect(app.model.connection.get().canonReady).toBe(false);
   });
@@ -137,21 +137,21 @@ describe("the models", () => {
   it("save what is typed when the person leaves the field, and keep every other setting", async () => {
     await started();
     const { state, actions } = shown(modelSettings(app.model));
-    actions.writeModel("cade", "claude-sonnet-5-5");
-    expect(state.get().settings.model).toBe("claude-sonnet-5-5");
-    expect(app.model.appSettings.settings.get().model).toBe("claude-haiku-5-5");
+    actions.writeModel("cade", "gemini-4-neon");
+    expect(state.get().settings.model).toBe("gemini-4-neon");
+    expect(app.model.appSettings.settings.get().model).toBe("gemini-helium");
     shown(settingsScreen(app.model)).actions.pickTheme("dark");
     actions.commit();
     await vi.waitFor(async () =>
       expect(await loadSettings(kernel.db)).toMatchObject({
-        model: "claude-sonnet-5-5",
+        model: "gemini-4-neon",
         theme: "dark",
       }),
     );
     actions.pickProvider("canon", "openai");
     expect(state.get().settings).toMatchObject({
       judgeModel: "gpt-4.1-mini",
-      model: "claude-sonnet-5-5",
+      model: "gemini-4-neon",
     });
   });
 

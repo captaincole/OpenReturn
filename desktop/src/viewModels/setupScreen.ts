@@ -37,6 +37,12 @@ export interface SetupScreenActions {
 
 const CHOICES: SetupChoice[] = [
   {
+    id: "google",
+    label: "Google (Gemini)",
+    hint: "An API key from aistudio.google.com.",
+    needsKey: true,
+  },
+  {
     id: "anthropic",
     label: "Anthropic",
     hint: "An API key from console.anthropic.com (starts with sk-ant-).",
