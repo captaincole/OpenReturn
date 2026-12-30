@@ -3,9 +3,9 @@
  * Each of these made-up returns has answers that the engine reads under one category only.
  */
 import { describe, expect, it } from "vitest";
-import { evaluateScenario, type EvaluatedScenario } from "../../engine/src/index";
-import { loadScenario } from "../../engine/tests/scenarios/index";
-import { categoryFor } from "../src/core/factCategory";
+import { evaluateScenario, type EvaluatedScenario } from "../../../../engine/src/index";
+import { loadScenario } from "../../../../engine/tests/scenarios/index";
+import { categoryFor } from "../../../src/core/factCategory";
 
 const lines = ({ forms }: EvaluatedScenario) =>
   [...forms.values()].flatMap((form) =>
