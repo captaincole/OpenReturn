@@ -88,30 +88,42 @@ export function NotAnalyzed(props: { count: number; onAnalyze: () => void }) {
   );
 }
 
-/** A return that has not used readings of its tax year, with the button that adds them. */
-export function ReturnOfferLine(props: {
-  offer: ReturnOffer;
+/**
+ * The returns that do not have a file of their tax year. A person can have several for one year,
+ * so Cade adds a file when they ask him in the return; the button here does the same.
+ */
+export function ReturnOffers(props: {
+  offers: ReturnOffer[];
   disabled: boolean;
-  onTake: () => void;
+  onTake: (filingId: string) => void;
 }) {
-  const { filing, toUse, readings } = props.offer;
+  if (props.offers.length === 0) return null;
   return (
-    <div
-      className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
-      style={{ background: "var(--bg-panel)" }}
-    >
-      <span>
-        <span className="font-semibold">{filing.title}</span> has not used {toUse.length}{" "}
-        {toUse.length === 1 ? "reading" : "readings"} for {filing.taxYear}:{" "}
-        <span style={{ color: "var(--text-secondary)" }}>{readings}</span>
-      </span>
-      <button
-        onClick={props.onTake}
-        disabled={props.disabled}
-        className="desktop-btn desktop-btn-primary shrink-0"
-      >
-        Add to this return
-      </button>
-    </div>
+    <section className="text-[13.5px]">
+      <h2 className="font-semibold">Returns that do not have a file</h2>
+      <p className="mt-1" style={{ color: "var(--text-secondary)" }}>
+        Open a return and tell Cade which files to add. You can also add them here.
+      </p>
+      <div className="mt-3 rounded-xl border" style={{ background: "var(--bg-panel)" }}>
+        {props.offers.map(({ filing, readings }) => (
+          <div
+            key={filing.id}
+            className="flex items-center justify-between gap-4 border-b px-4 py-2.5 last:border-b-0"
+          >
+            <span className="min-w-0">
+              <span className="font-medium">{filing.title}</span> does not have:{" "}
+              <span style={{ color: "var(--text-secondary)" }}>{readings}</span>
+            </span>
+            <button
+              onClick={() => props.onTake(filing.id)}
+              disabled={props.disabled}
+              className="desktop-btn h-8 shrink-0 px-3 text-[13px]"
+            >
+              Add to this return
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

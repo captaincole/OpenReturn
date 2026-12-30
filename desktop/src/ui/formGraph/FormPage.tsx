@@ -1,23 +1,17 @@
 /* One form of the graph: the forms it reads and feeds, and the state of each of its lines. */
 import { useState } from "react";
-import {
-  STATE_LABELS,
-  type ScreenField,
-  type ScreenForm,
-  type ScreenGraph,
-} from "../../core/formGraph";
-import { StateBar, StateCountsLine, StateDot } from "./states";
+import type { ScreenField } from "../../core/formGraph";
+import type { ConnectedForm, OpenForm } from "../../viewModels/formGraphScreen";
+import { STATE_LABELS, StateBar, StateCountsLine, StateDot } from "./states";
 
 const HEADING = "text-[12.5px] font-semibold uppercase tracking-wider";
 const TERTIARY = { color: "var(--text-tertiary)" };
 
 function FormChips(props: {
   title: string;
-  graph: ScreenGraph;
-  chips: [formId: string, fields: number][];
+  chips: ConnectedForm[];
   onOpenForm: (formId: string) => void;
 }) {
-  const nameOf = new Map(props.graph.forms.map((form) => [form.formId, form.displayName]));
   return (
     <div>
       <h2 className={HEADING} style={TERTIARY}>
@@ -29,16 +23,16 @@ function FormChips(props: {
             No form
           </span>
         )}
-        {props.chips.map(([formId, fields]) => (
+        {props.chips.map(({ formId, name, lines }) => (
           <button
             key={formId}
             onClick={() => props.onOpenForm(formId)}
             className="inline-flex items-baseline gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] hover:bg-[var(--bg-hover)]"
           >
-            {nameOf.get(formId) ?? formId}
-            {fields > 0 && (
+            {name}
+            {lines > 0 && (
               <span className="text-[11.5px] tabular-nums" style={TERTIARY}>
-                {fields}
+                {lines}
               </span>
             )}
           </button>
@@ -83,22 +77,14 @@ function FieldTable({ fields }: { fields: ScreenField[] }) {
 }
 
 export function FormPage(props: {
-  graph: ScreenGraph;
-  form: ScreenForm;
+  open: OpenForm;
   onBack: () => void;
   onOpenForm: (formId: string) => void;
 }) {
-  const { graph, form, onOpenForm } = props;
+  const { onOpenForm } = props;
+  const { form, reads, feeds, fields } = props.open;
   const [showVerified, setShowVerified] = useState(false);
-  const byFeeds = [...graph.fields[form.formId]].sort((left, right) => right[3] - left[3]);
-  const open = byFeeds.filter(([, , state]) => state !== "verified");
-  const shown = showVerified ? byFeeds : open;
-  const reads = graph.links.flatMap(([source, reader, fields]): [string, number][] =>
-    reader === form.formId ? [[source, fields]] : [],
-  );
-  const feeds = graph.links.flatMap(([source, reader, fields]): [string, number][] =>
-    source === form.formId ? [[reader, fields]] : [],
-  );
+  const shown = showVerified ? fields : fields.filter(([, , state]) => state !== "verified");
   return (
     <div className="h-full overflow-y-auto px-8 py-6">
       <div className="mx-auto max-w-[900px] space-y-7">
@@ -120,8 +106,8 @@ export function FormPage(props: {
           <StateCountsLine states={form.states} />
         </div>
         <div className="grid grid-cols-2 gap-6">
-          <FormChips title="Reads" graph={graph} chips={reads} onOpenForm={onOpenForm} />
-          <FormChips title="Feeds" graph={graph} chips={feeds} onOpenForm={onOpenForm} />
+          <FormChips title="Reads" chips={reads} onOpenForm={onOpenForm} />
+          <FormChips title="Feeds" chips={feeds} onOpenForm={onOpenForm} />
         </div>
         <section>
           <div className="mb-2 flex items-baseline justify-between gap-4">

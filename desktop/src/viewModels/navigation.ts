@@ -9,6 +9,9 @@ import type { NavSection } from "./sections";
 export type LedgerTab =
   "facts" | "decisions" | "priorYear" | "questions" | "documents" | "activity";
 
+/** The tabs of the Reference Library. */
+export type LibraryTab = "graph" | "forms" | "law";
+
 /** The way through the law reader: each page opened from the last, and where it began. */
 interface LawTrail {
   places: LawPlace[];
@@ -32,6 +35,7 @@ export function createNavigation() {
   const section = new StateCell<NavSection>("home");
   const openEval = new StateCell<string | null>(null);
   const trail = new StateCell<LawTrail>(NO_TRAIL);
+  const libraryTab = new StateCell<LibraryTab>("graph");
 
   const law: Readable<LawPosition> = derived([trail], ({ places, from }) => ({
     place: places.at(-1) ?? null,
@@ -44,18 +48,23 @@ export function createNavigation() {
     /** The open question of Ask the Tax Code. */
     askThread: new StateCell<string | null>(null),
     openEval,
+    libraryTab,
     selectedForm: new StateCell("form-1040"),
     selectedDecision: new StateCell<string | null>(null),
+    /** The person wants the panel on the right; only some screens have one. */
+    inspectorOpen: new StateCell(true),
+    quickJumpOpen: new StateCell(false),
     law,
 
     /** Shows a screen as it is. */
     show: section.set,
     /**
      * Leads to the start of a screen, as the sidebar, a shortcut or Quick Jump does: to the list
-     * of the evals, and to the documents and not a law section opened from an answer.
+     * of the evals, and to the form graph and not a law section opened from an answer.
      */
     goTo(next: NavSection): void {
       openEval.set(null);
+      libraryTab.set("graph");
       trail.set(NO_TRAIL);
       section.set(next);
     },

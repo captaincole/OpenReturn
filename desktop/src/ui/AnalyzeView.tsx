@@ -30,6 +30,7 @@ export function AnalyzeView(props: {
           state={state}
           onAdd={state.canPick ? actions.pick : () => fileInput.current?.click()}
           onDropFile={actions.add}
+          onAddPublished={actions.addPublished}
           onOpen={actions.open}
           onOpenSettings={props.onOpenSettings}
         />

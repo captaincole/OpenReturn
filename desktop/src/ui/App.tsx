@@ -1,16 +1,14 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { theApp } from "../createApp";
+import { appFrame } from "../viewModels/appFrame";
 import { MainPane } from "./app/MainPane";
-import { useAppServices } from "./app/useAppServices";
-import { useModels } from "./app/useModels";
-import { useSettings } from "./app/useSettings";
-import { useStartup } from "./app/useStartup";
-import { useWindowPanes } from "./app/useWindowPanes";
+import { useShortcuts } from "./app/useShortcuts";
+import { useTheme } from "./app/useTheme";
 import { CommandPalette } from "./CommandPalette";
 import { KeySetupView } from "./KeySetupView";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
-import { useCanon } from "./useCanon";
-import { useReadable } from "./useViewModel";
+import { useViewModel } from "./useViewModel";
 
 function StartupNote(props: { children: ReactNode }) {
   return (
@@ -21,77 +19,31 @@ function StartupNote(props: { children: ReactNode }) {
 }
 
 export function App() {
-  const services = useAppServices();
-  const { kernel, store, model, nav } = services;
-  const settingsState = useSettings(store);
-  const { settings, settingsLoaded, saveSettings } = settingsState;
-  const panes = useWindowPanes(nav.goTo);
-  const startup = useStartup(services, settingsState.showLoadedSettings);
-  const { startupError, corpusStatus } = startup;
-  const models = useModels(model, settings, settingsLoaded);
-  const { open } = useReadable(model.returnList.state);
-  const { summary } = useReadable(model.returns.of(open));
+  const { model, nav, start } = theApp();
+  const [frame, actions] = useViewModel(() => appFrame(model, nav, start));
+  const { resolvedTheme, toggleTheme } = useTheme(model);
+  useShortcuts(actions);
+  useEffect(() => actions.start(), [actions]);
 
-  const canonModel =
-    settingsLoaded && models.judgeReady && corpusStatus?.corpusExists ? models.judgeModel : null;
-  useCanon({ model, judgeModel: canonModel, settings, filing: open });
-
-  if (startupError) {
-    return <StartupNote>Could not open the local database: {startupError}</StartupNote>;
-  }
+  if (frame.phase === "failed")
+    return <StartupNote>Could not open the local database: {frame.problem}</StartupNote>;
   /* No button before the returns are here: the demo user would get a second sample return. */
-  if (!settingsLoaded) return <StartupNote>Opening your returns…</StartupNote>;
-  if (!settings.setupDone) {
-    return (
-      <KeySetupView
-        kernel={kernel}
-        settings={settings}
-        onDone={async (next) => {
-          await saveSettings(next);
-          models.checkKeysAgain();
-        }}
-      />
-    );
-  }
+  if (frame.phase === "opening") return <StartupNote>Opening your returns…</StartupNote>;
+  if (frame.phase === "setup") return <KeySetupView model={model} />;
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden">
-      {/* Main 3-Pane Desktop Body */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar
           model={model}
           nav={nav}
-          resolvedTheme={settingsState.resolvedTheme}
-          onToggleTheme={() => void settingsState.toggleLightDark()}
+          resolvedTheme={resolvedTheme}
+          onToggleTheme={toggleTheme}
         />
-        <MainPane
-          services={services}
-          panes={panes}
-          settingsState={settingsState}
-          startup={startup}
-          models={models}
-        />
+        <MainPane model={model} nav={nav} frame={frame} actions={actions} />
       </div>
-
-      <StatusBar
-        kernel={kernel}
-        summary={summary}
-        corpusStatus={corpusStatus}
-        settings={settings}
-        modelReady={models.modelReady}
-        onSaveSettings={saveSettings}
-        onLibrariesChanged={startup.refreshCorpusStatus}
-        onOpenSettings={() => nav.show("settings")}
-        onKeysChanged={models.checkKeysAgain}
-      />
-
-      <CommandPalette
-        open={panes.paletteOpen}
-        onClose={() => panes.setPaletteOpen(false)}
-        summary={summary}
-        onNavigate={nav.goTo}
-        onSelectForm={nav.selectedForm.set}
-      />
+      <StatusBar model={model} nav={nav} />
+      {frame.quickJumpOpen && <CommandPalette model={model} nav={nav} />}
     </div>
   );
 }

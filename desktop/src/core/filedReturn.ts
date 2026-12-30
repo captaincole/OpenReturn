@@ -93,23 +93,28 @@ const withoutSsnWords = (text: string) =>
     .map((word) => (isSsn(word) ? "[number removed]" : word))
     .join(" ");
 
+/* "ssn", "insuredSsn", and the number of a student on a Form 1098-T. */
+const namesSsn = (key: string) => key.toLowerCase().endsWith("ssn") || key === "studentTin";
+
+/** A value of a fact with no Social Security number in it, at any depth. */
+export function valueWithoutSsns(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(valueWithoutSsns);
+  if (typeof value === "string") return withoutSsnWords(value);
+  if (typeof value !== "object" || value === null) return value;
+  const kept = Object.entries(value).filter(([key]) => !namesSsn(key));
+  return Object.fromEntries(kept.map(([key, item]) => [key, valueWithoutSsns(item)]));
+}
+
 /**
  * The same reading with no Social Security number: the person studies somebody's return. The
  * file itself stays on this computer as it was added.
  */
 export function withoutSsns(reading: FiledReturnReading): FiledReturnReading {
-  const drop = (value: unknown): unknown => {
-    if (Array.isArray(value)) return value.map(drop);
-    if (typeof value === "string") return withoutSsnWords(value);
-    if (typeof value !== "object" || value === null) return value;
-    const kept = Object.entries(value).filter(([key]) => key !== "ssn");
-    return Object.fromEntries(kept.map(([key, item]) => [key, drop(item)]));
-  };
   return {
     ...reading,
     facts: reading.facts.map((fact) => ({
       ...fact,
-      value: drop(fact.value),
+      value: valueWithoutSsns(fact.value),
       sourceNote: withoutSsnWords(fact.sourceNote),
     })),
   };

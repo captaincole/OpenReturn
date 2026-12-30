@@ -45,7 +45,7 @@ Run the row that fits, then look at the change in the app. GitHub runs every tes
 
 ### Generating The Corpus
 
-Claude Code follows the `corpus` skill (`.claude/skills/corpus/SKILL.md`) for this flow.
+Agents follow the `corpus` skill (`.agents/plugins/openreturn/skills/corpus/SKILL.md`) for this flow.
 
 The agent and the workflows use a corpus of IRS and FTB documents, form instructions and publications, to ground their information in truth and to generate the original bindings of the form engine. The corpus, its ingest pipeline and search live in Canon (`canon/`, see its [README](../canon/README.md)). Here is how that corpus is turned into our data model that the agents can then search. We store information in both vector format and in plain text format for two reasons. First, so there is a backup option if you aren't running a local embedding model, and second because if you add plain text search queries it makes the model's retrieval capabilities better for corpus search. 
 

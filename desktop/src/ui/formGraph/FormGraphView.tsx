@@ -2,58 +2,28 @@
  * The form graph of the Reference Library: how the forms connect, and how many of their lines a
  * test return has checked. `npm run form-graph` makes the data.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { AppModel } from "../../core/state/appModel";
 import {
   FIELD_STATES,
-  jurisdictionGraph,
-  jurisdictionsOf,
-  loadFormGraph,
-  STATE_LABELS,
-  STATE_MEANINGS,
-  totalStates,
-  type ScreenForm,
-  type ScreenGraph,
-} from "../../core/formGraph";
-import { MAX_WIDTH } from "../../core/formGraphLayout";
+  formGraphScreen,
+  type FormGraphScreenActions,
+  type GraphState,
+} from "../../viewModels/formGraphScreen";
+import { Choice } from "../Choice";
+import { LibraryFrame } from "../library/LibraryFrame";
+import { useViewModel } from "../useViewModel";
 import { Drawing } from "./Drawing";
 import { FormPage } from "./FormPage";
-import { StateBar, StateDot } from "./states";
+import { MAX_WIDTH } from "./layout";
+import { STATE_LABELS, STATE_MEANINGS, StateBar, StateDot } from "./states";
 
-function Choice<T extends string>(props: {
-  options: readonly (readonly [T, string])[];
-  value: T;
-  onPick: (value: T) => void;
-}) {
-  return (
-    <div
-      className="inline-flex rounded-lg border p-1 text-[13px]"
-      style={{ background: "var(--bg-subtle)" }}
-    >
-      {props.options.map(([id, label]) => (
-        <button
-          key={id}
-          onClick={() => props.onPick(id)}
-          aria-pressed={props.value === id}
-          className="rounded-md px-3 py-1 font-medium"
-          style={{
-            background: props.value === id ? "var(--bg-canvas)" : "transparent",
-            color: props.value === id ? "var(--text-primary)" : "var(--text-secondary)",
-          }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Totals({ forms, scenarios }: { forms: ScreenForm[]; scenarios: number }) {
-  const states = totalStates(forms);
-  const lines = forms.reduce((sum, form) => sum + form.fieldCount, 0);
+function Totals({ totals }: { totals: GraphState["totals"] }) {
+  const { forms, lines, scenarios, states } = totals;
   return (
     <div className="space-y-4 rounded-2xl border p-5" style={{ background: "var(--bg-panel)" }}>
       <div className="text-[14.5px]">
-        <span className="font-semibold">{forms.length} forms</span> with{" "}
+        <span className="font-semibold">{forms} forms</span> with{" "}
         <span className="font-semibold">{lines.toLocaleString("en-US")} lines and boxes</span>,
         checked with {scenarios} test returns
       </div>
@@ -100,35 +70,32 @@ function useWidth() {
   return { ref, width };
 }
 
-function Graph(props: { graph: ScreenGraph; tabs: ReactNode; onOpenForm: (id: string) => void }) {
-  const { graph } = props;
-  const names = jurisdictionsOf(graph);
-  const [jurisdiction, setJurisdiction] = useState(names[0]);
-  const [forms, setForms] = useState<"all" | "tier1">("all");
+const FORM_CHOICES = [
+  ["all", "All forms"],
+  ["most needed", "Most needed forms"],
+] as const;
+
+function Graph(props: {
+  graph: GraphState;
+  actions: FormGraphScreenActions;
+  onOpenForm: (id: string) => void;
+}) {
+  const { graph, actions } = props;
+  const { part } = graph;
   const { ref, width } = useWidth();
-  const part = useMemo(
-    () => jurisdictionGraph(graph, jurisdiction, forms === "tier1"),
-    [graph, jurisdiction, forms],
-  );
   return (
-    <div className="mx-auto max-w-[1240px] space-y-5">
-      {props.tabs}
-      <Totals forms={graph.forms} scenarios={graph.scenarios} />
+    <div className="space-y-5">
+      <Totals totals={graph.totals} />
       <div className="flex flex-wrap items-center gap-3">
         <Choice
-          options={names.map((name) => [name, name] as const)}
-          value={jurisdiction}
-          onPick={setJurisdiction}
+          options={graph.jurisdictions.map((name) => [name, name] as const)}
+          value={part.jurisdiction}
+          onPick={actions.showJurisdiction}
         />
         <Choice
-          options={
-            [
-              ["all", "All forms"],
-              ["tier1", "Most needed forms"],
-            ] as const
-          }
-          value={forms}
-          onPick={setForms}
+          options={FORM_CHOICES}
+          value={graph.mostNeededOnly ? "most needed" : "all"}
+          onPick={(forms) => actions.showMostNeededOnly(forms === "most needed")}
         />
         <span className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
           {part.forms.length} forms
@@ -139,61 +106,48 @@ function Graph(props: { graph: ScreenGraph; tabs: ReactNode; onOpenForm: (id: st
           part={part}
           width={width}
           onOpenForm={props.onOpenForm}
-          onOpenJurisdiction={setJurisdiction}
+          onOpenJurisdiction={actions.showJurisdiction}
         />
       </div>
     </div>
   );
 }
 
-export function FormGraphView({ tabs }: { tabs: ReactNode }) {
-  const [graph, setGraph] = useState<ScreenGraph | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [openForm, setOpenForm] = useState<string | null>(null);
+export function FormGraphView({ model, tabs }: { model: AppModel; tabs: ReactNode }) {
+  const [{ graph, open, problem }, actions] = useViewModel(() => formGraphScreen(model));
   const scroller = useRef<HTMLDivElement>(null);
   const place = useRef(0);
+  const isOpen = open !== null;
 
-  useEffect(() => {
-    loadFormGraph().then(setGraph, (err: unknown) => setError(String(err)));
-  }, []);
   /* Back from a form, the graph is where the person left it. */
   useLayoutEffect(() => {
-    if (openForm === null && scroller.current) scroller.current.scrollTop = place.current;
-  }, [openForm]);
+    if (!isOpen && scroller.current) scroller.current.scrollTop = place.current;
+  }, [isOpen]);
 
-  const form = graph?.forms.find((one) => one.formId === openForm);
   return (
     <>
-      {graph && form && (
+      {open && (
         <FormPage
-          key={form.formId}
-          graph={graph}
-          form={form}
-          onBack={() => setOpenForm(null)}
-          onOpenForm={setOpenForm}
+          key={open.form.formId}
+          open={open}
+          onBack={actions.closeForm}
+          onOpenForm={actions.openForm}
         />
       )}
-      <div
-        ref={scroller}
-        className="h-full overflow-y-auto px-8 py-6"
-        style={{ display: form ? "none" : undefined }}
-      >
+      <LibraryFrame tabs={tabs} scroller={scroller} hidden={isOpen}>
         {graph ? (
           <Graph
             graph={graph}
-            tabs={tabs}
+            actions={actions}
             onOpenForm={(formId) => {
               place.current = scroller.current?.scrollTop ?? 0;
-              setOpenForm(formId);
+              actions.openForm(formId);
             }}
           />
         ) : (
-          <div className="mx-auto max-w-[1240px] space-y-5">
-            {tabs}
-            {error && <div style={{ color: "var(--danger-fg)" }}>{error}</div>}
-          </div>
+          problem && <div style={{ color: "var(--danger-fg)" }}>{problem}</div>
         )}
-      </div>
+      </LibraryFrame>
     </>
   );
 }

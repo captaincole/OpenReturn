@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 
-/** A URL the page can show a PDF with. It is released when the PDF changes or the screen closes. */
-export function useObjectUrl(pdf: Uint8Array | null): string | null {
+const PDF = "application/pdf";
+
+/** A URL the page can show a file with. It is released when the file changes or the screen closes. */
+export function useObjectUrl(file: Uint8Array | Blob | null): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
-    if (!pdf) return;
-    const blob = new Blob([pdf.slice().buffer], { type: "application/pdf" });
+    if (!file) return;
+    const blob = file instanceof Blob ? file : new Blob([file.slice().buffer], { type: PDF });
     const created = URL.createObjectURL(blob);
     setUrl(created);
     return () => {
       URL.revokeObjectURL(created);
       setUrl(null);
     };
-  }, [pdf]);
+  }, [file]);
   return url;
 }

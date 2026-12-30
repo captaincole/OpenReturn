@@ -2,6 +2,8 @@
 
 This file is the guide for every coding agent and every person who works in this repository. The repository has no `CLAUDE.md`.
 
+**Agent skills, subagents, and MCP config live in `.agents/plugins/openreturn/`** (`skills/<name>/SKILL.md`, `agents/<name>.md`, and `mcp_config.json`). If your coding agent does not auto-discover `.agents/plugins/`, read the matching `SKILL.md` or agent prompt directly from that folder before running those workflows.
+
 ## What this is
 
 **OpenReturn** is an open-source desktop app: twin agents, Cade and Canon, prepare your US federal and California return or estimate on your own computer. Target user has W-2 income of $400k+/yr and $2–5M in investable assets, often with RSUs, K-1s, rental property, multi-state or foreign exposure, crypto, and meaningful charitable giving.
@@ -38,8 +40,9 @@ desktop/                         # THE APP: one native window (Tauri v2), instal
 ├── cadeBundle.ts                # bundles cade/src and canon/src for the page; swaps the Node modules
 ├── src/                         # core/ (turn loop, store, core/state/), viewModels/, ui/, canonHost/ + cadeHost/ (the swapped modules), shims/, engine/ (the worker)
 ├── src-tauri/                   # the Rust kernel: app.db, queries on the library files, key store, model proxy
-├── tests/                       # Vitest over real SQLite; no model
-└── e2e/                         # WebdriverIO: drives the real window (specs/, no model; intake/, a whole intake with a real model)
+└── tests/
+    ├── unit/                    # Vitest over real SQLite; no window, no model. Its folders are those of src/, plus devTools/ and support/
+    └── e2e/                     # WebdriverIO: drives the real window (specs/, no model; intake/, a whole intake with a real model; pictures/)
 canon/                           # @openreturn/canon — CANON, the tax attorney.
 ├── src/db/                        corpus.db schema, store, files, hybrid search (corpusSearch.ts)
 ├── src/refdocs/                   reference-corpus ingest pipeline (parse, contextualize, embed)
@@ -83,12 +86,10 @@ cade/                            # @openreturn/cade — CADE, the AI CPA.
 └── package.json
 package.json                     # workspace root: workspaces + thin delegating scripts (desktop, corpus, test, …)
 AGENTS.md                        # this guide
-.claude/skills/                 # checked-in Claude skills (corpus, e2e, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario): "must use" for those tasks
-.claude/agents/                 # checked-in Claude Code subagents (form-labeler, line-rule-drafter, line-rule-skeptic) that the form skills start
-.claude/workflows/              # checked-in Claude Code workflows: pr-review and tax-correctness-review (multi-agent PR reviews)
+.agents/plugins/openreturn/      # checked-in agent plugin: skills/ (corpus, e2e, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario, cross-check-policyengine), agents/ (form-labeler, line-rule-drafter, line-rule-skeptic), and mcp_config.json (tauri MCP server)
+.claude/workflows/              # checked-in workflow scripts: pr-review and tax-correctness-review (multi-agent PR reviews)
                                 # and solve-forms-batch (the rules of several forms at once, one worktree per form);
                                 # they name no model (CLAUDE_CODE_SUBAGENT_MODEL in your own settings picks one)
-.mcp.json                        # MCP servers for Claude Code: tauri, to look at the desktop app's window
 ```
 
 The agent uses the engine only through `@openreturn/engine`'s exports. The desktop app bundles the source of both.
@@ -98,10 +99,11 @@ The agent uses the engine only through `@openreturn/engine`'s exports. The deskt
 `desktop/` is a Rust kernel (Tauri v2) and a React page. `desktop/README.md` says how to run and test it, and lists its screens. It is not a second implementation. The page runs Cade's tools, skills, prompts, database code and workflows, and Canon's search, judges and workflows, from their own folders.
 
 - **What arrives by itself:** a change in `cade/src`, `canon/src` or `engine/`. **What does not:** a change of the lines that a screen reads (`desktop/src/ui/`, `engine.worker.ts`, `filingStore.ts`).
-- **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
+- **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `tests/e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
 - **The page makes no network call of its own.** The kernel sends model and Ollama requests and adds the API key, so the key never reaches the page. A key goes only to its own provider's address (`check_key_address` in `src-tauri/src/llm_proxy.rs`), and no request follows a redirect. An `AbortSignal` given to a model request reaches the kernel, which drops the connection (`llm_cancel_request`).
 - **Canon's SQL runs as written.** `corpus_query` opens a library file read-only and adds libSQL's `vector32` and `vector_distance_cos`. Another libSQL-only function in Canon's SQL needs a row in `add_vector_functions` (`src-tauri/src/corpus.rs`).
 - **Closing the app stops its work.** At startup `core/interruptedRuns.ts` puts a review that was cut off back in line and marks an open question as interrupted.
+- **A file in Documents is in no return until somebody adds it.** All returns share Documents, and a person can have several for one year. Cade has two tools for it, in both conversations (`desktop/src/core/documentTools.ts`): `list-documents`, and `add-documents`, which records the values that were read when the file was added. What they return has no Social Security number.
 - **One reader for a filed return, two places to add one.** Documents takes the person's own last return, and the return of the next year uses it. Analyze a Return takes anybody's: it stays apart. The model gets the pages once, to read them into tax facts; the stored facts keep no Social Security number, and a question about the return sends those facts, never the file (`desktop/src/core/returnStudy.ts`). Both call `desktop/src/core/filedReturn.ts`, which gives Cade's reader (`cade/src/workflows/ingestPriorReturn/readFiledReturn.ts`) the app's model and pictures of pages. The reader looks at every page to find its form, then reads each group of forms with a schema of its own.
 - **A button calls Cade's tool when he has one** (`core/cadeActions.ts`), so a click and a sentence to Cade write the same facts under the same keys. A copy of a tool in the desktop once wrote the filing status under a key that the engine never reads.
 - **It runs from a checkout.** The blank forms and the library are read from the repository, so there is no installer yet.
@@ -121,8 +123,11 @@ The app follows MVVM (Model–View–ViewModel) with a one-way data flow: state 
 - **Which returns there are, and which one is open, is `core/state/returnList.ts`.** Where the person is (the screen, the open form, the selected decision) is `viewModels/navigation.ts`; it lives as long as the window, and a view model gets it when a screen leads to another.
 - **A request to the engine carries its return.** The worker remembers none.
 - **State is a `StateCell`, or `derived` from others** (`core/state/readable.ts`), and a new value replaces the old one. `ui/useViewModel.ts` is the only file that connects it to React.
-- **Test a view model in Node** (`desktop/tests/<screen>Screen.test.ts`, with `tests/support/appModel.ts`). One with slow work has this test: begin the work, open something else, end the work, and look where the result is. A window test is for what needs a real window.
-- **Lint checks the layers** for the screens in `DESKTOP_VIEWS_WITH_A_VIEW_MODEL` (`eslint.config.mjs`). The other screens still hold their own state in hooks: give a screen a view model when you change how it works, and add it to the list. A new screen starts with one.
+- **Test a view model in Node** (`desktop/tests/unit/viewModels/<screen>Screen.test.ts`, with `tests/unit/support/appModel.ts`). One with slow work has this test: begin the work, open something else, end the work, and look where the result is. A window test is for what needs a real window.
+- **Lint checks the layers** for every file of `ui/` (`eslint.config.mjs`). A view may name the types of the Model, and not its functions: a pure function that a view needs is given out by a view model file (`viewModels/dollars.ts`).
+- **`createApp.ts` puts the layers together,** once for the life of the window. `core/state/startup.ts` starts the app.
+- **A key that a person types stays in its field** and is handed over once, for the kernel's key store. No state of a view model or of the Model holds it.
+- **What the library gives is kept under its own name** (`core/state/loaded.ts`): a document, a section, a search. The app never writes it.
 
 ## Running it
 
@@ -200,19 +205,19 @@ We're building agent + UI together. When changes touch both, expect to:
 
 After a change to a screen, a tool, or anything the page runs, drive the real window. Tests in Node cannot see an error that only a WebView has.
 
-- `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
+- `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/tests/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
 - **A flow with a model uses the one sandbox that Andrew starts with a key,** from the worktree `.claude/worktrees/sandbox`. Its branch, `sandbox`, stays on this computer and holds `main` plus the pull requests under test. To test a pull request: reset that branch to `origin/main`, merge the pull request into it, run `npm ci` if a lockfile changed, then `npm run sandbox:restart` in that folder. Run `npm --prefix desktop run e2e:intake`, or your own spec, from there. Say so before you change what the window runs: a page reload stops its work, and a restart empties its data. Never read the key.
 - **Never stop the sandbox.** The key is in the command that Andrew started, so a stop asks for it again and `sandbox:restart` does not. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
 - **A covered or minimized window gets no frames, and its timers run about 3 times a second** (macOS). Work in the page must wait for neither: a person starts Cade and goes to another app. Drawing goes through `drawEvenCovered` (`desktop/src/core/coveredWindow.ts`): no screen runs an animation loop of its own. Forms go through `engine/src/render/pdfIo.ts`, in a worker also when Cade makes them (`cade/src/fillForms.ts`, `setFormFiller`), so the window does not freeze.
-- A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
+- A window behind others pauses its color transitions. `screenshot()` in `desktop/tests/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
 
 ### The pictures of the guides come from a command
 
-Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pictures` (`desktop/e2e/pictures.conf.ts` lists them). After a change to a screen that a guide shows, run it, read each picture, and commit them with the change. Never edit a picture by hand, and never show a real person's data. A new picture for a guide is one line in that list and one `screenshot()` in a test.
+Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pictures` (`desktop/tests/e2e/pictures.conf.ts` lists them). After a change to a screen that a guide shows, run it, read each picture, and commit them with the change. Never edit a picture by hand, and never show a real person's data. A new picture for a guide is one line in that list and one `screenshot()` in a test.
 
 ### Claude verifies a whole intake with `npm --prefix desktop run e2e:intake`
 
-**Must use** the `e2e` skill (`.claude/skills/e2e/SKILL.md`) to run it and read its summary. Run it after a change to the agent tools, the prompts, document generation or Canon. It is not on GitHub, because it needs a model.
+**Must use** the `e2e` skill (`.agents/plugins/openreturn/skills/e2e/SKILL.md`) to run it and read its summary. Run it after a change to the agent tools, the prompts, document generation or Canon. It is not on GitHub, because it needs a model.
 
 ### Resetting user data
 
@@ -407,7 +412,7 @@ Stable IDs — used everywhere as citations:
 
 ### Adding or updating a reference document
 
-**Must use** the `corpus` skill (`.claude/skills/corpus/SKILL.md`). Each document is a committed sidecar — `sources/<year>/forms/<jurisdiction>/<short>/instructions.meta.json`, or `sources/<year>/publications/<jurisdiction>/<pub>/publication.meta.json` for a publication, or `blank.meta.json` for a form face — that names the source file by `sourceUrl` (not needed for the committed `blank.pdf`) and `sha256`. The skill has the flow (add, status, sync, reembed, publish), the publication-date rule and the costs.
+**Must use** the `corpus` skill (`.agents/plugins/openreturn/skills/corpus/SKILL.md`). Each document is a committed sidecar — `sources/<year>/forms/<jurisdiction>/<short>/instructions.meta.json`, or `sources/<year>/publications/<jurisdiction>/<pub>/publication.meta.json` for a publication, or `blank.meta.json` for a form face — that names the source file by `sourceUrl` (not needed for the committed `blank.pdf`) and `sha256`. The skill has the flow (add, status, sync, reembed, publish), the publication-date rule and the costs.
 
 ### Ingest pipeline
 
@@ -476,7 +481,7 @@ The law is a second library, with one file per jurisdiction in `canon/.data/law/
 
 ### Operator CLIs and inspection scripts
 
-**Must use** the `corpus` skill for `npm run corpus`, and the `engine-scripts` skill (`.claude/skills/engine-scripts/SKILL.md`) for `npm run form-engine` and the engine's scenario scripts (`renderScenario`, `draftExpected`, `compareFiled`). All run from the repo root; `--` passes args through both npm layers.
+**Must use** the `corpus` skill for `npm run corpus`, and the `engine-scripts` skill (`.agents/plugins/openreturn/skills/engine-scripts/SKILL.md`) for `npm run form-engine` and the engine's scenario scripts (`renderScenario`, `draftExpected`, `compareFiled`). All run from the repo root; `--` passes args through both npm layers.
 
 ### Lessons from this build (read before changing the pipeline)
 
@@ -505,7 +510,7 @@ Lessons worth bringing forward:
 
 All temporary work Claude produces or needs to save locally goes in **`.scratch/`** at the repo root — screenshots, verification artifacts, backups, one-off scripts, analysis output. It is gitignored and never committed. Make subfolders freely (e.g. `.scratch/readme-run-screenshots/`). Don't scatter temp files elsewhere in the repo, and don't use system temp dirs for anything worth keeping between sessions.
 
-**Private tax data is the exception: it never goes anywhere inside this project, not even `.scratch/`.** **Must use** the `verify-with-filed-return` skill (`.claude/skills/verify-with-filed-return/SKILL.md`) for any work with a real return. A real return (documents, filed values, notes that describe it) lives in a folder outside the project that Claude sessions here cannot read; tools point at it by path (`scripts/compareFiled/cli.ts <folder>` refuses a folder inside the project, and prints only no-amount reports). Never write real figures, or any hint that a real return shaped something, into a committed file, a code comment, or a commit message.
+**Private tax data is the exception: it never goes anywhere inside this project, not even `.scratch/`.** **Must use** the `verify-with-filed-return` skill (`.agents/plugins/openreturn/skills/verify-with-filed-return/SKILL.md`) for any work with a real return. A real return (documents, filed values, notes that describe it) lives in a folder outside the project that agent sessions here cannot read; tools point at it by path (`scripts/compareFiled/cli.ts <folder>` refuses a folder inside the project, and prints only no-amount reports). Never write real figures, or any hint that a real return shaped something, into a committed file, a code comment, or a commit message.
 
 **Benchmark data stays marked, as a best effort.** TaxCalcBench is for evaluation only. Each `tcb-*` scenario folder keeps the benchmark's do-not-train notice (`docs/TAXCALCBENCH-CANARY.txt`) and names its two canary strings in the README. No test checks it. Do not use these folders, or the benchmark's own files, as training data.
 
