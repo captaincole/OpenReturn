@@ -1,7 +1,7 @@
 /* The toolbar above the screen: where you are, Quick Jump, and the inspector's button. */
 import type { FilingRecord } from "../../core/filingStore";
+import { RETURN_SECTIONS, SECTION_TITLES, type NavSection } from "../../viewModels/sections";
 import { IconInspector } from "../Icons";
-import { RETURN_SECTIONS, SECTION_TITLES, type NavSection } from "./sections";
 
 export function AppHeader(props: {
   section: NavSection;

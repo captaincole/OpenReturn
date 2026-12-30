@@ -1,6 +1,5 @@
-import { confirmUnchanged } from "../../core/cadeActions";
-import type { FilingRecord } from "../../core/filingStore";
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
+import type { LedgerScreenActions, LedgerScreenState } from "../../viewModels/ledgerScreen";
 import { formatMoney, formatValuePreview } from "../format";
 
 type PriorYear = EngineEvaluationSummary["priorYear"];
@@ -38,18 +37,18 @@ function DerivedFacts({ taxYear, priorYear }: { taxYear: number; priorYear: Prio
 }
 
 function CarryforwardDiff(props: {
-  filing: FilingRecord;
+  taxYear: number;
   priorYear: PriorYear;
-  onMutated: () => Promise<void>;
+  onConfirm: (field: string) => void;
 }) {
-  const { filing, priorYear, onMutated } = props;
+  const { taxYear, priorYear, onConfirm } = props;
   return (
     <div>
       <h4
         className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
         style={{ color: "var(--text-tertiary)" }}
       >
-        Personal Carryforward Diff ({priorYear.returnYear} → {filing.taxYear})
+        Personal Carryforward Diff ({priorYear.returnYear} → {taxYear})
       </h4>
       <div className="divide-y rounded-xl border text-[14px]">
         {priorYear.carryforwardCandidates.map((cand) => (
@@ -62,12 +61,7 @@ function CarryforwardDiff(props: {
               </div>
             </div>
             {cand.status === "unconfirmed" ? (
-              <button
-                onClick={() => {
-                  void confirmUnchanged(filing, cand.field).then(onMutated);
-                }}
-                className="desktop-btn"
-              >
+              <button onClick={() => onConfirm(cand.field)} className="desktop-btn">
                 Confirm Unchanged
               </button>
             ) : (
@@ -132,13 +126,14 @@ function CrossCheckWarnings({ warnings }: { warnings: PriorYear["warnings"] }) {
   );
 }
 
-export function PriorYearTab(props: {
-  filing: FilingRecord;
-  summary: EngineEvaluationSummary | null;
-  onOpenDocuments: () => void;
-  onMutated: () => Promise<void>;
+export function PriorYearTab({
+  state,
+  actions,
+}: {
+  state: LedgerScreenState;
+  actions: LedgerScreenActions;
 }) {
-  const { filing, summary, onOpenDocuments, onMutated } = props;
+  const { taxYear, priorYear } = state;
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center justify-between">
@@ -154,26 +149,26 @@ export function PriorYearTab(props: {
             ingested prior-year facts.
           </p>
         </div>
-        <button onClick={onOpenDocuments} className="desktop-btn desktop-btn-primary">
-          {summary?.priorYear.hasPriorYearReturn ? "Open Documents" : "Add it in Documents"}
+        <button onClick={actions.openDocuments} className="desktop-btn desktop-btn-primary">
+          {priorYear ? "Open Documents" : "Add it in Documents"}
         </button>
       </div>
 
-      {summary?.priorYear.hasPriorYearReturn ? (
+      {priorYear ? (
         <>
-          <DerivedFacts taxYear={filing.taxYear} priorYear={summary.priorYear} />
+          <DerivedFacts taxYear={taxYear} priorYear={priorYear} />
 
-          {summary.priorYear.carryforwardCandidates.length > 0 && (
-            <CarryforwardDiff filing={filing} priorYear={summary.priorYear} onMutated={onMutated} />
+          {priorYear.carryforwardCandidates.length > 0 && (
+            <CarryforwardDiff
+              taxYear={taxYear}
+              priorYear={priorYear}
+              onConfirm={actions.confirmUnchanged}
+            />
           )}
 
-          {summary.priorYear.incomeBreakdown.length > 0 && (
-            <IncomeBreakdown priorYear={summary.priorYear} />
-          )}
+          {priorYear.incomeBreakdown.length > 0 && <IncomeBreakdown priorYear={priorYear} />}
 
-          {summary.priorYear.warnings.length > 0 && (
-            <CrossCheckWarnings warnings={summary.priorYear.warnings} />
-          )}
+          {priorYear.warnings.length > 0 && <CrossCheckWarnings warnings={priorYear.warnings} />}
         </>
       ) : (
         <div

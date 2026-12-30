@@ -1,46 +1,43 @@
-import type { useNewFact } from "./useNewFact";
+import type { NewFact } from "../../viewModels/ledgerScreen";
 
-export function AddFactForm({ newFact }: { newFact: ReturnType<typeof useNewFact> }) {
-  const {
-    newCategory,
-    setNewCategory,
-    newKey,
-    setNewKey,
-    newValue,
-    setNewValue,
-    newSource,
-    setNewSource,
-    handleAddFact,
-  } = newFact;
+export function AddFactForm(props: {
+  fact: NewFact;
+  onWrite: (change: Partial<NewFact>) => void;
+  onSave: () => void;
+}) {
+  const { fact, onWrite, onSave } = props;
   return (
     <form
-      onSubmit={(event) => void handleAddFact(event)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave();
+      }}
       className="grid grid-cols-12 gap-2.5 border-b px-5 py-3.5"
       style={{ background: "var(--bg-inspector)" }}
     >
       <input
-        value={newCategory}
-        onChange={(event) => setNewCategory(event.target.value)}
+        value={fact.category}
+        onChange={(event) => onWrite({ category: event.target.value })}
         placeholder="category"
         className="desktop-input col-span-2"
       />
       <input
-        value={newKey}
-        onChange={(event) => setNewKey(event.target.value)}
+        value={fact.key}
+        onChange={(event) => onWrite({ key: event.target.value })}
         placeholder="fact_key (e.g. identity.occupation)"
         className="desktop-input col-span-3 font-mono"
         required
       />
       <input
-        value={newValue}
-        onChange={(event) => setNewValue(event.target.value)}
+        value={fact.value}
+        onChange={(event) => onWrite({ value: event.target.value })}
         placeholder="value"
         className="desktop-input col-span-2"
         required
       />
       <input
-        value={newSource}
-        onChange={(event) => setNewSource(event.target.value)}
+        value={fact.source}
+        onChange={(event) => onWrite({ source: event.target.value })}
         placeholder="source citation (required)"
         className="desktop-input col-span-3"
         required

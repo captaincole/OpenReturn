@@ -1,5 +1,5 @@
 /*
- * A stored file in the form a model can read: the PDF itself for Anthropic,
+ * A stored file in the form a model can read: the PDF itself for Anthropic and Google,
  * pictures of its pages for a server that takes only images.
  */
 import type { ProviderId } from "../kernel/types";
@@ -25,7 +25,7 @@ export async function attachmentFor(args: {
 }): Promise<LlmAttachment> {
   const { bytes, filename, mimeType, provider } = args;
   const isPdf = mimeType === "application/pdf" || filename.toLowerCase().endsWith(".pdf");
-  if (isPdf && provider === "anthropic") {
+  if (isPdf && (provider === "anthropic" || provider === "google")) {
     return {
       filename,
       mimeType: "application/pdf",

@@ -6,7 +6,7 @@
  *
  * The data of the sandbox is emptied, as at each start. If the build fails, the old window stays.
  */
-import { sandboxControlDir } from "../e2e/support/paths.ts";
+import { sandboxControlDir } from "../tests/e2e/support/paths.ts";
 import { sandboxControl } from "./sandboxControl.ts";
 
 const control = sandboxControl(sandboxControlDir);

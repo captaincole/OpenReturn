@@ -131,10 +131,27 @@ function deductionsRegistry(): ToolAndSkillRegistry {
   return registry;
 }
 
-export function cadeAgent(conversation: Conversation, memory: ThreadMemoryStore, threadId: string) {
-  return conversation === "deductions"
-    ? { instructions: cadeDeductionsInstructions, registry: deductionsRegistry() }
-    : { instructions: cadeInstructions, registry: returnRegistry(memory, threadId) };
+/** Tools that the app gives Cade next to his own, and how he uses them. */
+export interface MoreForCade {
+  instructions: string;
+  tools: AgentTool[];
+}
+
+export function cadeAgent(
+  conversation: Conversation,
+  memory: ThreadMemoryStore,
+  threadId: string,
+  more?: MoreForCade,
+) {
+  const { instructions, registry } =
+    conversation === "deductions"
+      ? { instructions: cadeDeductionsInstructions, registry: deductionsRegistry() }
+      : { instructions: cadeInstructions, registry: returnRegistry(memory, threadId) };
+  for (const tool of more?.tools ?? []) registry.registerTool(tool);
+  return {
+    instructions: [instructions, more?.instructions].filter(Boolean).join("\n\n"),
+    registry,
+  };
 }
 
 /*

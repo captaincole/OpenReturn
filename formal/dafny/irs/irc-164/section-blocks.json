@@ -1,0 +1,40 @@
+{
+  "generatedFrom": {
+    "corpusVersion": "corpus-v24",
+    "corpusSha256": "625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8",
+    "lawVersion": "law-v3",
+    "lawSha256": "83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02"
+  },
+  "sections": {
+    "usc-26-2025::sec::s164": [
+      "usc-26-2025::sec::s164::a",
+      "usc-26-2025::sec::s164::b",
+      "usc-26-2025::sec::s164::b-1",
+      "usc-26-2025::sec::s164::b-2",
+      "usc-26-2025::sec::s164::b-3",
+      "usc-26-2025::sec::s164::b-4",
+      "usc-26-2025::sec::s164::b-5",
+      "usc-26-2025::sec::s164::b-5-A",
+      "usc-26-2025::sec::s164::b-5-B",
+      "usc-26-2025::sec::s164::b-5-C",
+      "usc-26-2025::sec::s164::b-5-D",
+      "usc-26-2025::sec::s164::b-5-E",
+      "usc-26-2025::sec::s164::b-5-F",
+      "usc-26-2025::sec::s164::b-5-G",
+      "usc-26-2025::sec::s164::b-5-H",
+      "usc-26-2025::sec::s164::b-6",
+      "usc-26-2025::sec::s164::b-7-A",
+      "usc-26-2025::sec::s164::b-7-B-i",
+      "usc-26-2025::sec::s164::b-7-B-ii",
+      "usc-26-2025::sec::s164::b-7-B-iii",
+      "usc-26-2025::sec::s164::b-7-B-iv",
+      "usc-26-2025::sec::s164::c",
+      "usc-26-2025::sec::s164::d-1",
+      "usc-26-2025::sec::s164::d-2-A",
+      "usc-26-2025::sec::s164::d-2-B",
+      "usc-26-2025::sec::s164::e",
+      "usc-26-2025::sec::s164::f",
+      "usc-26-2025::sec::s164::g"
+    ]
+  }
+}

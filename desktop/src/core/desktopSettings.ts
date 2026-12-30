@@ -24,10 +24,10 @@ export interface DesktopSettings {
 }
 
 export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
-  provider: "anthropic",
-  model: "claude-haiku-5-5",
-  judgeProvider: "anthropic",
-  judgeModel: "claude-haiku-5-5",
+  provider: "google",
+  model: "gemini-helium",
+  judgeProvider: "google",
+  judgeModel: "gemini-helium",
   ollamaUrl: "http://127.0.0.1:11434/v1",
   customUrl: "",
   reasoningEffort: "",

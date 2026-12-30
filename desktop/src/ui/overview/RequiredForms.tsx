@@ -1,12 +1,12 @@
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
-import type { NavSection } from "../App";
+import type { NavSection } from "../../viewModels/sections";
 
 export function RequiredForms(props: {
   summary: EngineEvaluationSummary | null;
   onNavigate: (section: NavSection) => void;
-  onSelectForm: (formId: string) => void;
+  onOpenForm: (formId: string) => void;
 }) {
-  const { summary, onNavigate, onSelectForm } = props;
+  const { summary, onNavigate, onOpenForm } = props;
   const requiredForms = (summary?.forms ?? []).filter((form) => form.required);
   return (
     <>
@@ -62,10 +62,7 @@ export function RequiredForms(props: {
                   <td className="px-4 py-3 text-right tabular-nums">{form.populatedFieldCount}</td>
                   <td className="px-4 py-3 text-right">
                     <button
-                      onClick={() => {
-                        onSelectForm(form.formId);
-                        onNavigate("forms");
-                      }}
+                      onClick={() => onOpenForm(form.formId)}
                       className="font-medium hover:underline"
                       style={{ color: "var(--accent-fg)" }}
                     >

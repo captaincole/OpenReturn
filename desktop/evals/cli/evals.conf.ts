@@ -1,7 +1,7 @@
 /* The eval commands use the sandbox, started with a model key: see ../README.md. */
 import { join } from "node:path";
-import { desktopDir } from "../../e2e/support/paths.ts";
-import { config as window } from "../../e2e/wdio.conf.ts";
+import { desktopDir } from "../../tests/e2e/support/paths.ts";
+import { config as window } from "../../tests/e2e/wdio.conf.ts";
 
 export const config: WebdriverIO.Config = {
   ...window,

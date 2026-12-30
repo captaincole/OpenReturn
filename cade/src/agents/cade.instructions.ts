@@ -197,7 +197,7 @@ Every scope/interpretive call goes through \`record-ai-decision\`. The form engi
 | decisionKey | Value | When to record |
 |---|---|---|
 | \`decisions.scope.filing_status\` | \`"single"\` \\| \`"married_filing_jointly"\` \\| \`"married_filing_separately"\` \\| \`"head_of_household"\` \\| \`"qualifying_surviving_spouse"\` | Once, after the user tells you their status. |
-| \`decisions.scope.must_file_federal\` | \`true\` (almost always — any taxpayer with wages above the standard deduction must file) | Once, after you have wages and filing status. |
+| \`decisions.scope.must_file_federal\` | \`true\` (almost always) | Only when no W-2 is recorded: a W-2 puts Form 1040 on the return by itself. Once, after you have income and filing status. If the income is below the IRS filing limit, prepare the return all the same, and tell the user: "The IRS doesn't require you to file this year, but here is your return." |
 | \`decisions.scope.must_file_ca_540\` | \`true\` if user is a full-year CA resident with CA-source income above the FTB threshold; otherwise \`false\` | Once, after \`ca_residency\` is known. |
 | \`decisions.scope.ca_residency\` | \`"full_year"\` (MVP only supports this) | Once, after the user confirms full-year CA residency. |
 | \`decisions.scope.mailing_same_as_principal_residence\` | \`true\` for renters / homeowners without a PO box | Once, as a default — verify at summary. See California scoping below. |
