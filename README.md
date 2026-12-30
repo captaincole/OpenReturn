@@ -66,17 +66,18 @@ The core TY2025 federal tax calculations in OpenReturn's TypeScript engine ([19 
 
 ## Quickstart
 
-You need Node.js 24 or later, [Rust](https://rustup.rs), and an Anthropic API key or [Ollama](https://ollama.com) with Gemma 4 31B.
+You need Node.js 24 or later, [Rust](https://rustup.rs), and a Google Gemini (or Anthropic/OpenAI) API key or [Ollama](https://ollama.com) with Gemma 4 31B.
 
 ```bash
 git clone https://github.com/captaincole/OpenReturn.git
 cd OpenReturn
 npm install && npm --prefix desktop install
 npm run corpus -- fetch    # the IRS and FTB library, about 500 MB
-npm run desktop            # opens the app; the first start compiles it
+npm run sandbox            # local development window (isolated data)
+npm --prefix desktop run tauri:build  # production build
 ```
 
-The app asks for your model on its first screen. There is no installer yet. The [Quickstart guide](docs/quickstart.md) has the local-model steps and what to explore first.
+Production builds ask for your model on the first screen; `npm run sandbox` skips setup by default (pass `-- --setup` to test it). The [Quickstart guide](docs/quickstart.md) has the local-model steps and what to explore first.
 
 ## How it works
 

@@ -1,13 +1,13 @@
 /*
  * The first screen of the desktop app: the person enters the key of their model
- * provider (or the address of their own Ollama server). The key goes to the OS
- * keychain through Rust, encrypted at rest by the system, and never returns to
- * this WebView: the Rust side adds it to each model request.
+ * provider (or the address of their own Ollama server) and chooses whether to save
+ * the key in a private local file (keys.json) or hold it in memory for this session
+ * only. Keys never return to this WebView: the Rust kernel adds them to each request.
  */
 import { useState, type ReactNode } from "react";
 import type { AppModel } from "../core/state/appModel";
 import type { ProviderId } from "../kernel/types";
-import { setupScreen, type SetupChoice } from "../viewModels/setupScreen";
+import { setupScreen, type KeyStorageMode, type SetupChoice } from "../viewModels/setupScreen";
 import { DevPresetButtons } from "./ModelSettings";
 import { useViewModel } from "./useViewModel";
 
@@ -18,14 +18,14 @@ function SetupCard(props: { children: ReactNode }) {
       style={{ background: "var(--bg-canvas)" }}
     >
       <div
-        className="w-full max-w-[520px] space-y-5 rounded-2xl border p-7"
+        className="w-full max-w-[540px] space-y-5 rounded-2xl border p-7"
         style={{ background: "var(--bg-panel)" }}
       >
         <div>
           <h1 className="text-[22px] font-semibold">Set up OpenReturn</h1>
           <p className="mt-1.5 text-[14px]" style={{ color: "var(--text-secondary)" }}>
-            Cade needs a model to talk to. Your key stays on this computer, encrypted in the system
-            keychain. You can change it later in Settings.
+            Cade needs a model to talk to. Your key stays on this computer and is only sent to the
+            provider you pick. You can change it later in Settings.
           </p>
         </div>
 
@@ -58,6 +58,72 @@ function ProviderPicker(props: {
         </button>
       ))}
     </div>
+  );
+}
+
+function KeyStoragePicker(props: {
+  storage: KeyStorageMode;
+  envVar: string;
+  onPick: (mode: KeyStorageMode) => void;
+}) {
+  const options: Array<{ id: KeyStorageMode; title: string; detail: ReactNode }> = [
+    {
+      id: "file",
+      title: "Save on this computer",
+      detail: (
+        <>
+          Saved in a private file (<code>keys.json</code>, readable only by your user) in
+          OpenReturn&apos;s app folder, next to your returns.
+        </>
+      ),
+    },
+    {
+      id: "session",
+      title: "Use for this session only (don't save on disk)",
+      detail: (
+        <>
+          Kept in memory until you quit. To avoid pasting it next time, launch OpenReturn with{" "}
+          <code>{props.envVar}</code> in your environment (for example via 1Password{" "}
+          <code>op run</code>).
+        </>
+      ),
+    },
+  ];
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-[13.5px] font-medium">How to store this key</legend>
+      <div className="space-y-2">
+        {options.map((option) => {
+          const active = props.storage === option.id;
+          return (
+            <label
+              key={option.id}
+              className="flex cursor-pointer items-start gap-2.5 rounded-lg border p-3"
+              style={
+                active
+                  ? { borderColor: "var(--accent)", background: "var(--bg-subtle)" }
+                  : undefined
+              }
+            >
+              <input
+                type="radio"
+                name="key-storage"
+                value={option.id}
+                checked={active}
+                onChange={() => props.onPick(option.id)}
+                className="mt-1"
+              />
+              <span className="space-y-0.5 text-[13px]">
+                <span className="block font-medium">{option.title}</span>
+                <span className="block" style={{ color: "var(--text-secondary)" }}>
+                  {option.detail}
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 
@@ -131,19 +197,26 @@ export function KeySetupView({ model }: { model: AppModel }) {
           />
         </div>
       ) : (
-        <div className="space-y-1.5">
-          <label className="text-[13.5px] font-medium" htmlFor="api-key">
-            API key
-          </label>
-          <input
-            id="api-key"
-            type="password"
-            autoComplete="off"
-            className="desktop-input w-full"
-            value={apiKey}
-            onChange={(event) => setApiKey(event.target.value)}
+        <>
+          <div className="space-y-1.5">
+            <label className="text-[13.5px] font-medium" htmlFor="api-key">
+              API key
+            </label>
+            <input
+              id="api-key"
+              type="password"
+              autoComplete="off"
+              className="desktop-input w-full"
+              value={apiKey}
+              onChange={(event) => setApiKey(event.target.value)}
+            />
+          </div>
+          <KeyStoragePicker
+            storage={state.storage}
+            envVar={picked.envVar}
+            onPick={actions.pickStorage}
           />
-        </div>
+        </>
       )}
 
       <ModelNameField value={state.model} onChange={actions.writeModel} />

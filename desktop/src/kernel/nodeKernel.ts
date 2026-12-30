@@ -95,13 +95,18 @@ function scriptedModel(options: MockKernelOptions): DesktopKernel["llm"] {
 }
 
 function memoryKeys(): DesktopKernel["keychain"] {
-  const keys = new Map<ProviderId, string>();
+  const keys = new Map<ProviderId, { value: string; persist: boolean }>();
   return {
     async hasKey(provider) {
       return keys.has(provider);
     },
-    async setKey(provider, apiKey) {
-      keys.set(provider, apiKey);
+    async keySource(provider) {
+      const entry = keys.get(provider);
+      if (!entry) return "none";
+      return entry.persist ? "file" : "session";
+    },
+    async setKey(provider, apiKey, options) {
+      keys.set(provider, { value: apiKey, persist: options?.persist ?? true });
     },
     async deleteKey(provider) {
       keys.delete(provider);

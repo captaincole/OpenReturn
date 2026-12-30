@@ -15,12 +15,13 @@ You need Node.js 24 or later and [Rust](https://rustup.rs). Run the commands fro
 ```bash
 npm install && npm --prefix desktop install
 npm run corpus -- fetch    # the IRS and FTB library, once
-npm run desktop
+npm run sandbox            # local development (empty isolated data, hot-reloads UI)
+npm --prefix desktop run tauri:build  # production build
 ```
 
-`npm run desktop` is a development run: a change to the page, to Cade or to Canon shows at once, and a change to the Rust kernel restarts the app. The [Quickstart](../docs/quickstart.md) has the steps for a first run.
+`npm run sandbox` is the local development run: its data folder is isolated and empty at each start, first-run setup is skipped by default (pass `-- --setup` to test it), a change to the page/Cade/Canon shows at once, and `npm run sandbox:restart` rebuilds Rust and opens a new window. The [Quickstart](../docs/quickstart.md) has the steps for a first run.
 
-The first screen asks for a model: an Anthropic or OpenAI key, or an Ollama server. The key goes in the system's key store, and only the Rust kernel reads it. Canon's search also uses `embeddinggemma-2` from an Ollama on this computer; without it, search goes by keywords only.
+In a production build, the first screen asks for a model: a Google Gemini, Anthropic, or OpenAI key (saved in a private `0600` `keys.json` file in the app data folder, or kept in memory for that session only — or passed via environment variable such as 1Password `op run`), or an Ollama server. Only the Rust kernel reads keys. Canon's search also uses `embeddinggemma-2` from an Ollama on this computer; without it, search goes by keywords only.
 
 Your returns are in the system's folder for the app's data, on a Mac `~/Library/Application Support/org.openreturn.desktop/` ([the other systems](../docs/quickstart.md#your-data)). Every checkout and worktree opens the same returns. Set `OPENRETURN_DESKTOP_DATA_DIR` to use another folder, for example to try a change on made-up data.
 

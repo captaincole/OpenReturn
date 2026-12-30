@@ -27,7 +27,7 @@ beforeEach(async () => {
   app = await openTestApp();
   Object.assign(app.model.kernel.keychain, {
     keySource: async (provider: ProviderId): Promise<KeySource> =>
-      keys.includes(provider) ? "keychain" : "none",
+      keys.includes(provider) ? "file" : "none",
   });
   await app.model.appSettings.load();
 });

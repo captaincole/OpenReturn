@@ -216,8 +216,12 @@ const keychain: DesktopKernel["keychain"] = {
   async keySource(provider: ProviderId) {
     return invoke<KeySource>("keychain_key_source", { provider });
   },
-  async setKey(provider: ProviderId, apiKey: string): Promise<void> {
-    await invoke("keychain_set_key", { provider, apiKey });
+  async setKey(
+    provider: ProviderId,
+    apiKey: string,
+    options?: { persist?: boolean },
+  ): Promise<void> {
+    await invoke("keychain_set_key", { provider, apiKey, persist: options?.persist });
   },
   async deleteKey(provider: ProviderId): Promise<void> {
     await invoke("keychain_delete_key", { provider });

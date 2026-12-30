@@ -39,7 +39,7 @@ export interface ModelSettingsActions {
   commit(): void;
   think(effort: ReasoningEffort): void;
   test(server: OwnServer): void;
-  saveKey(provider: ProviderId, apiKey: string): void;
+  saveKey(provider: ProviderId, apiKey: string, options?: { persist?: boolean }): void;
   removeKey(provider: ProviderId): void;
 }
 
@@ -92,8 +92,8 @@ export function modelSettings({
         save({});
         void appSettings.testServer(server, server === "ollama" ? ollamaUrl : customUrl);
       },
-      saveKey(provider, apiKey) {
-        if (apiKey.trim()) void appSettings.setKey(provider, apiKey.trim());
+      saveKey(provider, apiKey, options) {
+        if (apiKey.trim()) void appSettings.setKey(provider, apiKey.trim(), options);
       },
       removeKey: (provider) => void appSettings.removeKey(provider),
     },

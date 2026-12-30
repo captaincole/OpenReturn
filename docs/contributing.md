@@ -19,7 +19,7 @@ Congratulations on wanting to be a developer! The point of this project is that 
 
 OpenReturn is a desktop app. To get it running first, follow the [Quickstart](quickstart.md). Each folder's README explains that part: [the desktop app](../desktop/README.md), [Cade](../cade/README.md), [Canon](../canon/README.md), [the form engine](../engine/README.md), [the builder](../engine/builder/README.md), and [sources](../sources/README.md).
 
-`npm run desktop` opens the app and shows each change to Cade, Canon or the page at once.
+`npm run sandbox` opens a local development window with isolated empty data and shows each change to Cade, Canon or the page at once (`npm run sandbox:restart` rebuilds Rust).
 
 If you want to get setup locally to be able to add capabilities to this system there are a few things you need to know. I would really like the patterns that have been established to stay the same unless there is a significantly improved pattern that a core contributor wants to recommend. 
 

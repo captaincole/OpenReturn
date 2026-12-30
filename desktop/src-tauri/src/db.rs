@@ -67,6 +67,18 @@ pub fn attach_evals(conn: &Connection, returns: &Path) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Marks first-run setup as already completed when unset (used by debug sandbox runs unless
+/// first-run setup is explicitly requested for testing).
+#[cfg(debug_assertions)]
+pub fn mark_setup_done_if_unset(conn: &Connection) -> Result<(), String> {
+    conn.execute(
+        "INSERT OR IGNORE INTO desktop_settings (key, value) VALUES ('setupDone', 'true')",
+        [],
+    )
+    .map(|_| ())
+    .map_err(|e| e.to_string())
+}
+
 fn json_to_sql_value(val: &JsonValue) -> Value {
     match val {
         JsonValue::Null => Value::Null,
