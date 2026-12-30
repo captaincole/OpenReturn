@@ -51,7 +51,7 @@ export interface SettingsWork {
   notice: { text: string; failed: boolean } | null;
 }
 
-const KEY_HOLDERS: ProviderId[] = ["anthropic", "openai", "custom"];
+const KEY_HOLDERS: ProviderId[] = ["google", "anthropic", "openai", "custom"];
 const MAX_NAMES = 8;
 const wordsOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
 

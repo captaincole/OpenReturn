@@ -40,7 +40,9 @@ async function requireModel(): Promise<void> {
   const provider = (await modelInUse()).split("/")[0];
   if (provider === "ollama" || provider === "custom") return;
   if ((await invoke<string>("keychain_key_source", { provider })) === "none")
-    throw new Error("No model key. Start `npm run sandbox` with ANTHROPIC_API_KEY set.");
+    throw new Error(
+      `No model key for "${provider}". Start \`npm run sandbox\` with its API key set (e.g. GOOGLE_GENERATIVE_AI_API_KEY).`,
+    );
 }
 
 /** Opens a new return and gives its id. */

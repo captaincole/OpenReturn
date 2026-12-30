@@ -219,10 +219,23 @@ export async function traceLoneCall<T>(
   }
 }
 
-/* The token counts of a whole answer: Claude's names, then the names of the OpenAI API. */
+/* The token counts of a whole answer: Claude's, OpenAI's, or Gemini's names. */
 function usageOfBody(body: string): TokenUsage | undefined {
   try {
-    const { usage } = JSON.parse(body) as { usage?: Record<string, unknown> };
+    const parsed = JSON.parse(body) as {
+      usage?: Record<string, unknown>;
+      usageMetadata?: Record<string, unknown>;
+    };
+    const { usage, usageMetadata } = parsed;
+    if (typeof usageMetadata?.promptTokenCount === "number") {
+      const candidates =
+        typeof usageMetadata.candidatesTokenCount === "number"
+          ? usageMetadata.candidatesTokenCount
+          : 0;
+      const thoughts =
+        typeof usageMetadata.thoughtsTokenCount === "number" ? usageMetadata.thoughtsTokenCount : 0;
+      return { input: usageMetadata.promptTokenCount, output: candidates + thoughts };
+    }
     const input = usage?.input_tokens ?? usage?.prompt_tokens;
     const output = usage?.output_tokens ?? usage?.completion_tokens;
     return typeof input === "number" && typeof output === "number" ? { input, output } : undefined;
