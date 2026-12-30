@@ -33,6 +33,8 @@ export class ReturnList {
   private readonly choice = new StateCell<Choice>({ demoMode: false, openId: null });
   /** The sample return that is being filled. It is in no list before it has all its answers. */
   private sampleInWork: string | null = null;
+  /** One new return at a time, so each gets its own name and order. */
+  private creating: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly store: FilingStore,
@@ -64,7 +66,13 @@ export class ReturnList {
   }
 
   /** Makes a new return and opens it: it is there when the database has it. */
-  async create(): Promise<void> {
+  create(): Promise<void> {
+    const next = this.creating.then(() => this.createOne());
+    this.creating = next.catch(() => {});
+    return next;
+  }
+
+  private async createOne(): Promise<void> {
     const id = crypto.randomUUID();
     this.show(false, id);
     const title = newReturnTitle(TAX_YEAR, this.of(false));

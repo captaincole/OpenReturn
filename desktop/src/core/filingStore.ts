@@ -104,7 +104,7 @@ export class FilingStore {
        FROM filings f
        JOIN filing_members m ON m.filing_id = f.id AND m.role = 'owner' AND m.revoked_at IS NULL
        JOIN users u ON u.id = m.user_id AND u.email NOT LIKE ?
-       ORDER BY f.tax_year DESC, f.created_at DESC`,
+       ORDER BY f.tax_year DESC, f.created_at DESC, f.rowid DESC`,
       [`%${EVAL_EMAIL_DOMAIN}`],
     );
     return rows.map((row) => ({
