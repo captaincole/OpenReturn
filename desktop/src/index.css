@@ -194,3 +194,8 @@
   border: 2px solid transparent;
   background-clip: content-box;
 }
+
+/* A list that scrolls and shows no scrollbar (the sidebar). */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

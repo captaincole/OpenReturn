@@ -25,10 +25,10 @@ If you want to get setup locally to be able to add capabilities to this system t
 
 ### Understanding The Agent
 
-Cade's tools, skills and workflows are written with a few building blocks of the [Mastra](https://mastra.ai/docs) framework, and the desktop app runs them. To see what the agent did, open the return's Ledger in the app. Its Activity tab shows each model call and each tool of a turn, and a decision shows Canon's audit trail. There are two core concepts:
+Cade's tools, skills and workflows are plain TypeScript with no agent framework, and the desktop app runs them. To see what the agent did, open the return's Ledger in the app. Its Activity tab shows each model call and each tool of a turn, and a decision shows Canon's audit trail. There are two core concepts:
 
 * Agent Setup: Cade uses either a model on your computer or a cloud model. You choose the model on the app's Settings screen. 
-* Workflows: We have developed several workflows that help us reduce context and verify that what Cade is saying is actually based in facts. See the `cade/src/mastra/workflows` (and Canon's `canon/src/mastra/workflows`) to learn more about workflows
+* Workflows: We have developed several workflows that help us reduce context and verify that what Cade is saying is actually based in facts. See the `cade/src/workflows` (and Canon's `canon/src/workflows`) to learn more about workflows
 
 ### Testing your change
 
@@ -45,7 +45,7 @@ Run the row that fits, then look at the change in the app. GitHub runs every tes
 
 ### Generating The Corpus
 
-Claude Code follows the `corpus` skill (`.claude/skills/corpus/SKILL.md`) for this flow.
+Agents follow the `corpus` skill (`.agents/plugins/openreturn/skills/corpus/SKILL.md`) for this flow.
 
 The agent and the workflows use a corpus of IRS and FTB documents, form instructions and publications, to ground their information in truth and to generate the original bindings of the form engine. The corpus, its ingest pipeline and search live in Canon (`canon/`, see its [README](../canon/README.md)). Here is how that corpus is turned into our data model that the agents can then search. We store information in both vector format and in plain text format for two reasons. First, so there is a backup option if you aren't running a local embedding model, and second because if you add plain text search queries it makes the model's retrieval capabilities better for corpus search. 
 

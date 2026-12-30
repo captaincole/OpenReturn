@@ -1,27 +1,12 @@
 /* The chart that a quoted block transcribes, as the publisher printed it. Nothing for other blocks. */
-import { useEffect, useState } from "react";
-import { figureImage } from "../canonHost/figureImage";
+import type { ChartOf } from "../viewModels/charts";
+import { useObjectUrl } from "./useObjectUrl";
+import { useReadable } from "./useViewModel";
 
-export function ChartPicture(props: { blockId: string }) {
-  const { blockId } = props;
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    let made: string | null = null;
-    let active = true;
-    void figureImage(blockId)
-      .then((image) => {
-        if (!active || !image) return;
-        made = URL.createObjectURL(image);
-        setUrl(made);
-      })
-      .catch(() => undefined); /* An older library file has no pictures: the words still show. */
-    return () => {
-      active = false;
-      setUrl(null);
-      if (made) URL.revokeObjectURL(made);
-    };
-  }, [blockId]);
+export function ChartPicture(props: { blockId: string; chartOf: ChartOf }) {
+  /* An older library file has no pictures: the words still show. */
+  const { value } = useReadable(props.chartOf(props.blockId));
+  const url = useObjectUrl(value);
 
   if (!url) return null;
   return (

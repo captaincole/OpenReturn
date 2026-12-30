@@ -6,6 +6,7 @@ import {
   makeNonemployeeCompensationFactKey,
   makePaymentTransactionsFactKey,
   makeTradeFactKey,
+  makeW2FactKey,
   type GamblingWinningsFactValue,
   type RetirementDistributionFactValue,
   type TradeFactValue,
@@ -23,6 +24,27 @@ const distribution = (
   box7: "7",
   box7IraSepSimple: false,
   ...change,
+});
+
+describe("who files Form 1040 (1040-5)", () => {
+  const FEDERAL = "decisions.scope.must_file_federal";
+  const w2 = { category: "wages", key: makeW2FactKey("helix"), value: { box1: 9000 } };
+  const mustFile = (
+    facts: (typeof w2)[],
+    decisions: { decisionKey: string; decision: unknown }[] = [],
+  ) => resolve1040Info(makeResolverInputs({ facts, decisions })).mustFile?.["form-1040"]?.value;
+
+  it("a W-2 puts the form on the return, below the filing limit too", () => {
+    expect(mustFile([w2])).toBe(true);
+  });
+
+  it("a recorded decision wins over the W-2", () => {
+    expect(mustFile([w2], [{ decisionKey: FEDERAL, decision: false }])).toBe(false);
+  });
+
+  it("with no W-2 and no decision the form waits: it is not off the return", () => {
+    expect(mustFile([])).toBeUndefined();
+  });
 });
 
 describe("rowTaxable", () => {

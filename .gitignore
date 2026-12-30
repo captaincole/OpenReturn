@@ -14,8 +14,6 @@ desktop/src-tauri/gen
 *.log
 .DS_Store
 .claude/*
-!.claude/skills/
-!.claude/agents/
 !.claude/workflows/
 supabase/
 

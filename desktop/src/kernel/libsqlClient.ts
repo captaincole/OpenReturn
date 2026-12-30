@@ -1,6 +1,6 @@
 /*
  * A @libsql/client Client over the kernel's SQLite file, so Cade's own db
- * modules (cade/src/mastra/db) run in the WebView unchanged. Cade uses
+ * modules (cade/src/db) run in the WebView unchanged. Cade uses
  * execute() and batch() with positional arguments; the rest of Client throws.
  */
 import type { Client, InStatement, InValue, ResultSet, Row } from "@libsql/client";

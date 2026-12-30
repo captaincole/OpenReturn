@@ -1,6 +1,5 @@
 /*
- * Mastra-free Tool & Skill Registry.
- * Replaces @mastra/core/tools, @mastra/core/skills, and ToolSearchProcessor (~110 LOC).
+ * The tools and skills of a conversation, and which of them the model sees.
  *
  * Notice how easy this is for a user + coding LLM to extend:
  * adding a new tax document or workflow skill is just adding one plain TS/Markdown object.
@@ -63,16 +62,12 @@ export class ToolAndSkillRegistry {
     return this.tools.get(name);
   }
 
-  getSkill(name: string): TopicSkill | undefined {
-    return this.skills.get(name);
-  }
-
   listSkills(): TopicSkill[] {
     return Array.from(this.skills.values());
   }
 
   /**
-   * The lines Mastra adds to Cade's prompt: one per skill (loaded with `skill`)
+   * The lines about skills in Cade's prompt: one per skill (loaded with `skill`)
    * and one per lazy tool (loaded with `load_tool`).
    */
   renderSkillIndex(): string {
@@ -118,9 +113,13 @@ export class ToolAndSkillRegistry {
     }));
   }
 
-  /** Mastra's two meta-tools, with the same names and inputs: `skill` and `load_tool`. */
+  /** The two tools that load more: `skill` and `load_tool`. */
   createMetaTools(loadedToolNames: Set<string>): AgentTool[] {
-    const skillTool: AgentTool = {
+    return [this.skillTool(), this.loadToolTool(loadedToolNames)];
+  }
+
+  private skillTool(): AgentTool {
+    return {
       name: "skill",
       description:
         "Activate a skill to load its full instructions. You should activate skills proactively when they are relevant to the user's request without asking for permission first.",
@@ -136,8 +135,10 @@ export class ToolAndSkillRegistry {
         return `# ${skill.name}\n\n${skill.instructions}`;
       },
     };
+  }
 
-    const loadToolTool: AgentTool = {
+  private loadToolTool(loadedToolNames: Set<string>): AgentTool {
+    return {
       name: "load_tool",
       description:
         "Load one or more tools into your context. Once loaded, tools will be available for use. Pass a single toolName or an array of toolNames to load multiple tools at once.",
@@ -178,7 +179,5 @@ export class ToolAndSkillRegistry {
         };
       },
     };
-
-    return [skillTool, loadToolTool];
   }
 }

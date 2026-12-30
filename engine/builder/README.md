@@ -7,7 +7,7 @@ into the assets the form engine consumes. Nothing here runs in production — th
 finished artifacts (`catalog.json`, data tables), never this code.
 
 The builder calls no model and has no env file. The judgment steps belong to the
-Claude Code skills in `.claude/skills/`: `catalog-form-fields` labels the fields,
+agent skills in `.agents/plugins/openreturn/skills/`: `catalog-form-fields` labels the fields,
 and `write-binding-rules` drafts the rules in `bindings.ts`. The builder does the
 steps around them that need no judgment.
 

@@ -1,5 +1,6 @@
 /* One answered question: the answer, the texts that disagree, and each quote it stands on. */
 import type { AskTurn } from "../core/askTurn";
+import type { ChartOf } from "../viewModels/charts";
 import { ChartPicture } from "./ChartPicture";
 import { LawCitation } from "./LawCitation";
 import { Markdown } from "./Markdown";
@@ -25,7 +26,8 @@ function sourceOf(citation: Citation): string {
 
 type OpenLaw = (blockId: string) => void;
 
-function CitationCard({ citation, onOpenLaw }: { citation: Citation; onOpenLaw: OpenLaw }) {
+function CitationCard(props: { citation: Citation; onOpenLaw: OpenLaw; chartOf: ChartOf }) {
+  const { citation, onOpenLaw, chartOf } = props;
   return (
     <div
       className="rounded-xl border px-4 py-3 text-[13.5px]"
@@ -40,7 +42,7 @@ function CitationCard({ citation, onOpenLaw }: { citation: Citation; onOpenLaw: 
       <div className="mt-1 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
         &ldquo;{citation.quote}&rdquo;
       </div>
-      <ChartPicture blockId={citation.blockId} />
+      <ChartPicture blockId={citation.blockId} chartOf={chartOf} />
     </div>
   );
 }
@@ -85,7 +87,8 @@ function AnswerMeta({ turn }: { turn: AskTurn }) {
   );
 }
 
-export function AskAnswer({ turn, onOpenLaw }: { turn: AskTurn; onOpenLaw: OpenLaw }) {
+export function AskAnswer(props: { turn: AskTurn; onOpenLaw: OpenLaw; chartOf: ChartOf }) {
+  const { turn, onOpenLaw, chartOf } = props;
   if (turn.status === "failed")
     return (
       <article className="space-y-3 border-b pb-6 last:border-b-0">
@@ -114,7 +117,12 @@ export function AskAnswer({ turn, onOpenLaw }: { turn: AskTurn; onOpenLaw: OpenL
           />
         ))}
         {turn.citations.map((citation) => (
-          <CitationCard key={citation.n} citation={citation} onOpenLaw={onOpenLaw} />
+          <CitationCard
+            key={citation.n}
+            citation={citation}
+            onOpenLaw={onOpenLaw}
+            chartOf={chartOf}
+          />
         ))}
       </div>
     </article>

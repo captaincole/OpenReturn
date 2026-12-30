@@ -1,79 +1,100 @@
-import { useEffect, useRef, useState } from "react";
-import { searchLibrary, type LibraryHit } from "../canonHost/librarySearch";
-import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { NavSection } from "./App";
+import { useEffect, useRef } from "react";
+import type { LibraryHit } from "../canonHost/librarySearch";
+import type { AppModel } from "../core/state/appModel";
+import type { SerializedFormSummary } from "../engine/engineClient";
+import type { Navigation } from "../viewModels/navigation";
+import { quickJump, type ScreenCommand } from "../viewModels/quickJump";
+import type { NavSection } from "../viewModels/sections";
+import { useViewModel } from "./useViewModel";
 
-export function CommandPalette(props: {
-  open: boolean;
-  onClose: () => void;
-  summary: EngineEvaluationSummary | null;
-  onNavigate: (section: NavSection) => void;
-  onSelectForm: (formId: string) => void;
-}) {
-  const { open, onClose, summary, onNavigate, onSelectForm } = props;
-  const [query, setQuery] = useState("");
-  const [corpusHits, setCorpusHits] = useState<LibraryHit[]>([]);
+const ROW =
+  "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]";
+
+function GroupTitle(props: { children: string }) {
+  return (
+    <div
+      className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
+      style={{ color: "var(--text-tertiary)" }}
+    >
+      {props.children}
+    </div>
+  );
+}
+
+function ViewCommands(props: { screens: ScreenCommand[]; onPick: (section: NavSection) => void }) {
+  if (props.screens.length === 0) return null;
+  return (
+    <div className="mb-2.5">
+      <GroupTitle>Views</GroupTitle>
+      {props.screens.map((cmd) => (
+        <button key={cmd.id} onClick={() => props.onPick(cmd.id)} className={ROW}>
+          <span>{cmd.label}</span>
+          <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+            {cmd.shortcut}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function FormCommands(props: { forms: SerializedFormSummary[]; onPick: (formId: string) => void }) {
+  if (props.forms.length === 0) return null;
+  return (
+    <div className="mb-2.5">
+      <GroupTitle>Tax Forms</GroupTitle>
+      {props.forms.map((form) => (
+        <button key={form.formId} onClick={() => props.onPick(form.formId)} className={ROW}>
+          <span>
+            {form.title}{" "}
+            <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+              ({form.formId})
+            </span>
+          </span>
+          <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+            {form.required ? "Required" : "Optional"}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Passages of the library that hold the words. A hit opens the library, not the passage. */
+function LibraryHits(props: { hits: LibraryHit[]; onPick: () => void }) {
+  if (props.hits.length === 0) return null;
+  return (
+    <div>
+      <GroupTitle>IRS and FTB texts</GroupTitle>
+      {props.hits.map((hit) => (
+        <button
+          key={hit.blockId}
+          onClick={props.onPick}
+          className="block w-full rounded-lg px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
+        >
+          <div className="text-[14px] font-medium" style={{ color: "var(--accent-fg)" }}>
+            {hit.citation}
+          </div>
+          <div className="line-clamp-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+            {hit.text.slice(0, 200)}
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Shown while Quick Jump is open, so it opens each time with no words. */
+export function CommandPalette({ model, nav }: { model: AppModel; nav: Navigation }) {
+  const [state, actions] = useViewModel(() => quickJump(model, nav));
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (open) {
-      setQuery("");
-      setCorpusHits([]);
-      setTimeout(() => inputRef.current?.focus(), 10);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (!open || query.trim().length < 3) {
-      setCorpusHits([]);
-      return;
-    }
-    const timer = setTimeout(() => {
-      void searchLibrary({ query: query.trim(), limit: 5, mode: "fts" })
-        .then(setCorpusHits)
-        .catch(() => setCorpusHits([]));
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [open, query]);
-
-  if (!open) return null;
-
-  const needle = query.trim().toLowerCase();
-  const allNavCommands: Array<{ id: NavSection; label: string; shortcut: string }> = [
-    { id: "home", label: "Home: your returns", shortcut: "⌘1" },
-    { id: "overview", label: "Summary of this return", shortcut: "⌘2" },
-    { id: "chat", label: "Talk to Cade about this return", shortcut: "⌘3" },
-    { id: "deductions", label: "Deductions: standard or itemized", shortcut: "⌘4" },
-    { id: "forms", label: "Forms & PDFs", shortcut: "⌘5" },
-    { id: "ledger", label: "Ledger: facts, decisions, questions, documents", shortcut: "⌘6" },
-    { id: "ask", label: "Ask the Tax Code", shortcut: "⌘7" },
-    { id: "library", label: "Reference Library and the law", shortcut: "⌘8" },
-    { id: "documents", label: "Documents: your W-2s, 1099s and other files", shortcut: "⌘9" },
-    {
-      id: "analyze",
-      label: "Analyze a Return: read a filed return and ask Cade about it",
-      shortcut: "⌘0",
-    },
-    { id: "settings", label: "Settings: models, keys, libraries", shortcut: "⌘," },
-  ];
-  const navCommands = allNavCommands.filter(
-    (command) => !needle || command.label.toLowerCase().includes(needle),
-  );
-
-  const formMatches = (summary?.forms ?? [])
-    .filter((form) => form.required || needle.length > 0)
-    .filter(
-      (form) =>
-        !needle ||
-        form.title.toLowerCase().includes(needle) ||
-        form.formId.toLowerCase().includes(needle),
-    )
-    .slice(0, 6);
+  useEffect(() => inputRef.current?.focus(), []);
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 pt-20 backdrop-blur-[1px]"
-      onClick={onClose}
+      onClick={actions.close}
     >
       <div
         className="w-[620px] overflow-hidden rounded-xl border shadow-2xl"
@@ -83,10 +104,10 @@ export function CommandPalette(props: {
         <div className="flex items-center border-b px-4 py-3.5">
           <input
             ref={inputRef}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            value={state.query}
+            onChange={(event) => actions.write(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Escape") onClose();
+              if (event.key === "Escape") actions.close();
             }}
             placeholder="Jump to view, tax form, or search IRS/FTB corpus…"
             className="w-full bg-transparent text-[15px] outline-none"
@@ -101,97 +122,9 @@ export function CommandPalette(props: {
         </div>
 
         <div className="max-h-[460px] overflow-y-auto p-2">
-          {navCommands.length > 0 && (
-            <div className="mb-2.5">
-              <div
-                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                Views
-              </div>
-              {navCommands.map((cmd) => (
-                <button
-                  key={cmd.id}
-                  onClick={() => {
-                    onNavigate(cmd.id);
-                    onClose();
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]"
-                >
-                  <span>{cmd.label}</span>
-                  <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-                    {cmd.shortcut}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {formMatches.length > 0 && (
-            <div className="mb-2.5">
-              <div
-                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                Tax Forms
-              </div>
-              {formMatches.map((form) => (
-                <button
-                  key={form.formId}
-                  onClick={() => {
-                    onSelectForm(form.formId);
-                    onNavigate("forms");
-                    onClose();
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]"
-                >
-                  <span>
-                    {form.title}{" "}
-                    <span
-                      className="font-mono text-[12px]"
-                      style={{ color: "var(--text-tertiary)" }}
-                    >
-                      ({form.formId})
-                    </span>
-                  </span>
-                  <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-                    {form.required ? "Required" : "Optional"}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {corpusHits.length > 0 && (
-            <div>
-              <div
-                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                IRS and FTB texts
-              </div>
-              {corpusHits.map((hit) => (
-                <button
-                  key={hit.blockId}
-                  onClick={() => {
-                    onNavigate("library");
-                    onClose();
-                  }}
-                  className="block w-full rounded-lg px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
-                >
-                  <div className="text-[14px] font-medium" style={{ color: "var(--accent-fg)" }}>
-                    {hit.citation}
-                  </div>
-                  <div
-                    className="line-clamp-1 text-[13px]"
-                    style={{ color: "var(--text-secondary)" }}
-                  >
-                    {hit.text.slice(0, 200)}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+          <ViewCommands screens={state.screens} onPick={actions.goTo} />
+          <FormCommands forms={state.forms} onPick={actions.openForm} />
+          <LibraryHits hits={state.hits} onPick={actions.openDocuments} />
         </div>
       </div>
     </div>

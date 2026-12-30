@@ -2,13 +2,19 @@
  * The first screen: every return on this computer with its numbers so far, and
  * the things a person can do. No return is opened until the person picks one.
  */
-import type { FilingRecord } from "../core/filingStore";
-import type { TaxPictureData } from "../core/lastYearPicture";
-import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { NavSection } from "./App";
+import type { AppModel } from "../core/state/appModel";
+import {
+  homeScreen,
+  type HomeReturn,
+  type HomeScreenActions,
+  type HomeScreenState,
+} from "../viewModels/homeScreen";
+import type { Navigation } from "../viewModels/navigation";
+import type { NavSection } from "../viewModels/sections";
 import { formatMoney } from "./format";
 import { IconAsk, IconLibrary } from "./Icons";
 import { TaxPictureView } from "./TaxPictureView";
+import { useViewModel } from "./useViewModel";
 
 const HEADING = "text-[12.5px] font-semibold uppercase tracking-wider";
 
@@ -35,12 +41,8 @@ function balance(place: string, refund: number | null, owed: number | null) {
     : { label: `${place} refund`, value: refund, tone: "var(--positive-fg)" };
 }
 
-function ReturnCard(props: {
-  filing: FilingRecord;
-  card: EngineEvaluationSummary | undefined;
-  onOpen: (section: NavSection) => void;
-}) {
-  const { filing, card } = props;
+function ReturnCard(props: { shown: HomeReturn; onOpen: (section: NavSection) => void }) {
+  const { filing, summary: card } = props.shown;
   const money = card?.money;
   const stillNeeded = card ? card.pendingFactCount + card.pendingDecisionCount : null;
   const federal = balance("Federal", money?.federalRefund ?? null, money?.federalOwed ?? null);
@@ -122,25 +124,179 @@ function ActionCard(props: {
   );
 }
 
-export function HomeView(props: {
-  firstName: string | null;
-  /** The demo user is signed in: a made-up taxpayer, to look around with. */
-  demoMode: boolean;
-  filings: FilingRecord[];
-  cards: Record<string, EngineEvaluationSummary>;
-  /** Last year's return as charts; null until a return has last year's facts. */
-  lastYearPicture: TaxPictureData | null;
-  documentCount: number;
-  modelReady: boolean;
-  onOpenFiling: (filingId: string, section: NavSection) => void;
-  onNavigate: (section: NavSection) => void;
-  onCreateBlank: () => void;
-  onSwitchUser: (toDemo: boolean) => void;
+function DemoNotice(props: { onLeave: () => void }) {
+  return (
+    <div
+      className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
+      style={{ background: "var(--bg-active)", borderColor: "transparent" }}
+    >
+      <span>
+        <span className="font-semibold">You are the demo user.</span> Alex Morales is a made-up
+        taxpayer. Look around and try things; nothing here touches your own returns.
+      </span>
+      <button onClick={props.onLeave} className="desktop-btn shrink-0">
+        Back to my returns
+      </button>
+    </div>
+  );
+}
+
+function NoModelBanner(props: { onConnect: () => void }) {
+  return (
+    <div
+      className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
+      style={{ background: "var(--warning-bg)", borderColor: "transparent" }}
+    >
+      <span>
+        No model is connected. You can read everything you have recorded. Cade needs a model to
+        continue a return or answer a question.
+      </span>
+      <button onClick={props.onConnect} className="desktop-btn shrink-0">
+        Connect a model
+      </button>
+    </div>
+  );
+}
+
+function ReturnsSection({
+  state,
+  actions,
+}: {
+  state: HomeScreenState;
+  actions: HomeScreenActions;
 }) {
-  const { firstName, demoMode, filings, cards, modelReady, onNavigate } = props;
-  const lastYear = filings
-    .map((filing) => cards[filing.id]?.priorYear)
-    .find((workpaper) => workpaper?.hasPriorYearReturn);
+  const { demoMode, returns } = state;
+  return (
+    <section>
+      <div className="mb-3.5 flex items-center justify-between">
+        <h2 className={HEADING} style={{ color: "var(--text-tertiary)" }}>
+          Your returns
+        </h2>
+        {!demoMode && (
+          <button onClick={actions.createReturn} className="desktop-btn desktop-btn-primary">
+            Start a 2025 return
+          </button>
+        )}
+      </div>
+      {returns.length === 0 ? (
+        <div
+          className="rounded-2xl border border-dashed p-8 text-center text-[14.5px]"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          <div>No return yet. Start your 2025 return when you are ready.</div>
+          <button
+            onClick={() => actions.switchUser(true)}
+            className="mt-2 font-medium hover:underline"
+            style={{ color: "var(--accent-fg)" }}
+          >
+            Or look around first as the demo user
+          </button>
+        </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {returns.map((shown) => (
+            <ReturnCard
+              key={shown.filing.id}
+              shown={shown}
+              onOpen={(section) => actions.openReturn(shown.filing.id, section)}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function LastYearSection({ state }: { state: HomeScreenState }) {
+  const { lastYearPicture: picture, lastYear } = state;
+  return (
+    <section>
+      <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
+        {picture ? `Your ${picture.year} tax and money picture` : "Last year"}
+      </h2>
+      {picture ? (
+        <TaxPictureView data={picture} />
+      ) : lastYear ? (
+        <div
+          className="grid grid-cols-2 gap-4 rounded-2xl border p-5"
+          style={{ background: "var(--bg-panel)" }}
+        >
+          <Amount label="Federal AGI" value={lastYear.federalAgi} />
+          <Amount label="Federal tax" value={lastYear.federalTotalTax} />
+        </div>
+      ) : (
+        <div
+          className="rounded-2xl border border-dashed p-5 text-[14px] leading-relaxed"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          Nothing from last year yet. Add last year&apos;s filed return in Documents: OpenReturn
+          then shows last year&apos;s income, tax rate and payments here. A return for this year can
+          take its losses and payments.
+        </div>
+      )}
+    </section>
+  );
+}
+
+function DocumentsSection(props: { documentCount: number; onOpen: () => void }) {
+  return (
+    <section>
+      <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
+        Your documents
+      </h2>
+      <div
+        className="flex items-center justify-between gap-4 rounded-xl border p-5"
+        style={{ background: "var(--bg-panel)" }}
+      >
+        <div>
+          <div className="text-[15px] font-semibold">
+            {props.documentCount === 0
+              ? "Start with the documents you already have"
+              : `${props.documentCount} ${props.documentCount === 1 ? "document" : "documents"} on this computer`}
+          </div>
+          <div
+            className="mt-0.5 text-[13.5px] leading-relaxed"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            Add your W-2s, 1099s and statements, or the whole folder. The app reads each file once,
+            and each return takes what belongs to its year.
+          </div>
+        </div>
+        <button onClick={props.onOpen} className="desktop-btn desktop-btn-primary shrink-0">
+          {props.documentCount === 0 ? "Add documents" : "Open documents"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function LookUpSection(props: { onNavigate: (section: NavSection) => void }) {
+  return (
+    <section>
+      <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
+        Look something up
+      </h2>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ActionCard
+          title="Ask the Tax Code"
+          text="A question in your own words, answered from the IRS and FTB instructions with citations."
+          icon={<IconAsk className="h-5 w-5" />}
+          onClick={() => props.onNavigate("ask")}
+        />
+        <ActionCard
+          title="Reference Library"
+          text="Read the forms, instructions, publications and the law that the answers come from."
+          icon={<IconLibrary className="h-5 w-5" />}
+          onClick={() => props.onNavigate("library")}
+        />
+      </div>
+    </section>
+  );
+}
+
+export function HomeView(props: { model: AppModel; nav: Navigation }) {
+  const [state, actions] = useViewModel(() => homeScreen(props.model, props.nav));
+  const { firstName, demoMode } = state;
 
   return (
     <div className="h-full overflow-y-auto">
@@ -154,153 +310,16 @@ export function HomeView(props: {
           </p>
         </header>
 
-        {demoMode && (
-          <div
-            className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
-            style={{ background: "var(--bg-active)", borderColor: "transparent" }}
-          >
-            <span>
-              <span className="font-semibold">You are the demo user.</span> Alex Morales is a
-              made-up taxpayer. Look around and try things; nothing here touches your own returns.
-            </span>
-            <button onClick={() => props.onSwitchUser(false)} className="desktop-btn shrink-0">
-              Back to my returns
-            </button>
-          </div>
-        )}
+        {demoMode && <DemoNotice onLeave={() => actions.switchUser(false)} />}
+        {!state.modelReady && <NoModelBanner onConnect={() => actions.show("settings")} />}
 
-        {!modelReady && (
-          <div
-            className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
-            style={{ background: "var(--warning-bg)", borderColor: "transparent" }}
-          >
-            <span>
-              No model is connected. You can read everything you have recorded. Cade needs a model
-              to continue a return or answer a question.
-            </span>
-            <button onClick={() => onNavigate("settings")} className="desktop-btn shrink-0">
-              Connect a model
-            </button>
-          </div>
-        )}
-
-        <section>
-          <div className="mb-3.5 flex items-center justify-between">
-            <h2 className={HEADING} style={{ color: "var(--text-tertiary)" }}>
-              Your returns
-            </h2>
-            {!demoMode && (
-              <button onClick={props.onCreateBlank} className="desktop-btn desktop-btn-primary">
-                Start a 2025 return
-              </button>
-            )}
-          </div>
-          {filings.length === 0 ? (
-            <div
-              className="rounded-2xl border border-dashed p-8 text-center text-[14.5px]"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              <div>No return yet. Start your 2025 return when you are ready.</div>
-              <button
-                onClick={() => props.onSwitchUser(true)}
-                className="mt-2 font-medium hover:underline"
-                style={{ color: "var(--accent-fg)" }}
-              >
-                Or look around first as the demo user
-              </button>
-            </div>
-          ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {filings.map((filing) => (
-                <ReturnCard
-                  key={filing.id}
-                  filing={filing}
-                  card={cards[filing.id]}
-                  onOpen={(section) => props.onOpenFiling(filing.id, section)}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section>
-          <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
-            {props.lastYearPicture
-              ? `Your ${props.lastYearPicture.year} tax and money picture`
-              : "Last year"}
-          </h2>
-          {props.lastYearPicture ? (
-            <TaxPictureView data={props.lastYearPicture} />
-          ) : lastYear ? (
-            <div
-              className="grid grid-cols-2 gap-4 rounded-2xl border p-5"
-              style={{ background: "var(--bg-panel)" }}
-            >
-              <Amount label="Federal AGI" value={lastYear.headline.federalAgi} />
-              <Amount label="Federal tax" value={lastYear.headline.federalTotalTax} />
-            </div>
-          ) : (
-            <div
-              className="rounded-2xl border border-dashed p-5 text-[14px] leading-relaxed"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              Nothing from last year yet. Add last year&apos;s filed return in Documents: OpenReturn
-              then shows last year&apos;s income, tax rate and payments here. A return for this year
-              can take its losses and payments.
-            </div>
-          )}
-        </section>
-
-        <section>
-          <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
-            Your documents
-          </h2>
-          <div
-            className="flex items-center justify-between gap-4 rounded-xl border p-5"
-            style={{ background: "var(--bg-panel)" }}
-          >
-            <div>
-              <div className="text-[15px] font-semibold">
-                {props.documentCount === 0
-                  ? "Start with the documents you already have"
-                  : `${props.documentCount} ${props.documentCount === 1 ? "document" : "documents"} on this computer`}
-              </div>
-              <div
-                className="mt-0.5 text-[13.5px] leading-relaxed"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                Add your W-2s, 1099s and statements, or the whole folder. The app reads each file
-                once, and each return takes what belongs to its year.
-              </div>
-            </div>
-            <button
-              onClick={() => onNavigate("documents")}
-              className="desktop-btn desktop-btn-primary shrink-0"
-            >
-              {props.documentCount === 0 ? "Add documents" : "Open documents"}
-            </button>
-          </div>
-        </section>
-
-        <section>
-          <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
-            Look something up
-          </h2>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <ActionCard
-              title="Ask the Tax Code"
-              text="A question in your own words, answered from the IRS and FTB instructions with citations."
-              icon={<IconAsk className="h-5 w-5" />}
-              onClick={() => onNavigate("ask")}
-            />
-            <ActionCard
-              title="Reference Library"
-              text="Read the forms, instructions, publications and the law that the answers come from."
-              icon={<IconLibrary className="h-5 w-5" />}
-              onClick={() => onNavigate("library")}
-            />
-          </div>
-        </section>
+        <ReturnsSection state={state} actions={actions} />
+        <LastYearSection state={state} />
+        <DocumentsSection
+          documentCount={state.documentCount}
+          onOpen={() => actions.show("documents")}
+        />
+        <LookUpSection onNavigate={actions.show} />
       </div>
     </div>
   );

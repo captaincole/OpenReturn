@@ -1,6 +1,5 @@
 # Build output and runtime state
 **/node_modules/
-**/.mastra/
 **/.data/
 **/dist/
 .scratch/
@@ -14,7 +13,6 @@ desktop/src/data/
 
 # Form assets and catalogs (large, partly generated)
 sources/
-cade/src/mastra/public/sources/
 
 # Lockfiles
 **/package-lock.json

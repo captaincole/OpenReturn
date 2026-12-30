@@ -3,15 +3,22 @@
  * each line indented by its level. A cited subdivision is marked and scrolled to.
  */
 import { useEffect, useRef, useState } from "react";
+import type { LawPlace, LawSource, LawToc } from "../canonHost/lawReader";
+import type { LawPart } from "../core/lawLines";
+import type {
+  BlockCoverageEntry,
+  NumberQuoteRef,
+  SectionCoverageSummary,
+} from "../core/statuteCoverage";
+import type { LawReaderState, LawSection } from "../viewModels/lawPage";
 import {
-  openLawContents,
-  openLawSection,
-  type LawPlace,
-  type LawSectionView,
-  type LawSource,
-  type LawToc,
-} from "../canonHost/lawReader";
-import { lawLines, lawParts, type LawPart } from "../core/lawLines";
+  BlockCoverageBadges,
+  BlockCoverageDrawer,
+  blockOverlayStyle,
+  HighlightedText,
+  SectionCoverageBar,
+  type CoverageBlockFilter,
+} from "./library/LawCoverage";
 
 const SOURCE_TITLE: Record<LawSource, string> = {
   statute: "Internal Revenue Code",
@@ -25,14 +32,7 @@ const CONFORMITY_NOTE =
 const INDENT_REM = 1.5;
 const MUTED = { color: "var(--text-tertiary)" };
 
-type Page = { kind: "contents"; data: LawToc } | { kind: "section"; data: LawSectionView };
 type Go = (place: LawPlace) => void;
-
-async function load(place: LawPlace): Promise<Page> {
-  return place.kind === "contents"
-    ? { kind: "contents", data: await openLawContents(place.source, place.node) }
-    : { kind: "section", data: await openLawSection(place.citation) };
-}
 
 function Crumbs(props: {
   source: LawSource;
@@ -65,8 +65,12 @@ const Release = (props: { title: string; published: string | null }) => (
   </div>
 );
 
-function Contents(props: { contents: LawToc; onGo: Go }) {
-  const { contents, onGo } = props;
+function Contents(props: {
+  contents: LawToc;
+  verifiedSections: Readonly<Record<string, SectionCoverageSummary>>;
+  onGo: Go;
+}) {
+  const { contents, verifiedSections, onGo } = props;
   const { source, node, ancestors, children, release } = contents;
   const sectionName = (number: string) => (source === "california" ? `CA ${number}` : number);
   return (
@@ -77,22 +81,38 @@ function Contents(props: { contents: LawToc; onGo: Go }) {
       </h1>
       <Release {...release} />
       <div className="mt-5 overflow-hidden rounded-xl border">
-        {children.map((child, index) => (
-          <button
-            key={index}
-            onClick={() =>
-              onGo(
-                child.kind === "group"
-                  ? { kind: "contents", source, node: child.node }
-                  : { kind: "section", citation: sectionName(child.number) },
-              )
-            }
-            className="block w-full border-b px-4 py-2.5 text-left text-[14px] last:border-b-0 hover:bg-[var(--bg-hover)]"
-          >
-            {child.kind === "section" && <span className="font-semibold">§ {child.number} </span>}
-            {child.heading}
-          </button>
-        ))}
+        {children.map((child, index) => {
+          const verified =
+            child.kind === "section" ? verifiedSections[child.number.toUpperCase()] : undefined;
+          return (
+            <button
+              key={index}
+              onClick={() =>
+                onGo(
+                  child.kind === "group"
+                    ? { kind: "contents", source, node: child.node }
+                    : { kind: "section", citation: sectionName(child.number) },
+                )
+              }
+              className="flex w-full items-baseline justify-between gap-3 border-b px-4 py-2.5 text-left text-[14px] last:border-b-0 hover:bg-[var(--bg-hover)]"
+            >
+              <span className="min-w-0">
+                {child.kind === "section" && (
+                  <span className="font-semibold">§ {child.number} </span>
+                )}
+                {child.heading}
+              </span>
+              {verified && (
+                <span
+                  className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                  style={{ background: "rgba(16, 185, 129, 0.16)", color: "#059669" }}
+                >
+                  Verified · {verified.citedBlocks}/{verified.totalBlocks}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
     </>
   );
@@ -100,8 +120,8 @@ function Contents(props: { contents: LawToc; onGo: Go }) {
 
 const indent = (depth: number) => ({ paddingLeft: `${depth * INDENT_REM}rem` });
 
-function Part(props: { part: LawPart }) {
-  const { part } = props;
+function Part(props: { part: LawPart; numbers: readonly NumberQuoteRef[] }) {
+  const { part, numbers } = props;
   if (part.kind === "table")
     return (
       <div className="overflow-x-auto" style={indent(part.depth)}>
@@ -111,7 +131,7 @@ function Part(props: { part: LawPart }) {
               <tr key={row}>
                 {cells.map((cell, column) => (
                   <td key={column} className="border px-2.5 py-1 align-top">
-                    {cell}
+                    <HighlightedText text={cell} numbers={numbers} />
                   </td>
                 ))}
               </tr>
@@ -124,48 +144,111 @@ function Part(props: { part: LawPart }) {
   return (
     <p style={indent(depth)}>
       {markerEnd > 0 && <span className="font-semibold">{text.slice(0, markerEnd)}</span>}
-      {text.slice(markerEnd)}
+      <HighlightedText text={text.slice(markerEnd)} numbers={numbers} />
     </p>
   );
 }
 
-function Section(props: { view: LawSectionView; onGo: Go }) {
-  const { view, onGo } = props;
-  const target = useRef<HTMLDivElement>(null);
-  const versionAt = new Map(view.versions.map((version) => [version.firstBlockId, version]));
+function matchesFilter(coverage: BlockCoverageEntry | null, filter: CoverageBlockFilter): boolean {
+  if (filter === "all") return true;
+  if (!coverage) return false;
+  if (filter === "cited") return coverage.status === "cited";
+  if (filter === "conflicts") return coverage.conflicts.length > 0;
+  return coverage.status === "out_of_scope";
+}
 
-  useEffect(() => target.current?.scrollIntoView({ block: "center" }), [view]);
+function Section(props: { section: LawSection; onGo: Go }) {
+  const { section, onGo } = props;
+  const target = useRef<HTMLDivElement>(null);
+  const [showOverlay, setShowOverlay] = useState(true);
+  const [filter, setFilter] = useState<CoverageBlockFilter>("all");
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
+
+  useEffect(() => {
+    setFilter("all");
+    setExpandedIds(new Set());
+  }, [section.citation]);
+
+  useEffect(() => target.current?.scrollIntoView({ block: "center" }), [section]);
+
+  const visibleBlocks =
+    showOverlay && section.coverage
+      ? section.blocks.filter((block) => matchesFilter(block.coverage, filter))
+      : section.blocks;
+  const expandableIds = visibleBlocks
+    .filter((block) => block.coverage !== null)
+    .map((block) => block.blockId);
+  const allExpanded = expandableIds.length > 0 && expandableIds.every((id) => expandedIds.has(id));
+
+  function toggleBlock(blockId: string) {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(blockId)) next.delete(blockId);
+      else next.add(blockId);
+      return next;
+    });
+  }
+
+  function toggleExpandAll() {
+    setExpandedIds(allExpanded ? new Set() : new Set(expandableIds));
+  }
 
   return (
     <>
-      <Crumbs source={view.source} levels={view.section.breadcrumbs} onGo={onGo} />
-      <h1 className="mt-2 text-[21px] leading-snug font-semibold">{view.section.citation}</h1>
+      <Crumbs source={section.source} levels={section.levels} onGo={onGo} />
+      <h1 className="mt-2 text-[21px] leading-snug font-semibold">{section.citation}</h1>
       <div className="mt-0.5 text-[16px]" style={{ color: "var(--text-secondary)" }}>
-        {view.section.heading}
+        {section.heading}
       </div>
-      <Release {...view.release} />
-      {view.source === "california" && (
+      <Release {...section.release} />
+      {section.source === "california" && (
         <div className="mt-1 text-[12.5px]" style={MUTED}>
           {CONFORMITY_NOTE}
         </div>
       )}
-      <article className="mt-5 text-[15px] leading-[1.7]">
-        {view.blocks.map((block) => {
-          const version = versionAt.get(block.blockId);
-          const cited = block.blockId === view.targetBlockId;
+      {section.coverage && (
+        <SectionCoverageBar
+          summary={section.coverage}
+          showOverlay={showOverlay}
+          filter={filter}
+          allExpanded={allExpanded}
+          onToggle={() => setShowOverlay((prev) => !prev)}
+          onFilter={setFilter}
+          onToggleExpandAll={toggleExpandAll}
+        />
+      )}
+      <article className="mt-5 space-y-1.5 text-[15px] leading-[1.7]">
+        {visibleBlocks.map(({ blockId, citation, versionHeading, cited, parts, coverage }) => {
+          const activeNumbers = showOverlay && coverage ? coverage.numbers : [];
+          const expanded = showOverlay && expandedIds.has(blockId);
           return (
-            <div key={block.blockId}>
-              {version && <h2 className="mt-6 text-[16px] font-semibold">{version.heading}</h2>}
+            <div key={blockId}>
+              {versionHeading && (
+                <h2 className="mt-6 text-[16px] font-semibold">{versionHeading}</h2>
+              )}
               <div
                 ref={cited ? target : undefined}
-                title={block.citation}
+                title={citation}
                 aria-current={cited ? "location" : undefined}
                 className="space-y-2 rounded-lg px-3 py-1.5"
-                style={cited ? { background: "var(--bg-active)" } : undefined}
+                style={blockOverlayStyle(coverage, cited, showOverlay)}
               >
-                {lawParts(lawLines(block.path, block.text)).map((part, index) => (
-                  <Part key={index} part={part} />
+                {showOverlay && coverage && (
+                  <BlockCoverageBadges
+                    coverage={coverage}
+                    expanded={expanded}
+                    onToggle={() => toggleBlock(blockId)}
+                  />
+                )}
+                {parts.map((part, index) => (
+                  <Part key={index} part={part} numbers={activeNumbers} />
                 ))}
+                {showOverlay && coverage && coverage.outOfScope.length > 0 && !expanded && (
+                  <div className="text-[12px]" style={MUTED}>
+                    Out of scope: {coverage.outOfScope.map((item) => item.reason).join(" ")}
+                  </div>
+                )}
+                {expanded && coverage && <BlockCoverageDrawer coverage={coverage} />}
               </div>
             </div>
           );
@@ -175,28 +258,9 @@ function Section(props: { view: LawSectionView; onGo: Go }) {
   );
 }
 
-export function LawReader(props: {
-  place: LawPlace;
-  backLabel: string;
-  onGo: Go;
-  onBack: () => void;
-}) {
-  const { place, backLabel, onGo, onBack } = props;
-  const [page, setPage] = useState<Page | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setPage(null);
-    setError(null);
-    load(place)
-      .then((loaded) => active && setPage(loaded))
-      .catch((err) => active && setError(err instanceof Error ? err.message : String(err)));
-    return () => {
-      active = false;
-    };
-  }, [place]);
-
+export function LawReader(props: { law: LawReaderState; onGo: Go; onBack: () => void }) {
+  const { onGo, onBack } = props;
+  const { backLabel, contents, section, verifiedSections, problem } = props.law;
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <div className="border-b px-8 py-2.5">
@@ -210,13 +274,15 @@ export function LawReader(props: {
       </div>
       <div className="flex-1 overflow-y-auto px-8 py-5">
         <div className="mx-auto max-w-[760px]">
-          {error && (
+          {problem && (
             <div className="text-[14px]" style={{ color: "var(--danger-fg)" }}>
-              {error}
+              {problem}
             </div>
           )}
-          {page?.kind === "contents" && <Contents contents={page.data} onGo={onGo} />}
-          {page?.kind === "section" && <Section view={page.data} onGo={onGo} />}
+          {contents && (
+            <Contents contents={contents} verifiedSections={verifiedSections} onGo={onGo} />
+          )}
+          {section && <Section section={section} onGo={onGo} />}
         </div>
       </div>
     </div>
