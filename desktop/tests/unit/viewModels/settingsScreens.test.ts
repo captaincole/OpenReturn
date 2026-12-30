@@ -40,7 +40,7 @@ const LIBRARIES = {
 
 let app: TestApp;
 let kernel: DesktopKernel;
-let keys: Map<ProviderId, string>;
+let keys: Map<ProviderId, { value: string; persist: boolean }>;
 const neverFills: FormFiller = async () => [];
 
 beforeEach(async () => {
@@ -49,8 +49,13 @@ beforeEach(async () => {
   keys = new Map();
   searches.length = 0;
   Object.assign(kernel.keychain, {
-    keySource: async (provider: ProviderId) => (keys.has(provider) ? "keychain" : "none"),
-    setKey: async (provider: ProviderId, key: string) => void keys.set(provider, key),
+    keySource: async (provider: ProviderId) => {
+      const entry = keys.get(provider);
+      if (!entry) return "none";
+      return entry.persist ? "file" : "session";
+    },
+    setKey: async (provider: ProviderId, key: string, options?: { persist?: boolean }) =>
+      void keys.set(provider, { value: key, persist: options?.persist ?? true }),
     deleteKey: async (provider: ProviderId) => void keys.delete(provider),
   });
   Object.assign(kernel.corpus, { status: async () => LIBRARIES });
@@ -80,11 +85,24 @@ describe("the start of the app", () => {
     expect(setup.state.get().problem).toBe("Enter the API key.");
     setup.actions.finish(` ${KEY} `);
     await vi.waitFor(() => expect(frame.state.get().phase).toBe("open"));
-    expect(keys.get("google")).toBe(KEY);
+    expect(keys.get("google")).toEqual({ value: KEY, persist: true });
     expect(app.model.connection.get()).toMatchObject({ ready: true, canonReady: true });
     const kept = JSON.stringify([setup.state.get(), app.model.appSettings.work.get()]);
     expect(kept).not.toContain(KEY);
     expect(JSON.stringify(await loadSettings(kernel.db))).not.toContain(KEY);
+  });
+
+  it("lets the person keep the key for this session only without saving to disk", async () => {
+    const { frame } = await started();
+    const setup = shown(setupScreen(app.model));
+    expect(setup.state.get().storage).toBe("file");
+    setup.actions.pickStorage("session");
+    expect(setup.state.get().storage).toBe("session");
+    setup.actions.finish(KEY);
+    await vi.waitFor(() => expect(frame.state.get().phase).toBe("open"));
+    expect(keys.get("google")).toEqual({ value: KEY, persist: false });
+    expect(app.model.appSettings.keys.get().google).toBe("session");
+    expect(app.model.connection.get()).toMatchObject({ ready: true, canonReady: true });
   });
 
   it("asks nothing when the person started it with a key", async () => {
@@ -127,8 +145,10 @@ describe("the models", () => {
     expect(app.model.connection.get().ready).toBe(false);
     actions.saveKey("google", KEY);
     await vi.waitFor(() => expect(app.model.connection.get().ready).toBe(true));
-    expect(state.get().keys.google).toBe("keychain");
+    expect(state.get().keys.google).toBe("file");
     expect(JSON.stringify(state.get())).not.toContain(KEY);
+    actions.saveKey("google", KEY, { persist: false });
+    await vi.waitFor(() => expect(state.get().keys.google).toBe("session"));
     actions.removeKey("google");
     await vi.waitFor(() => expect(app.model.connection.get()).toMatchObject({ ready: false }));
     expect(app.model.connection.get().canonReady).toBe(false);

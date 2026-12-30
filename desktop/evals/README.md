@@ -15,7 +15,7 @@ An eval measures how well a model reads documents, through the desktop app's own
 
 Open **Evals** in the sidebar. Each eval has a card for every model with a result, the best first. A card shows the model's last score with its date: yours, or one that the project committed. Open a card to see each document and each wrong value next to the right one. To run it yourself, choose one of the models that you connected in Settings and press Start. The run goes on while you use another screen.
 
-The tab is there in a development run only (`npm run desktop`, `npm run sandbox`), because the documents are in the repository. The returns that a run makes are hidden and deleted.
+The tab is there in a development run only (`npm run sandbox`), because the documents are in the repository. The returns that a run makes are hidden and deleted.
 
 ## From a terminal
 

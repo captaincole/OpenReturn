@@ -83,7 +83,7 @@ model.
   to a skill in `cade/src/skills/` and register that skill in
   `cade/src/skills/index.ts` (`ingestTools` picks up its tools automatically).
 - **5d. The app.** Give the document to Cade in the desktop app
-  (`npm run desktop`), and check each value in the return's Ledger.
+  (`npm run sandbox`), and check each value in the return's Ledger.
 
 **A new output form** (full checklist:
 [Adding a form](../engine/README.md#adding-a-form)):

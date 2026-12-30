@@ -138,8 +138,8 @@ fn own_servers(state: &KernelState) -> OwnServers {
     }
 }
 
-fn resolve_api_key(provider: &str) -> Result<Option<String>, String> {
-    keychain::read_secret(provider)
+fn resolve_api_key(state: &KernelState, provider: &str) -> Result<Option<String>, String> {
+    keychain::read_secret(state, provider)
 }
 
 fn build_request(
@@ -163,7 +163,7 @@ fn build_request(
     }
 
     if let Some(kc_provider) = &req.keychain_provider {
-        if let Some(secret) = resolve_api_key(kc_provider)? {
+        if let Some(secret) = resolve_api_key(state, kc_provider)? {
             match kc_provider.as_str() {
                 "anthropic" => builder = builder.header("x-api-key", secret),
                 "openai" => builder = builder.header("authorization", format!("Bearer {secret}")),
@@ -173,7 +173,7 @@ fn build_request(
             }
         } else if kc_provider != "custom" {
             return Err(format!(
-                "No API key saved in OS Keychain for provider \"{kc_provider}\". Add one in Settings."
+                "No API key configured for provider \"{kc_provider}\". Add one in Settings or set its environment variable."
             ));
         }
     }

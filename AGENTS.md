@@ -136,14 +136,14 @@ The app follows MVVM (Model–View–ViewModel) with a one-way data flow: state 
 ```bash
 npm run install:all                         # installs the workspaces (root) + desktop; needs Rust
 npm run corpus -- fetch                     # the IRS and FTB library, once
-npm run desktop                             # opens the app; the page, Cade and Canon hot-reload, a Rust change restarts it
+npm run sandbox                             # local development copy with its own empty data (skips first-run setup; pass `-- --setup` to show it)
+npm run sandbox:restart                     # builds the Rust side again and opens a new window in that sandbox, with the key it started with
+npm --prefix desktop run tauri:build        # production build
 
 npm --prefix desktop run typecheck          # the app and its window tests
 npm --prefix desktop test                   # Vitest over real SQLite; no model
 cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm --prefix desktop run build` once before
 npm --prefix desktop run e2e                # drives the real window; no model
-npm run sandbox                             # a copy of the app with its own empty data; runs no test; e2e, intake and evals use it
-npm run sandbox:restart                     # builds the Rust side again and opens a new window in that sandbox, with the key it started with
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
 npm run eval:ingest                         # how well a model reads documents; drives the Evals tab of the sandbox (desktop/evals/README.md)
 npm run eval:prior-year                     # the same for a filed return. A person presses Start on the tab instead
@@ -198,7 +198,7 @@ We're building agent + UI together. When changes touch both, expect to:
 2. **Watch logs** for errors. The places to look:
    - **What Cade did** — the return's Ledger, **Activity** tab: each turn with its model calls and tool calls, their input, output, time, tokens and error (`desktop/src/core/trace.ts`). This is the right place to debug "why did Cade do X?". `npm --prefix desktop run trace` prints the last turns in a terminal, with no word of the conversation or of an error; `--full` prints everything. It needs `OPENRETURN_DESKTOP_DATA_DIR`, and an agent sets it to the sandbox's folder. `--mine` opens the person's own returns: an agent never uses it. `-- --calls` lists the calls of Canon's judges and the document readers.
    - **What Canon did** — the Ledger's Decisions tab, a decision's audit trail.
-   - **Errors no screen showed** — `npm --prefix desktop run trace -- --log`, the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run).
+   - **Errors no screen showed** — `npm --prefix desktop run trace -- --log`, the terminal of `npm run sandbox`, and the page's console (right-click, Inspect Element, in a development run).
 3. **Verify the change in the desktop app.**
 
 ### Claude verifies the desktop app in its own window
