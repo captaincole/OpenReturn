@@ -1,6 +1,6 @@
 # Test OpenReturn against your filed return
 
-> If you run Claude Code in this repo, it follows the `verify-with-filed-return` skill (`.claude/skills/verify-with-filed-return/SKILL.md`) for this: it runs the kit, reads the reports, and never reads your folder.
+> Agents working in this repo follow the `verify-with-filed-return` skill (`.agents/plugins/openreturn/skills/verify-with-filed-return/SKILL.md`) for this: they run the kit, read the reports, and never read your folder.
 
 [← Back to the README](../README.md)
 

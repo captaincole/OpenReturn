@@ -5,6 +5,7 @@ pub mod keychain;
 pub mod llm_proxy;
 pub mod picked_files;
 
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -14,6 +15,8 @@ use tauri::Manager;
 pub struct KernelState {
     pub app_db: Mutex<rusqlite::Connection>,
     pub app_db_path: PathBuf,
+    pub keys_path: PathBuf,
+    pub session_keys: Mutex<HashMap<String, String>>,
     pub corpus_db_path: PathBuf,
     pub law_dir: PathBuf,
     pub sources_dir: PathBuf,
@@ -109,6 +112,22 @@ fn with_automation(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri:
     builder
 }
 
+#[cfg(debug_assertions)]
+fn env_flag_on(name: &str) -> bool {
+    std::env::var(name).is_ok_and(|value| {
+        let trimmed = value.trim();
+        trimmed == "1" || trimmed.eq_ignore_ascii_case("true")
+    })
+}
+
+/// Sandbox and e2e runs skip first-run setup by default so tests and dev sessions open straight
+/// into the app. Pass `--setup` (or `OPENRETURN_SHOW_SETUP=1`) to test the setup screen.
+/// Production builds never compile this path.
+#[cfg(debug_assertions)]
+fn skip_setup_enabled() -> bool {
+    env_flag_on("OPENRETURN_SKIP_SETUP") && !env_flag_on("OPENRETURN_SHOW_SETUP")
+}
+
 pub fn run() {
     with_automation(tauri::Builder::default())
         .plugin(tauri_plugin_dialog::init())
@@ -131,6 +150,12 @@ pub fn run() {
             #[cfg(debug_assertions)]
             db::attach_evals(&conn, &app_db_path)
                 .map_err(|err| format!("failed to open evals.db: {err}"))?;
+            #[cfg(debug_assertions)]
+            if skip_setup_enabled() {
+                db::mark_setup_done_if_unset(&conn)
+                    .map_err(|err| format!("failed to skip first-run setup: {err}"))?;
+            }
+            let keys_path = app_db_path.with_file_name("keys.json");
             let http = reqwest::Client::builder()
                 .user_agent("OpenReturn-Desktop/0.1")
                 // A redirect would take the request, and its key, to a server nobody checked.
@@ -141,6 +166,8 @@ pub fn run() {
             app.manage(KernelState {
                 app_db: Mutex::new(conn),
                 app_db_path,
+                keys_path,
+                session_keys: Mutex::new(HashMap::new()),
                 corpus_db_path,
                 law_dir,
                 sources_dir,

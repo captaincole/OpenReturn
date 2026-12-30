@@ -5,16 +5,17 @@
 import { $, browser } from "@wdio/globals";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { invoke, openApp, openScreen } from "../../e2e/support/app.ts";
+import { invoke, openApp, openScreen } from "../../tests/e2e/support/app.ts";
 import type { IngestDetail } from "../ingest/reading.ts";
 import { publishReport, type IngestResult } from "../ingest/report.ts";
 import { EVAL_REASONING, type EvalModel } from "../lib/models.ts";
 import { scoreOf, type EvalRow, type EvalRun } from "../types.ts";
 import { OPTIONS_VARIABLE, type CliOptions } from "./options.ts";
+import { publishRun } from "./publish.ts";
 
 const text = process.env[OPTIONS_VARIABLE];
 if (!text) throw new Error("Start an eval with its own command (see desktop/evals/README.md).");
-const { evalId, scope, models, filter, outDir } = JSON.parse(text) as CliOptions;
+const { evalId, scope, models, filter, publish, outDir } = JSON.parse(text) as CliOptions;
 
 const serverInSettings = () =>
   invoke<{ value: string }[]>("db_query", {
@@ -64,7 +65,7 @@ const progress = (from: number) =>
   browser.executeAsync((seen: number, done: (run: EvalRun | null) => void) => {
     const runs = "/evals/runs.ts";
     void import(runs).then(({ latestRun }) => {
-      const run = latestRun() as EvalRun | null;
+      const run = latestRun.get() as EvalRun | null;
       done(run && { ...run, rows: run.rows.slice(seen) });
     });
   }, from);
@@ -122,6 +123,7 @@ describe(`the ${evalId} eval`, () => {
       );
       console.log(`Results: ${join(outDir, "results.json")}`);
       if (run.status !== "completed") throw new Error(run.error ?? `The run was ${run.status}.`);
+      if (publish && !filter) console.log(`Published: ${publishRun(run, rows)}`);
       if (evalId === "ingest" && scope === "full" && !filter) {
         const results = all.flatMap((one) =>
           one.rows.map((row): IngestResult => ({

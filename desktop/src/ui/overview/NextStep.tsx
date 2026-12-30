@@ -1,13 +1,9 @@
-import type { OpenQuestionRecord } from "../../core/filingStore";
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
-import type { NavSection } from "../App";
+import type { NavSection } from "../../viewModels/sections";
 
 /** Readings on the document shelf that this return has not taken. */
-export function DocumentsToUse(props: {
-  documentsToUse: number;
-  onNavigate: (section: NavSection) => void;
-}) {
-  const { documentsToUse, onNavigate } = props;
+export function DocumentsToUse(props: { documentsToUse: number; onAdd: () => void }) {
+  const { documentsToUse, onAdd } = props;
   return (
     <div
       className="mb-4 flex items-center justify-between gap-4 rounded-xl border p-4"
@@ -17,11 +13,8 @@ export function DocumentsToUse(props: {
         Your documents hold {documentsToUse} {documentsToUse === 1 ? "reading" : "readings"} for
         this tax year that this return has not used.
       </div>
-      <button
-        onClick={() => onNavigate("documents")}
-        className="desktop-btn desktop-btn-primary shrink-0"
-      >
-        Review and add them
+      <button onClick={onAdd} className="desktop-btn desktop-btn-primary shrink-0">
+        Ask Cade to add {documentsToUse === 1 ? "it" : "them"}
       </button>
     </div>
   );
@@ -30,12 +23,12 @@ export function DocumentsToUse(props: {
 /** The one next step */
 export function NextStep(props: {
   summary: EngineEvaluationSummary | null;
-  openQuestions: OpenQuestionRecord[];
+  /** How many questions wait for the person. */
+  openQuestions: number;
   stillNeeded: number;
   onNavigate: (section: NavSection) => void;
 }) {
   const { summary, openQuestions, stillNeeded, onNavigate } = props;
-  const unresolvedQuestions = openQuestions.filter((question) => question.status === "open");
   return (
     <div
       className="mb-7 flex items-center justify-between gap-4 rounded-xl border p-4"
@@ -50,8 +43,8 @@ export function NextStep(props: {
               : "Cade is ready to continue this return."}
         </div>
         <div className="mt-0.5 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
-          {unresolvedQuestions.length > 0
-            ? `${unresolvedQuestions.length} open ${unresolvedQuestions.length === 1 ? "question waits" : "questions wait"} for you. `
+          {openQuestions > 0
+            ? `${openQuestions} open ${openQuestions === 1 ? "question waits" : "questions wait"} for you. `
             : ""}
           Cade asks one thing at a time; you can also add a document.
         </div>

@@ -1,11 +1,12 @@
-import { PROVIDERS } from "../../core/modelConfig";
 import type { ProviderId } from "../../kernel/types";
+import type { ProviderChoice } from "../../viewModels/modelSettings";
 import { HINT, LABEL } from "./styles";
 
 /** One agent's model: who provides it, its name, and only what that provider needs. */
 export function ModelBlock(props: {
   title: string;
   what: string;
+  providers: ProviderChoice[];
   provider: ProviderId;
   model: string;
   sharedWith: string | null;
@@ -30,7 +31,7 @@ export function ModelBlock(props: {
             onChange={(event) => props.onProvider(event.target.value as ProviderId)}
             className="desktop-input w-full"
           >
-            {PROVIDERS.map((provider) => (
+            {props.providers.map((provider) => (
               <option key={provider.id} value={provider.id}>
                 {provider.label}
               </option>

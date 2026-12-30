@@ -1,9 +1,11 @@
 /*
  * Opens a copy of the app to try things in: it runs no test, its data folder is new and empty
- * at each start, and it never touches a person's returns or the system's key store.
+ * at each start, and it never touches a person's returns. First-run setup is skipped by default
+ * so dev and test sessions open straight into the app.
  *
  *   npm run sandbox                                                   no model
  *   op run --env-file=desktop/.env.op -- npm run sandbox              with the keys of that file
+ *   npm run sandbox -- --setup                                        show the first-run setup screen
  *
  * It stays open, and `npm run e2e`, the evals and a coding agent use its window.
  *
@@ -24,7 +26,7 @@ import {
   sandboxPort,
   sandboxStatusUrl,
   waitUntilAnswers,
-} from "../e2e/support/paths.ts";
+} from "../tests/e2e/support/paths.ts";
 import { sandboxControl, type SandboxState } from "./sandboxControl.ts";
 
 const control = sandboxControl(sandboxControlDir);
@@ -71,13 +73,15 @@ async function startDevServer(): Promise<void> {
   await waitUntilAnswers(devServerUrl, 60_000);
 }
 
+const showSetup = process.argv.includes("--setup") || process.env.OPENRETURN_SHOW_SETUP === "1";
+
 function startApp(): void {
   const opened = spawn(appBinary, [], {
     stdio: "inherit",
     env: {
       ...process.env,
       OPENRETURN_DESKTOP_DATA_DIR: sandboxDataDir,
-      OPENRETURN_KEYCHAIN: "off",
+      ...(showSetup ? { OPENRETURN_SHOW_SETUP: "1" } : { OPENRETURN_SKIP_SETUP: "1" }),
       /* The app's own WebDriver server starts only when this is set. */
       TAURI_WEBDRIVER_PORT: String(sandboxPort),
     },

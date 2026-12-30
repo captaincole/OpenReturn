@@ -1,6 +1,6 @@
 # Add a scenario
 
-In Claude Code, the `add-scenario` skill runs these steps for a real example with an answer key (a TaxCalcBench case, an IRS test package). Claude Code follows the `engine-scripts` skill (`.claude/skills/engine-scripts/SKILL.md`) for the scripts below, and the `verify-with-filed-return` skill for the comparison kit.
+The `add-scenario` skill runs these steps for a real example with an answer key (a TaxCalcBench case, an IRS test package). Agents follow the `engine-scripts` skill (`.agents/plugins/openreturn/skills/engine-scripts/SKILL.md`) for the scripts below, and the `verify-with-filed-return` skill for the comparison kit.
 
 [← Back to the README](../README.md)
 
@@ -83,7 +83,7 @@ model.
   to a skill in `cade/src/skills/` and register that skill in
   `cade/src/skills/index.ts` (`ingestTools` picks up its tools automatically).
 - **5d. The app.** Give the document to Cade in the desktop app
-  (`npm run desktop`), and check each value in the return's Ledger.
+  (`npm run sandbox`), and check each value in the return's Ledger.
 
 **A new output form** (full checklist:
 [Adding a form](../engine/README.md#adding-a-form)):

@@ -1,6 +1,6 @@
 /* A citation: a button that opens the law at the quoted passage, or plain text for the other texts. */
 import type { ReactNode } from "react";
-import { isLawBlockId } from "../canonHost/lawReader";
+import { isLawBlockId } from "../viewModels/lawCitation";
 
 export function LawCitation(props: {
   blockId: string;

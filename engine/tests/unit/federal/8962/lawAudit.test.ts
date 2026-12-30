@@ -12,7 +12,6 @@ import {
   isMarketplaceCoverageFactKey,
   isW2FactKey,
   makeBusinessFactKey,
-  makeDependentFactKey,
   makeForm8949BoxDecisionKey,
   makeK1HoldingFactKey,
   makeSCorporationK1FactKey,
@@ -329,22 +328,9 @@ describe("8962-F2: Net PTC files Schedule 3 and lines 32-33 wait with line 31", 
 
 describe("8962-F3: Schedule 2 and Form 1040 lines 17-18 propagate gaps and wait with Form 8962", () => {
   it("marks Schedule 2 lines 1a/1z/3 and Form 1040 lines 17-18 behindGap when Form 8962 hits a gap", () => {
-    const run = buildReturn({
-      wages: 90_000,
-      advancePayment: 400,
-      extraFacts: [
-        extraFact("dependents", makeDependentFactKey("child-1"), {
-          firstName: "Sam",
-          lastName: "Gray",
-          ssn: "111-11-1111",
-          dob: "2018-05-10",
-          relationship: "son",
-          monthsLivedWithTaxpayer: 12,
-          isUsCitizen: true,
-        }),
-      ],
-    });
-    expect(run.isUnsupported("form-8962", f8962("3_household_income"))).toBe(true);
+    // $12,000 is under the $15,060 poverty line: line 7 is a gap.
+    const run = buildReturn({ wages: 12_000, advancePayment: 400 });
+    expect(run.isUnsupported("form-8962", f8962("7_applicable_figure"))).toBe(true);
     expect(run.isBehindGap("schedule-2", "0.line.1a_excess_aptc_repayment")).toBe(true);
     expect(run.isBehindGap("schedule-2", "0.line.1z_total_lines_1a_through_1y")).toBe(true);
     expect(run.isBehindGap("schedule-2", "0.line.3_total_lines_1z_and_2")).toBe(true);

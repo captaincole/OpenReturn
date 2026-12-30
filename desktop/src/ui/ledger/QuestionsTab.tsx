@@ -1,15 +1,11 @@
-import type {
-  FilingStore,
-  OpenQuestionRecord,
-  RequestedActionRecord,
-} from "../../core/filingStore";
+import type { OpenQuestionRecord, RequestedActionRecord } from "../../core/filingStore";
+import type { LedgerScreenActions, LedgerScreenState } from "../../viewModels/ledgerScreen";
 
 function OpenQuestions(props: {
-  store: FilingStore;
   openQuestions: OpenQuestionRecord[];
-  onMutated: () => Promise<void>;
+  onResolve: (questionId: string) => void;
 }) {
-  const { store, openQuestions, onMutated } = props;
+  const { openQuestions, onResolve } = props;
   return (
     <div>
       <h3
@@ -35,10 +31,7 @@ function OpenQuestions(props: {
                 )}
               </div>
               {oq.status === "open" ? (
-                <button
-                  onClick={() => void store.resolveOpenQuestion(oq.id).then(onMutated)}
-                  className="desktop-btn shrink-0"
-                >
+                <button onClick={() => onResolve(oq.id)} className="desktop-btn shrink-0">
                   Mark Resolved
                 </button>
               ) : (
@@ -55,11 +48,10 @@ function OpenQuestions(props: {
 }
 
 function RequestedActions(props: {
-  store: FilingStore;
   requestedActions: RequestedActionRecord[];
-  onMutated: () => Promise<void>;
+  onDismiss: (actionId: string) => void;
 }) {
-  const { store, requestedActions, onMutated } = props;
+  const { requestedActions, onDismiss } = props;
   return (
     <div>
       <h3
@@ -85,12 +77,7 @@ function RequestedActions(props: {
                 )}
               </div>
               {act.status === "open" ? (
-                <button
-                  onClick={() =>
-                    void store.setRequestedActionStatus(act.id, "dismissed").then(onMutated)
-                  }
-                  className="desktop-btn"
-                >
+                <button onClick={() => onDismiss(act.id)} className="desktop-btn">
                   Dismiss
                 </button>
               ) : (
@@ -106,18 +93,20 @@ function RequestedActions(props: {
   );
 }
 
-export function QuestionsTab(props: {
-  store: FilingStore;
-  openQuestions: OpenQuestionRecord[];
-  requestedActions: RequestedActionRecord[];
-  onMutated: () => Promise<void>;
+export function QuestionsTab({
+  state,
+  actions,
+}: {
+  state: LedgerScreenState;
+  actions: LedgerScreenActions;
 }) {
-  const { store, openQuestions, requestedActions, onMutated } = props;
   return (
     <div className="space-y-6 p-6">
-      <OpenQuestions store={store} openQuestions={openQuestions} onMutated={onMutated} />
-
-      <RequestedActions store={store} requestedActions={requestedActions} onMutated={onMutated} />
+      <OpenQuestions openQuestions={state.openQuestions} onResolve={actions.resolveQuestion} />
+      <RequestedActions
+        requestedActions={state.requestedActions}
+        onDismiss={actions.dismissAction}
+      />
     </div>
   );
 }

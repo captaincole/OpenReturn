@@ -1,6 +1,5 @@
 /* The first screen of "Analyze a Return": add a file, and the returns added before. */
-import type { ShelfDocument } from "../../core/documentShelf";
-import type { StudyState } from "../../core/returnStudy";
+import type { AnalyzeScreenState, StudiedReturn } from "../../viewModels/analyzeScreen";
 import { formatBytes } from "../format";
 import { Notice } from "./Notice";
 
@@ -59,11 +58,68 @@ function AddReturn(props: {
   );
 }
 
-function AddedReturns(props: {
-  documents: ShelfDocument[];
-  stateOf: (document: ShelfDocument) => StudyState;
-  onOpen: (documentId: string) => void;
+type Published = AnalyzeScreenState["published"][number];
+
+/* A person with no file at hand starts with one of these. */
+function PublishedReturns(props: {
+  published: AnalyzeScreenState["published"];
+  disabled: boolean;
+  onAdd: (published: Published) => void;
 }) {
+  return (
+    <section aria-label="Published returns">
+      <h2
+        className="text-[12.5px] font-semibold tracking-wider uppercase"
+        style={{ color: "var(--text-tertiary)" }}
+      >
+        Or start with a published return
+      </h2>
+      <p className="mt-1.5 mb-3 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+        Three candidates for governor of California published these federal returns. The amounts are
+        theirs. The Social Security numbers, the addresses and the children&apos;s names are made
+        up.
+      </p>
+      <div className="grid grid-cols-3 gap-3">
+        {props.published.map((one) => (
+          <button
+            key={one.id}
+            onClick={() => props.onAdd(one)}
+            disabled={props.disabled}
+            className="group flex flex-col rounded-xl border p-4 text-left transition-colors enabled:cursor-pointer enabled:hover:border-[var(--accent-fg)] disabled:opacity-60"
+            style={{ background: "var(--bg-panel)" }}
+          >
+            <span className="text-[14.5px] font-semibold">{one.name}</span>
+            <span className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
+              {one.taxYear} federal return
+            </span>
+            <span
+              className="mt-2 mb-3 flex-1 text-[13px] leading-relaxed"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              {one.about}
+            </span>
+            <span
+              className="text-[13px] font-medium group-enabled:group-hover:underline"
+              style={{ color: "var(--accent-fg)" }}
+            >
+              Analyze →
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const detailOf = (one: StudiedReturn) =>
+  ({
+    ready: `${one.filename} · ${formatBytes(one.sizeBytes)}`,
+    waiting: "Not read yet",
+    reading: "Reading…",
+    problem: "Not read",
+  })[one.result];
+
+function AddedReturns(props: { returns: StudiedReturn[]; onOpen: (documentId: string) => void }) {
   return (
     <section>
       <h2
@@ -73,43 +129,32 @@ function AddedReturns(props: {
         Returns you added
       </h2>
       <div className="overflow-hidden rounded-xl border" style={{ background: "var(--bg-panel)" }}>
-        {props.documents.map((document) => {
-          const state = props.stateOf(document);
-          return (
-            <button
-              key={document.id}
-              onClick={() => props.onOpen(document.id)}
-              className="flex w-full items-baseline justify-between gap-4 border-b px-4 py-3 text-left last:border-b-0"
-            >
-              <span className="text-[14.5px] font-medium">
-                {state.kind === "ready" ? state.title : document.filename}
-              </span>
-              <span className="shrink-0 text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
-                {state.kind === "ready"
-                  ? `${document.filename} · ${formatBytes(document.sizeBytes)}`
-                  : state.kind === "waiting"
-                    ? "Not read yet"
-                    : "Not read"}
-              </span>
-            </button>
-          );
-        })}
+        {props.returns.map((one) => (
+          <button
+            key={one.id}
+            onClick={() => props.onOpen(one.id)}
+            className="flex w-full items-baseline justify-between gap-4 border-b px-4 py-3 text-left last:border-b-0"
+          >
+            <span className="text-[14.5px] font-medium">{one.title}</span>
+            <span className="shrink-0 text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
+              {detailOf(one)}
+            </span>
+          </button>
+        ))}
       </div>
     </section>
   );
 }
 
 export function StartScreen(props: {
-  documents: ShelfDocument[];
-  stateOf: (document: ShelfDocument) => StudyState;
-  modelReady: boolean;
-  working: string | null;
-  notice: string | null;
+  state: AnalyzeScreenState;
   onAdd: () => void;
   onDropFile: (file: File) => void;
+  onAddPublished: (published: Published) => void;
   onOpen: (documentId: string) => void;
   onOpenSettings: () => void;
 }) {
+  const { modelReady, working, notice, returns, published } = props.state;
   return (
     <div className="mx-auto max-w-[860px] space-y-7 px-8 py-10">
       <header>
@@ -122,12 +167,18 @@ export function StartScreen(props: {
       </header>
 
       <AddReturn
-        modelReady={props.modelReady}
-        working={props.working}
-        notice={props.notice}
+        modelReady={modelReady}
+        working={working}
+        notice={notice}
         onAdd={props.onAdd}
         onDropFile={props.onDropFile}
         onOpenSettings={props.onOpenSettings}
+      />
+
+      <PublishedReturns
+        published={published}
+        disabled={!modelReady || working !== null}
+        onAdd={props.onAddPublished}
       />
 
       <Notice>
@@ -142,9 +193,7 @@ export function StartScreen(props: {
         no Social Security number.
       </Notice>
 
-      {props.documents.length > 0 && (
-        <AddedReturns documents={props.documents} stateOf={props.stateOf} onOpen={props.onOpen} />
-      )}
+      {returns.length > 0 && <AddedReturns returns={returns} onOpen={props.onOpen} />}
     </div>
   );
 }

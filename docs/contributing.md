@@ -19,7 +19,7 @@ Congratulations on wanting to be a developer! The point of this project is that 
 
 OpenReturn is a desktop app. To get it running first, follow the [Quickstart](quickstart.md). Each folder's README explains that part: [the desktop app](../desktop/README.md), [Cade](../cade/README.md), [Canon](../canon/README.md), [the form engine](../engine/README.md), [the builder](../engine/builder/README.md), and [sources](../sources/README.md).
 
-`npm run desktop` opens the app and shows each change to Cade, Canon or the page at once.
+`npm run sandbox` opens a local development window with isolated empty data and shows each change to Cade, Canon or the page at once (`npm run sandbox:restart` rebuilds Rust).
 
 If you want to get setup locally to be able to add capabilities to this system there are a few things you need to know. I would really like the patterns that have been established to stay the same unless there is a significantly improved pattern that a core contributor wants to recommend. 
 
@@ -45,7 +45,7 @@ Run the row that fits, then look at the change in the app. GitHub runs every tes
 
 ### Generating The Corpus
 
-Claude Code follows the `corpus` skill (`.claude/skills/corpus/SKILL.md`) for this flow.
+Agents follow the `corpus` skill (`.agents/plugins/openreturn/skills/corpus/SKILL.md`) for this flow.
 
 The agent and the workflows use a corpus of IRS and FTB documents, form instructions and publications, to ground their information in truth and to generate the original bindings of the form engine. The corpus, its ingest pipeline and search live in Canon (`canon/`, see its [README](../canon/README.md)). Here is how that corpus is turned into our data model that the agents can then search. We store information in both vector format and in plain text format for two reasons. First, so there is a backup option if you aren't running a local embedding model, and second because if you add plain text search queries it makes the model's retrieval capabilities better for corpus search. 
 

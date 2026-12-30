@@ -11,7 +11,6 @@
     "sources"
   ],
   "scripts": {
-    "desktop": "npm --prefix desktop run tauri:dev",
     "sandbox": "npm --prefix desktop run sandbox",
     "sandbox:restart": "npm --prefix desktop run sandbox:restart",
     "corpus": "npm --prefix canon run corpus --",
