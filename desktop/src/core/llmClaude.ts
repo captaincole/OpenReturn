@@ -185,8 +185,13 @@ export async function streamClaude(request: StreamRequest): Promise<LlmTurnResul
     },
     request.signal,
   );
-  if (answer.error) throw new Error(answer.error);
+  const throwError = () => {
+    if (answer.error) throw new Error(answer.error);
+  };
+  throwError();
+  /* The last line can hold the reason. */
   reader.end();
+  throwError();
   const { text, toolCalls, stopReason, usage } = answer;
   return { text, toolCalls, stopReason, usage };
 }

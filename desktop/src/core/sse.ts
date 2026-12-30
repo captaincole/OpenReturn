@@ -12,7 +12,8 @@ export function sseReader<Event>(onEvent: (event: Event) => void) {
     const data = /^(data:|[{[])/.test(text) ? text.replace(/^data:/, "").trim() : "";
     if (data === "" || data === "[DONE]") return;
     try {
-      onEvent(([JSON.parse(data)] as (Event | [Event])[]).flat()[0] as Event);
+      const [first] = [JSON.parse(data) as Event | Event[]].flat() as Event[];
+      if (first !== undefined) onEvent(first);
     } catch (reason) {
       failure ??= { reason };
     }

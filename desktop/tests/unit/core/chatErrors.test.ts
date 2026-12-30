@@ -3,13 +3,13 @@
  * server's JSON, and never a blank answer.
  */
 import { describe, expect, it } from "vitest";
-import { runAgentTurn } from "../src/core/agent";
-import { cadeAgent, connectCade } from "../src/core/cade";
-import { FilingStore } from "../src/core/filingStore";
-import { ThreadMemoryStore } from "../src/core/memory";
-import { modelErrorText } from "../src/core/modelErrorText";
-import type { LlmStreamChunk, ProviderId } from "../src/kernel/types";
-import { createSqliteKernel } from "./support/sqliteKernel";
+import { runAgentTurn } from "../../../src/core/agent";
+import { cadeAgent, connectCade } from "../../../src/core/cade";
+import { FilingStore } from "../../../src/core/filingStore";
+import { ThreadMemoryStore } from "../../../src/core/memory";
+import { modelErrorText } from "../../../src/core/modelErrorText";
+import type { LlmStreamChunk, ProviderId } from "../../../src/kernel/types";
+import { createSqliteKernel } from "../support/sqliteKernel";
 
 /** The words the chat shows for a turn that the model server answers with these chunks. */
 async function chatErrorFor(provider: ProviderId, chunks: LlmStreamChunk[]): Promise<string> {
@@ -113,6 +113,11 @@ describe("a chat turn that breaks off", () => {
       "anthropic",
       `data: ${JSON.stringify(problem("overloaded_error", "Overloaded"))}\n\n`,
     ],
+    [
+      "Claude's last line with no line break",
+      "anthropic",
+      `data: ${JSON.stringify(problem("overloaded_error", "Overloaded"))}`,
+    ],
     ["a line", "openai", `data: ${overloaded}\n\n`],
     ["a plain sentence", "openai", 'data: {"error":"Overloaded"}\n\n'],
     ["a last line with no line break", "openai", `data: ${overloaded}`],
@@ -125,5 +130,17 @@ describe("a chat turn that breaks off", () => {
       { type: "done" },
     ]);
     expect(shown).toBe("The provider stopped the answer: Overloaded");
+  });
+
+  it("skips an empty list, and goes on with the answer", async () => {
+    const answer = JSON.stringify({
+      choices: [{ delta: { content: "Hi" }, finish_reason: "stop" }],
+    });
+    const shown = await chatErrorFor("openai", [
+      { type: "status", status: 200 },
+      { type: "data", chunk: `data: []\n\ndata: ${answer}\n\n` },
+      { type: "done" },
+    ]);
+    expect(shown).toBe("no error");
   });
 });
