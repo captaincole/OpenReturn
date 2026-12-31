@@ -17,7 +17,8 @@
  */
 
 import { lookupStandardDeduction } from "../../../data/standardDeduction.js";
-import { atLeast, sum } from "../../../money.js";
+import { worksheetEarnedIncome } from "../../../federal/1040/deductions.js";
+import { atLeast } from "../../../money.js";
 import type { FilingStatus } from "../../../values.js";
 import type { Form540Answers } from "../540/filingInfo.js";
 import { dependentStandardDeduction } from "../540/lines.js";
@@ -33,25 +34,6 @@ export type DeductionAnswers =
 /* A form accessor read by field id across forms. */
 type CrossFormRead = { readonly [fieldId: string]: unknown };
 
-/*
- * The earned income of the federal Standard Deduction Worksheet for
- * Dependents, the California worksheet's line 1: "Generally, your earned
- * income is the total of the amount(s) you reported on Form 1040 or 1040-SR,
- * line 1z, and Schedule 1, lines 3, 6, 8r, 8t, and 8u minus the amount, if
- * any, on Schedule 1, line 15" (irs-1040-inst-2025::sec::line-16::b04).
- */
-export function californiaEarnedIncome(form: CrossFormRead): number {
-  return sum(
-    form["form-1040.line.1z"],
-    form["schedule-1.0.line.3"],
-    form["schedule-1.0.line.6"],
-    form["schedule-1.0.line.8r"],
-    form["schedule-1.0.line.8t"],
-    form["schedule-1.0.line.8u"],
-    -sum(form["schedule-1.1.line.15"]),
-  );
-}
-
 /* Form 540 line 6: someone can claim the filer, or on a joint return either spouse. */
 export const claimableAsDependent = (status: FilingStatus, answers: DeductionAnswers): boolean =>
   answers?.claimableTaxpayer === true ||
@@ -65,7 +47,8 @@ export const spouseItemizesSeparately = (
 
 /*
  * The chart's standard deduction, or the Worksheet for Dependents' when someone
- * can claim the filer. Waits while line 6's answer waits (claimable-1).
+ * can claim the filer; its line 1 is the federal worksheet's earned income. Waits
+ * while line 6's answer waits (claimable-1).
  */
 export function californiaStandardDeduction(
   form: CrossFormRead,
@@ -74,7 +57,7 @@ export function californiaStandardDeduction(
 ): number | undefined {
   if (answers?.claimableWaits === true) return undefined;
   return claimableAsDependent(status, answers)
-    ? dependentStandardDeduction(californiaEarnedIncome(form), status)
+    ? dependentStandardDeduction(worksheetEarnedIncome(form), status)
     : lookupStandardDeduction("state-ca", 2025, status);
 }
 
