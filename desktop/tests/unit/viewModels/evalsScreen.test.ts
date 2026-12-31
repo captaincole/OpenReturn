@@ -89,7 +89,7 @@ describe("the Evals screen", () => {
       mean: 0.5,
       documents: "1 document, 2 times each",
     });
-    expect(models()[0].title).toBe("Claude Haiku 5.5");
+    expect(models()[0].title).toBe("Gemini Helium");
     const means = models().map(({ mean }) => mean ?? -1);
     expect(means).toEqual([...means].sort((left, right) => right - left));
 
