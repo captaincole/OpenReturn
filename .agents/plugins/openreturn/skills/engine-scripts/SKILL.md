@@ -14,7 +14,7 @@ The form-engine CLI lives under `engine/builder/scripts/formEngine/`, and the en
 | script | use |
 |---|---|
 | `renderScenario.ts` | render every form in a scenario to PDF for spot-checking |
-| `draftExpected.ts --scenario=<name>` | write a NEW scenario's first `expected.ts` from the engine's output (jordan pattern, see docs/contributing.md); it refuses a scenario that already asserts values. Check each drafted line, then `renderScenario.ts --scenario=<name> --golden` writes its golden PDFs |
+| `draftExpected.ts --scenario=<name>` | write a NEW scenario's first `expected.ts` from the engine's output (jordan pattern, see CONTRIBUTING.md); it refuses a scenario that already asserts values. Check each drafted line, then `renderScenario.ts --scenario=<name> --golden` writes its golden PDFs |
 | `compareFiled/cli.ts <folder>` | private comparison kit: engine vs a real filed return (scenario format, kept outside the repo); writes a no-amounts report with root causes for the checker to send to a maintainer. Follow the `verify-with-filed-return` skill. |
 
 **Builder scripts** (run via `npx tsx` from `engine/builder/`):

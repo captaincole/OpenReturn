@@ -1,6 +1,6 @@
 # Project OpenReturn — Development Guide for Agents
 
-This is the root guide for every coding agent and contributor in this repository. Keep this file concise (under ~15 KB so no agent harness truncates it); put package-specific details in the package `AGENTS.md` files listed below. The repository has no `CLAUDE.md`.
+This is the root guide for every coding agent and contributor in this repository. Keep this file concise (under ~15 KB so no agent harness truncates it); put package-specific details in the package `AGENTS.md` files listed below. See [CONTRIBUTING.md](CONTRIBUTING.md) for the project goal, contribution lanes, and PR checklist. The repository has no `CLAUDE.md`.
 
 **Agent skills, subagents, and MCP config live in `.agents/plugins/openreturn/`** (`skills/<name>/SKILL.md`, `agents/<name>.md`, `mcp_config.json`). If your coding agent does not auto-discover `.agents/plugins/`, read the matching `SKILL.md` or agent prompt directly before running those workflows.
 
@@ -43,8 +43,8 @@ Read the package guide before making substantive changes in that area:
 | `sources/` | `@openreturn/sources` — published IRS/FTB blank PDFs & `*.meta.json` sidecars | `corpus` skill |
 | `formal/` | Lean 4 equivalence proofs & blind Dafny 4.11 statute-up return checkers | [formal/README.md](formal/README.md) |
 | `scripts/` | Fast git pre-commit hook runners (`hook-lint.mjs`, `hook-unit-tests.mjs`) | `scripts/` |
-| `.agents/plugins/openreturn/` | Checked-in skills, subagents (`form-labeler`, `line-rule-*`), Tauri MCP | Read matching `SKILL.md` |
-| `.claude/workflows/` | Multi-agent workflows (`pr-review`, `tax-correctness-review`, `solve-forms-batch`) | [docs/batch-forms.md](docs/batch-forms.md) |
+| `.agents/plugins/openreturn/` | Checked-in skills (`review-pr`, `review-tax-correctness`, `verify-form`, `corpus`, …), subagents, Tauri MCP | Read matching `SKILL.md` |
+| `.agents/workflows/` | Multi-agent workflows (`pr-review`, `tax-correctness-review`, `solve-forms-batch`) | [docs/batch-forms.md](docs/batch-forms.md) |
 
 *Monorepo note:* `canon`, `cade`, `engine`, `engine/builder`, and `sources` share the root lockfile; `desktop` installs on its own. Always select the engine with `-w @openreturn/engine` (`-w engine` also matches nested `engine/builder`).
 
