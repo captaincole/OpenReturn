@@ -29,7 +29,7 @@ export interface EvalDefinition {
   title: string;
   /** What it measures, for a person who never ran it. */
   about: string;
-  /** What each scope reads, and how long it took on Claude Haiku. */
+  /** What each scope reads, and roughly how long it takes on Gemini Helium. */
   scopes: Record<EvalScope, string>;
   load(options: { scope: EvalScope; filter?: string; repeat: number }): Promise<EvalCase[]>;
 }

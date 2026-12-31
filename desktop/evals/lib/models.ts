@@ -25,14 +25,12 @@ export const EVAL_REASONING = "medium";
 export const REASONING_NOTE = `Local models run with reasoning effort \`${EVAL_REASONING}\`.`;
 
 const GEMINI = "google/gemini-helium";
-const HAIKU = "anthropic/claude-haiku-5-5";
 /* What a short run uses when no model is named. */
 const SHORT = new Set([GEMINI, "ollama/gemma4:31b"]);
 
 // MLX-only tags (-mlx, -nvfp4) do not run on a CUDA machine; use the GGUF tags.
 const ALL_MODELS: Omit<EvalModel, "runs" | "url">[] = [
   { label: "Gemini Helium", id: GEMINI },
-  { label: "Haiku 5.5", id: HAIKU },
   /* On CUDA the plain tag `gemma4:31b` resolves to Q4_K_M. */
   { label: "Gemma 4 26b QAT (4090)", id: "ollama/gemma4:26b-a4b-it-qat" },
   { label: "Gemma 4 31b Q4_K_M (4090)", id: "ollama/gemma4:31b" },

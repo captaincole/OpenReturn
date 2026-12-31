@@ -39,8 +39,8 @@ export const ingestEval: EvalDefinition = {
   about:
     "Cade gets a W-2, a 1099 or another form of a made-up taxpayer, and records what is on it. The score is the share of the printed values that he records correctly.",
   scopes: {
-    short: "One document of each type: 23 documents, about 3 minutes",
-    full: "Every document: 61 documents, about 8 minutes",
+    short: "One document of each type: 28 documents, about 4 minutes",
+    full: "Every document: 66 documents, about 9 minutes",
   },
   async load({ scope, filter, repeat }) {
     const cases = await loadIngestCases(scope, filter);
