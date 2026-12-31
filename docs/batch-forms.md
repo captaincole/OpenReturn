@@ -1,6 +1,6 @@
 # Writing Forms in Batches
 
-Notes and workflow rules from the push to cover every form on the IRS and FTB individual lists (195 federal, 62 California, 28,412 fields). The batch orchestrator lives at `.claude/workflows/solve-forms-batch.js`.
+Notes and workflow rules from the push to cover every form on the IRS and FTB individual lists (195 federal, 62 California, 28,412 fields). The batch orchestrator lives at `.agents/workflows/solve-forms-batch.js`.
 
 ## The pipeline for each form
 

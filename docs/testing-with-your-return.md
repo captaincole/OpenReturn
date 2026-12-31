@@ -11,7 +11,7 @@ report to the maintainer, privately. Each report shows us what to fix
 next — and every line that matches counts as proof the engine is right.
 
 Checkers are approved people, like code contributors. Ask the maintainer
-before you start (see [Contributing](contributing.md#who-can-contribute)).
+before you start (see [Contributing](../CONTRIBUTING.md#who-can-contribute)).
 
 ## Your privacy
 
