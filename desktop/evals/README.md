@@ -26,11 +26,11 @@ For a coding agent, for other models, and for the report. The commands drive the
 op run --env-file=desktop/.env.op -- npm run sandbox
 
 # In another terminal:
-npm run eval:ingest                                       # Haiku, one document of each type
+npm run eval:ingest                                       # Gemini Helium, one document of each type
 npm run eval:ingest -- --only=alex                        # only documents with "alex" in the name
 npm run eval:ingest -- --full                             # every document, twice; rewrites the report
 npm run eval:ingest -- ollama/gemma4:31b --runs=3         # a local model, three times
-npm run eval:prior-year                                   # Haiku, two short returns
+npm run eval:prior-year                                   # Gemini Helium, two short returns
 npm run eval:prior-year -- --full --runs=1                # every return that is on this computer, once
 npm run eval:ingest -- --full --publish                   # also puts the result in published/runs.json, for the app to show
 ```
