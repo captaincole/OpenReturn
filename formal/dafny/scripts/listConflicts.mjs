@@ -1,64 +1,64 @@
 /*
- * Extracts and prints every active RuleChoice / RuleOverride directly from the
- * compiled standalone Dafny JS bundle(s) (`formal/dafny/generated/IrsChecker.js`
- * and/or `formal/dafny/generated/CaChecker.js`).
+ * Extracts and prints every active RuleChoice / RuleOverride directly from each
+ * compiled per-statute Dafny JS bundle (`formal/dafny/generated/<scope>/<id>.js`).
  *
  * Usage:
  *   node formal/dafny/scripts/listConflicts.mjs
  *   node formal/dafny/scripts/listConflicts.mjs --irs
  *   node formal/dafny/scripts/listConflicts.mjs --ca
+ *   node formal/dafny/scripts/listConflicts.mjs --statute=irc-164
  *   node formal/dafny/scripts/listConflicts.mjs --substantive
  *   node formal/dafny/scripts/listConflicts.mjs --irs-over-statute
  *   node formal/dafny/scripts/listConflicts.mjs --json
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import vm from "node:vm";
+import { listStatutes, loadStatuteBundle } from "./statutes.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const dafnyRoot = resolve(__dirname, "..");
 const worktreeRoot = resolve(__dirname, "../../..");
 const formalReq = createRequire(resolve(worktreeRoot, "formal/package.json"));
 
 const onlyIrs = process.argv.includes("--irs");
 const onlyCa = process.argv.includes("--ca");
+const statuteArg = process.argv.find((arg) => arg.startsWith("--statute="))?.split("=")[1] ?? null;
 const onlyIrsOverStatute = process.argv.includes("--irs-over-statute");
 const onlySubstantive = process.argv.includes("--substantive");
 const asJson = process.argv.includes("--json");
 
-const bundles = [
-  { key: "irs", moduleName: "IrsChecker", path: resolve(__dirname, "../generated/IrsChecker.js") },
-  { key: "ca", moduleName: "CaChecker", path: resolve(__dirname, "../generated/CaChecker.js") },
-].filter((bundle) => {
-  if (onlyIrs && bundle.key !== "irs") return false;
-  if (onlyCa && bundle.key !== "ca") return false;
-  return existsSync(bundle.path);
-});
+const scope = onlyIrs ? "irs" : onlyCa ? "ca" : "all";
+const statutes = listStatutes(scope, statuteArg, dafnyRoot).filter((entry) =>
+  existsSync(entry.bundleFile),
+);
 
-if (bundles.length === 0) {
-  console.log(
-    "No compiled jurisdiction bundles found in formal/dafny/generated/. Run `verify.mjs` first.",
-  );
+if (statutes.length === 0) {
+  if (asJson) {
+    console.log("[]");
+  } else {
+    console.log(
+      "No compiled statute bundles found in formal/dafny/generated/. Run `verify.mjs` first.",
+    );
+  }
   process.exit(0);
 }
 
 const records = [];
-for (const bundle of bundles) {
-  const code = readFileSync(bundle.path, "utf8");
-  const mods = vm.runInNewContext(`${code}\n;({ ${bundle.moduleName} })`, {
-    require: formalReq,
-    console,
-    process,
-    Buffer,
-  });
-  const raw = mods[bundle.moduleName].__default.ActiveRuleConflicts();
+for (const statute of statutes) {
+  const { defaults } = loadStatuteBundle(statute, formalReq);
+  const conflictFn =
+    defaults?.ConflictRecords ?? defaults?.AllConflictRecords ?? defaults?.ModuleConflictRecords;
+  if (typeof conflictFn !== "function") continue;
+  const raw = conflictFn.call(defaults);
   for (let i = 0; i < raw.length; i++) {
     const record = raw[i];
     const text = (value) => value.toVerbatimString(false);
     records.push({
-      jurisdiction: bundle.key,
+      jurisdiction: statute.jurisdiction,
+      statuteId: statute.id,
       id: text(record.dtor_id),
       moduleName: text(record.dtor_moduleName),
       kind: text(record.dtor_kind),
@@ -72,7 +72,7 @@ for (const bundle of bundles) {
   }
 }
 
-// Enforce unique conflict IDs across all loaded jurisdictions
+// Enforce unique conflict IDs across all loaded statutes
 const ids = records.map((record) => record.id);
 if (new Set(ids).size !== ids.length) {
   const seen = new Set();
@@ -99,9 +99,9 @@ if (onlySubstantive) {
 }
 
 function printList() {
-  const scopeTag = onlyIrs ? " [IRS]" : onlyCa ? " [CA]" : "";
+  const scopeTag = statuteArg ? ` [${statuteArg}]` : onlyIrs ? " [IRS]" : onlyCa ? " [CA]" : "";
   console.log(
-    `Active in-code rule conflicts${scopeTag} (${filtered.length}${onlyIrsOverStatute ? " where IRS form/inst overrides literal USC text" : onlySubstantive ? " substantive legal conflicts for Neon High adjudication" : ` of ${records.length} total`}):\n`,
+    `Active in-code rule conflicts${scopeTag} (${filtered.length}${onlyIrsOverStatute ? " where IRS form/inst overrides literal USC text" : onlySubstantive ? " substantive legal conflicts for adjudication" : ` of ${records.length} total`}):\n`,
   );
 
   for (const record of filtered) {

@@ -1,6 +1,6 @@
 /*
  * Cade reaches Canon only through the calls that the app gives it
- * (src/mastra/canon/client.ts). It never imports Canon's code or opens the corpus.
+ * (src/canon/client.ts). It never imports Canon's code or opens the corpus.
  */
 
 import { readdirSync, readFileSync } from "node:fs";

@@ -1,26 +1,17 @@
 /*
  * Escape-hatch audit + Wiring audit + Parallel SHA-256-cached Z3 verification +
- * Standalone JS compile.
+ * Per-statute standalone JS compile.
  *
- * Supports independent jurisdiction scopes (`irs/` and `ca/`) as well as infra-only
- * (`shared/TaxCore.dfy`) so each PR verifies standalone:
- *  - Audits every `.dfy` file for forbidden escape hatches (`assume`, `{:verify false}`,
- *    `{:axiom}`, `{:extern}`, `expect`, `real`).
- *  - Runs `checkWiring.mjs` to enforce clause reachability, `Facts` field usage,
- *    `RuleChoice`/`RuleOverride` wiring, `ClauseCitations()` validity, and zero raw block-ID literals.
- *  - Verifies the `.dfy` files in parallel: 4 Dafny processes with 2 solvers each. Set
- *    DAFNY_WORKERS to change the number of processes.
- *  - Remembers each file that passed, by the SHA-256 of what its proof depends on: the
- *    file, the files it includes, and only the source ids it names. All worktrees share
- *    the record (`dafny-cache/` in the repository's git folder), so a file is proved once.
- *  - Compiles `irs/IrsChecker.dfy` -> `generated/IrsChecker.js` and/or
- *    `ca/CaChecker.dfy` -> `generated/CaChecker.js` whenever present.
+ * Each registered statute lives in its own isolated folder (`<scope>/<id>/`)
+ * listed in `<scope>/statutes.json` and compiles independently to
+ * `generated/<scope>/<id>.js`. Unlisted work-in-progress folders sit inert.
  *
  * Flags:
  *  - `--no-cache`      Force a full cold Z3 verification of every file.
  *  - `--skip-wiring`   Skip the static `checkWiring.mjs` audit.
- *  - `--scope=irs`     Verify & compile only `shared/` + `irs/`.
- *  - `--scope=ca`      Verify & compile only `shared/` + `ca/`.
+ *  - `--scope=irs`     Verify & compile only `shared/` + registered `irs/` statutes.
+ *  - `--scope=ca`      Verify & compile only `shared/` + registered `ca/` statutes.
+ *  - `--statute=<id>`  Verify & compile only a single registered statute (e.g. `irc-164`).
  */
 
 import { execFile, execFileSync } from "node:child_process";
@@ -30,6 +21,7 @@ import { cpus } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { listStatutes, parseScopeAndStatute } from "./statutes.mjs";
 
 const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -37,42 +29,27 @@ const dafnyRoot = join(__dirname, "..");
 const dafnyBin = process.env.DAFNY_BIN || "/opt/homebrew/bin/dafny";
 const noCache = process.argv.includes("--no-cache");
 const skipWiring = process.argv.includes("--skip-wiring");
-const scopeArg = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
+const { scope: scopeArg, statute: statuteArg } = parseScopeAndStatute(process.argv);
 const workers = Number(process.env.DAFNY_WORKERS) || Math.min(4, cpus().length);
 const SOLVERS_PER_WORKER = 2;
-
-if (!["all", "irs", "ca"].includes(scopeArg)) {
-  console.error(`Unknown --scope=${scopeArg} (expected all, irs, or ca)`);
-  process.exit(1);
-}
-
-const ENTRYPOINTS = [
-  { scope: "irs", name: "IrsChecker", file: join(dafnyRoot, "irs/IrsChecker.dfy") },
-  { scope: "ca", name: "CaChecker", file: join(dafnyRoot, "ca/CaChecker.dfy") },
-];
 
 function listDfyFiles(dir) {
   if (!existsSync(dir)) return [];
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
-    if (
-      entry.isDirectory() &&
-      !["generated", "packets", ".dafny-cache", "sweeps"].includes(entry.name)
-    ) {
-      out.push(...listDfyFiles(full));
-    } else if (entry.isFile() && entry.name.endsWith(".dfy")) {
-      out.push(full);
-    }
+    if (entry.isFile() && entry.name.endsWith(".dfy")) out.push(full);
   }
   return out.sort();
 }
 
-const scanDirs = [join(dafnyRoot, "shared")];
-if (scopeArg === "all" || scopeArg === "irs") scanDirs.push(join(dafnyRoot, "irs"));
-if (scopeArg === "all" || scopeArg === "ca") scanDirs.push(join(dafnyRoot, "ca"));
-
-const dfyFiles = scanDirs.flatMap((dir) => listDfyFiles(dir)).sort();
+const statutes = listStatutes(scopeArg, statuteArg, dafnyRoot);
+const dfyFiles = [
+  ...listDfyFiles(join(dafnyRoot, "shared")),
+  ...statutes.flatMap((entry) =>
+    [entry.sourceIdsFile, entry.dfyFile].filter((file) => existsSync(file)),
+  ),
+].sort();
 
 const forbidden = [
   { name: "assume", re: /\bassume\b/ },
@@ -119,10 +96,10 @@ console.log(
 
 // 1b. Static wiring, dead-code, field-usage, conflict-wiring & citation-literal audit
 if (!skipWiring) {
+  const wiringArgs = [join(__dirname, "checkWiring.mjs"), `--scope=${scopeArg}`];
+  if (statuteArg) wiringArgs.push(`--statute=${statuteArg}`);
   try {
-    execFileSync(process.execPath, [join(__dirname, "checkWiring.mjs"), `--scope=${scopeArg}`], {
-      stdio: "inherit",
-    });
+    execFileSync(process.execPath, wiringArgs, { stdio: "inherit" });
   } catch {
     process.exit(1);
   }
@@ -132,14 +109,20 @@ if (!skipWiring) {
  * 2. Parallel per-file Z3 verification. One small file per passed proof, named by its
  * hash, so that worktrees can read and write the record at the same time.
  */
-const gitDir = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
-  cwd: dafnyRoot,
-  encoding: "utf8",
-}).trim();
-const cacheDir = join(gitDir, "dafny-cache");
-mkdirSync(cacheDir, { recursive: true });
-
-const entrypointFiles = new Set(ENTRYPOINTS.map((entry) => entry.file));
+const cacheDir =
+  process.env.DAFNY_CACHE_DIR ||
+  join(
+    execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
+      cwd: dafnyRoot,
+      encoding: "utf8",
+    }).trim(),
+    "dafny-cache",
+  );
+try {
+  mkdirSync(cacheDir, { recursive: true });
+} catch {
+  /* Cache dir may be read-only (e.g. sandboxed runs); verification still runs without writing cache. */
+}
 
 /* The source-id constants a module names, each with its value. */
 function namedSourceIds(moduleSource, idsSource) {
@@ -172,7 +155,7 @@ function fileHash(file) {
   return hash.digest("hex");
 }
 
-const toVerify = dfyFiles.filter((file) => !entrypointFiles.has(file));
+const toVerify = dfyFiles;
 let verifiedGoals = 0;
 let cachedFiles = 0;
 let freshFiles = 0;
@@ -205,7 +188,11 @@ async function worker() {
       );
       const summary = stdout.match(/(\d+)\s+verified,\s+0\s+errors/);
       const goals = summary ? Number(summary[1]) : 0;
-      writeFileSync(recordPath, JSON.stringify({ file: rel, goals }));
+      try {
+        writeFileSync(recordPath, JSON.stringify({ file: rel, goals }));
+      } catch {
+        /* Ignore read-only cache errors; proof already succeeded. */
+      }
       verifiedGoals += goals;
       freshFiles += 1;
     } catch (err) {
@@ -229,24 +216,29 @@ console.log(
   `Z3 verify (${verifyMs} ms, ${workers} workers): ${verifiedGoals} verified, 0 errors (${freshFiles} fresh, ${cachedFiles} cached)`,
 );
 
-// 3. Compile standalone JS bundles for each present jurisdiction entrypoint
-const outDir = join(dafnyRoot, "generated");
-mkdirSync(outDir, { recursive: true });
-
-for (const ep of ENTRYPOINTS) {
-  if (scopeArg !== "all" && ep.scope !== scopeArg) continue;
-  if (!existsSync(ep.file)) continue;
-  const outPrefix = join(outDir, ep.name);
+// 3. Compile standalone JS bundle independently for each registered statute
+for (const statute of statutes) {
+  if (!existsSync(statute.dfyFile)) {
+    console.error(`Missing statute module: ${relative(dafnyRoot, statute.dfyFile)}`);
+    process.exit(1);
+  }
+  mkdirSync(dirname(statute.bundlePrefix), { recursive: true });
   const t1 = performance.now();
   execFileSync(
     dafnyBin,
-    ["translate", "js", "--no-verify", "--include-runtime", `--output=${outPrefix}`, ep.file],
+    [
+      "translate",
+      "js",
+      "--no-verify",
+      "--include-runtime",
+      `--output=${statute.bundlePrefix}`,
+      statute.dfyFile,
+    ],
     { encoding: "utf8" },
   );
   const compileMs = Math.round(performance.now() - t1);
-  const jsPath = `${outPrefix}.js`;
-  const jsSize = statSync(jsPath).size;
+  const jsSize = statSync(statute.bundleFile).size;
   console.log(
-    `JS compile [${ep.scope}] (${compileMs} ms): ${jsPath} (${(jsSize / 1024).toFixed(1)} KB)`,
+    `JS compile [${statute.jurisdiction}/${statute.id}] (${compileMs} ms): ${relative(dafnyRoot, statute.bundleFile)} (${(jsSize / 1024).toFixed(1)} KB)`,
   );
 }

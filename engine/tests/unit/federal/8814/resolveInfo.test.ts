@@ -195,6 +195,7 @@ describe("resolve8814Info", () => {
       privateActivityBondInterest: 40,
       line12LessAlaskaDividends: 100,
       eicWorksheet1Line4: 100,
+      ptcWorksheet12Line1: 5490,
     });
   });
 });

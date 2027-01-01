@@ -15,6 +15,7 @@ import {
   type ModelConfig,
   type TokenUsage,
 } from "./llm";
+import { googleUsageOf } from "./llmGoogle";
 import { outputFormatSchema } from "./outputFormat";
 import { zodToParameters } from "./tools";
 
@@ -138,10 +139,55 @@ async function askOpenAiCompatible(
   return { output: JSON.parse(text), usage: answer.usage && { input, output } };
 }
 
+function googlePart(part: QuestionPart): unknown {
+  if (part.type === "text") return { text: part.text };
+  return { inlineData: { mimeType: part.mediaType, data: part.data } };
+}
+
+interface GoogleStructuredAnswer {
+  candidates?: Array<{
+    content?: { parts?: Array<{ text?: string; thought?: boolean }> };
+    finishReason?: string;
+  }>;
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+  };
+}
+
+async function askGoogle(question: Question<z.ZodType>): Promise<StructuredAnswer<unknown>> {
+  const answer = (await send(
+    question,
+    {},
+    {
+      systemInstruction: { parts: [{ text: question.system }] },
+      contents: [{ role: "user", parts: question.parts.map(googlePart) }],
+      generationConfig: {
+        ...(question.config.maxOutputTokens === undefined
+          ? {}
+          : { maxOutputTokens: question.config.maxOutputTokens }),
+        responseMimeType: "application/json",
+        responseJsonSchema: outputFormatSchema(question.schema),
+      },
+    },
+  )) as GoogleStructuredAnswer;
+  const candidate = answer.candidates?.[0];
+  const text = candidate?.content?.parts?.find((part) => !part.thought && part.text)?.text;
+  if (!text || candidate?.finishReason !== "STOP")
+    throw new Error(`${question.name}: the model stopped with "${candidate?.finishReason}"`);
+  return { output: JSON.parse(text), usage: googleUsageOf(answer.usageMetadata) };
+}
+
 export async function askStructured<Schema extends z.ZodType>(
   question: Question<Schema>,
 ): Promise<StructuredAnswer<z.infer<Schema>>> {
-  const ask = question.config.provider === "anthropic" ? askClaude : askOpenAiCompatible;
+  const ask =
+    question.config.provider === "anthropic"
+      ? askClaude
+      : question.config.provider === "google"
+        ? askGoogle
+        : askOpenAiCompatible;
   const { output, usage } = await ask(question);
   return { output: question.schema.parse(output), usage };
 }

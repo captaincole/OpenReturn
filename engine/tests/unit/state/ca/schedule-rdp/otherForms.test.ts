@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import { lookupStandardDeduction } from "../../../../../src/data/standardDeduction.js";
+import { CA_SEPARATE_RETURN_SPOUSE_KEYS } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { CA_SPECS } from "../../../../../src/state/ca/index.js";
@@ -215,7 +216,10 @@ describe.each([
 
 describe("the deductions comparison on a California return that is not an RDP filing", () => {
   it("takes California's standard deduction for the California filing status", () => {
-    const result = evaluate(tcbCa007Scenario);
+    /* Her spouse itemizes, which leaves no standard deduction: here the spouse does not. */
+    const { spouseItemizes } = CA_SEPARATE_RETURN_SPOUSE_KEYS;
+    const facts = tcbCa007Scenario.facts.filter(({ key }) => key !== spouseItemizes);
+    const result = evaluate({ ...tcbCa007Scenario, facts });
     const status = result.filingInfo.californiaFilingStatus!;
     const ca = result.deductions.comparison?.ca;
     expect(ca?.standard).toBe(lookupStandardDeduction("state-ca", 2025, status));

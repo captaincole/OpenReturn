@@ -1,10 +1,20 @@
 /* The four states of a field, as a color and always with its words or number next to it. */
-import {
-  FIELD_STATES,
-  STATE_LABELS,
-  type FieldState,
-  type StateCounts,
-} from "../../core/formGraph";
+import type { FieldState, StateCounts } from "../../core/formGraph";
+import { FIELD_STATES } from "../../viewModels/formGraphScreen";
+
+export const STATE_LABELS: Record<FieldState, string> = {
+  verified: "Verified",
+  locked: "Locked",
+  not_run: "Not run",
+  unsupported: "Unsupported",
+};
+
+export const STATE_MEANINGS: Record<FieldState, string> = {
+  verified: "A test return with an answer key gives the line a value.",
+  locked: "Only a test return with no answer key gives it a value.",
+  not_run: "The line has a rule, and no test return gives it a value.",
+  unsupported: "The engine leaves the line blank.",
+};
 
 export const STATE_COLOR: Record<FieldState, string> = {
   verified: "var(--positive-fg)",

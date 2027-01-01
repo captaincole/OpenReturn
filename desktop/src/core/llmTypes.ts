@@ -36,12 +36,14 @@ export interface LlmToolCall {
   arguments: Record<string, unknown>;
   /** Why the arguments could not be read. They are then empty, and the tool must not run. */
   problem?: string;
+  /** Opaque thinking state returned by Gemini on a tool call; must be echoed back unchanged. */
+  thoughtSignature?: string;
 }
 
 export interface LlmAttachment {
   filename: string;
   mimeType: string;
-  /** Raw base64 (without data: prefix) — PDF for Anthropic, or PNG pages for OpenAI/Ollama. */
+  /** Raw base64 (without data: prefix) — PDF for Anthropic/Google, or PNG pages for OpenAI/Ollama. */
   base64Pages: string[];
   isPdfNative: boolean;
 }
@@ -105,9 +107,17 @@ export interface StreamRequest {
   tools: ToolJsonSchema[];
   /** The model must answer with this tool, not with words. */
   requiredTool?: string;
-  maxTokens: number;
+  maxTokens?: number;
   onEvent?: (event: StreamEvent) => void;
   signal?: AbortSignal;
+}
+
+/** A server that fails after its first words sends the reason as a line of the stream. */
+export function stoppedAnswer(error: unknown): string {
+  /* Google names its kind of error "status", the others "type". */
+  const { message, type, status } = Object(error) as Record<string, unknown>;
+  const reason = [error, message, type, status].find((part) => part && typeof part === "string");
+  return `The provider stopped the answer: ${String(reason ?? "unknown error")}`;
 }
 
 /* A model that runs into its output limit stops in the middle of the arguments. */

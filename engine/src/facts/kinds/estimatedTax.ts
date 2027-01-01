@@ -9,6 +9,9 @@
  * it was paid (irs-2210-inst-2025::sec::table-1-estimated-tax-payments::b02).
  */
 
+import { CA_PAYMENT_KEYS } from "./caPayments.js";
+import { STATE_INCOME_TAX_KEYS } from "./stateIncomeTaxPaid.js";
+
 type FactRow = { key: string; value: unknown; category: string };
 
 const ESTIMATED_TAX_CATEGORY = "estimated_payments";
@@ -63,7 +66,7 @@ export const ESTIMATED_TAX_KEYS = {
   returnFiledAndPaidOn: "estimated_tax_penalty.return_filed_and_paid_on",
 } as const;
 
-/* A dated amount: an estimated tax payment, or federal income tax withheld on that day. */
+/* Federal income tax withheld on that day. */
 export interface DatedAmountFactValue {
   date: string;
   amount: number;
@@ -72,6 +75,23 @@ export interface DatedAmountFactValue {
 export interface DatedAmountFact {
   key: string;
   value: DatedAmountFactValue;
+}
+
+/*
+ * One estimated tax payment. Only Forms 2210 and 2210-F read the day, so it is
+ * left out when the taxpayer does not know it, and the form asks for it when it
+ * files. The fact can then hold the amount alone, a number.
+ */
+export interface EstimatedTaxPaymentFactValue {
+  amount: number;
+  date?: string;
+  /* Stated when the day suggests another year's payment: the taxpayer said it was for 2025. */
+  taxYear?: 2025;
+}
+
+export interface EstimatedTaxPaymentFact {
+  key: string;
+  value: EstimatedTaxPaymentFactValue;
 }
 
 export type WaiverRequest = "entire" | "part";
@@ -153,19 +173,66 @@ function hasPrefix(key: string, prefix: string): boolean {
   return key.startsWith(prefix) && key.length > prefix.length;
 }
 
-function datedFacts(facts: ReadonlyArray<FactRow>, prefix: string): DatedAmountFact[] {
-  return facts
-    .filter((row) => row.category === ESTIMATED_TAX_CATEGORY && hasPrefix(row.key, prefix))
-    .map((row) => ({ key: row.key, value: row.value as DatedAmountFactValue }));
+export const isEstimatedTaxPaymentFactKey = (key: string): boolean =>
+  hasPrefix(key, PAYMENT_PREFIX);
+
+/* An amount as the forms read it: 0 is one, "1,000" is not. */
+export const isDollars = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+/* A payment as the forms read it, the amount 0 for none; undefined when the value states no 2025 amount. */
+export function estimatedTaxPaymentOf(value: unknown): EstimatedTaxPaymentFactValue | undefined {
+  const fields = typeof value === "object" && value ? value : { amount: value || 0 };
+  const { amount, date, taxYear } = fields as Record<string, unknown>;
+  const day = date ?? undefined;
+  if (!isDollars(amount) || (day !== undefined && typeof day !== "string")) return undefined;
+  if (taxYear !== undefined && taxYear !== 2025) return undefined;
+  return { amount, date: day, taxYear };
 }
 
-/* Every 2025 estimated tax payment, in the order recorded. */
-export function getEstimatedTaxPaymentFacts(facts: ReadonlyArray<FactRow>): DatedAmountFact[] {
-  return datedFacts(facts, PAYMENT_PREFIX);
+/*
+ * Every 2025 estimated tax payment, in the order recorded. The key alone names
+ * one, as it does the applied overpayment: one recorded in another category counts.
+ */
+export function getEstimatedTaxPaymentFacts(
+  facts: ReadonlyArray<FactRow>,
+): EstimatedTaxPaymentFact[] {
+  return facts.flatMap(({ key, value }) => {
+    const payment = isEstimatedTaxPaymentFactKey(key) ? estimatedTaxPaymentOf(value) : undefined;
+    return payment?.amount ? [{ key, value: payment }] : [];
+  });
+}
+
+/* The payments whose day Form 2210 or Form 2210-F asks for, once it files. */
+export const undatedPaymentKeys = (payments: readonly EstimatedTaxPaymentFact[]): string[] =>
+  payments.filter(({ value }) => value.date === undefined).map(({ key }) => key);
+
+/* The payments that are one total for the return. */
+const PAYMENT_TOTAL_KEYS = new Set<string>([
+  ESTIMATED_TAX_KEYS.priorYearOverpaymentApplied,
+  ESTIMATED_TAX_KEYS.extensionPayment,
+  ...Object.values(CA_PAYMENT_KEYS),
+  ...Object.values(STATE_INCOME_TAX_KEYS),
+]);
+export const isPaymentTotalKey = (key: string): boolean => PAYMENT_TOTAL_KEYS.has(key);
+
+/*
+ * A payment stated in a way no form can read ("1,000"). The forms would count it
+ * as none with no word, so record-tax-facts refuses it and a saved one is a
+ * pending fact. A saved null or false states none.
+ */
+export function isUnreadablePayment({ key, value }: { key: string; value?: unknown }): boolean {
+  if (isEstimatedTaxPaymentFactKey(key)) return estimatedTaxPaymentOf(value) === undefined;
+  return isPaymentTotalKey(key) && !isDollars(value || 0);
 }
 
 export function getDatedWithholdingFacts(facts: ReadonlyArray<FactRow>): DatedAmountFact[] {
-  return datedFacts(facts, DATED_WITHHOLDING_PREFIX);
+  return facts
+    .filter(
+      (row) =>
+        row.category === ESTIMATED_TAX_CATEGORY && hasPrefix(row.key, DATED_WITHHOLDING_PREFIX),
+    )
+    .map((row) => ({ key: row.key, value: row.value as DatedAmountFactValue }));
 }
 
 export function isWaiverRequest(value: unknown): value is WaiverRequest {

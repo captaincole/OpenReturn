@@ -35,7 +35,7 @@ export function SearchHits(props: {
             </div>
           </div>
           <p
-            className="text-[14.5px] leading-relaxed whitespace-pre-wrap"
+            className="max-w-[820px] text-[14.5px] leading-relaxed whitespace-pre-wrap"
             style={{ color: "var(--text-primary)" }}
           >
             {hit.text.slice(0, 750)}

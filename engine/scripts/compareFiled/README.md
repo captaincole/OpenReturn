@@ -1,6 +1,6 @@
 # Private comparison kit
 
-Claude Code follows the `verify-with-filed-return` skill (`.claude/skills/verify-with-filed-return/SKILL.md`) when it uses this kit.
+Agents follow the `verify-with-filed-return` skill (`.agents/plugins/openreturn/skills/verify-with-filed-return/SKILL.md`) when using this kit.
 
 Checks the OpenReturn engine against a tax return you already filed. The full
 guide is [docs/testing-with-your-return.md](../../../docs/testing-with-your-return.md).

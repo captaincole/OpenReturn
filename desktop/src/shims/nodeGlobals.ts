@@ -6,7 +6,7 @@
  *   the code takes its own default.
  * - `Buffer`: generate-tax-documents wraps the bytes of its files in it.
  *
- * The tests run in Node, which has both: e2e/specs/cadeTools.e2e.ts checks the real page.
+ * The tests run in Node, which has both: tests/e2e/specs/cadeTools.e2e.ts checks the real page.
  */
 import { ensureBufferShim } from "./bufferPolyfill";
 
