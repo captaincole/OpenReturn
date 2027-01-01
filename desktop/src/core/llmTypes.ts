@@ -114,8 +114,9 @@ export interface StreamRequest {
 
 /** A server that fails after its first words sends the reason as a line of the stream. */
 export function stoppedAnswer(error: unknown): string {
-  const { message, type } = Object(error) as Record<string, unknown>;
-  const reason = [error, message, type].find((part) => part && typeof part === "string");
+  /* Google names its kind of error "status", the others "type". */
+  const { message, type, status } = Object(error) as Record<string, unknown>;
+  const reason = [error, message, type, status].find((part) => part && typeof part === "string");
   return `The provider stopped the answer: ${String(reason ?? "unknown error")}`;
 }
 

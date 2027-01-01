@@ -97,6 +97,14 @@ describe("an answer in pieces", () => {
     expect((await ask(CLAUDE, pieces)).result.text).toBe("Your refund is $585.");
   });
 
+  it("is whole when a server sends several pieces in one list", async () => {
+    const pieces = ["One ", "two ", "three"].map((content) => ({
+      choices: [{ delta: { content } }],
+    }));
+    const { result } = await ask(OLLAMA, [line(pieces)]);
+    expect(result.text).toBe("One two three");
+  });
+
   it("is an error when a piece cannot be read, not a shorter answer", async () => {
     await expect(ask(CLAUDE, [says("Your refund "), 'data: {"type": "content_bl'])).rejects.toThrow(
       "could not be read",

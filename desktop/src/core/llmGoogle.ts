@@ -1,6 +1,7 @@
 /* Google's Gemini generateContent API: the request, and the events of its streamed answer. */
 import {
   defaultEndpoint,
+  stoppedAnswer,
   type LlmAttachment,
   type LlmMessage,
   type LlmToolCall,
@@ -115,7 +116,7 @@ interface GoogleUsage {
 interface GoogleEvent {
   candidates?: Array<{ content?: { parts?: GooglePart[] }; finishReason?: string }>;
   usageMetadata?: GoogleUsage;
-  error?: { message?: string; status?: string };
+  error?: unknown;
 }
 
 function stopReasonOf(reason: string | undefined): string | undefined {
@@ -146,7 +147,7 @@ class GoogleAnswer {
 
   read = (event: GoogleEvent): void => {
     if (event.error) {
-      this.error = `The provider stopped the answer: ${event.error.message ?? event.error.status ?? "unknown error"}`;
+      this.error = stoppedAnswer(event.error);
       return;
     }
     const counts = googleUsageOf(event.usageMetadata);

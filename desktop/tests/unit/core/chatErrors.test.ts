@@ -60,6 +60,36 @@ describe("a chat turn that the model server refuses", () => {
     expect(shown).not.toMatch(/[{}]|HTTP|_error|x-api-key/);
   });
 
+  /* Google sends its JSON with line breaks, and refuses a bad key with 400 or 403. */
+  const google = (code: number, status: string, message: string, reason?: string) =>
+    JSON.stringify(
+      { error: { code, message, status, ...(reason ? { details: [{ reason }] } : {}) } },
+      null,
+      2,
+    );
+  const badKey = "API key not valid. Please pass a valid API key.";
+  it.each([
+    ["by its sentence", 400, google(400, "INVALID_ARGUMENT", badKey)],
+    [
+      "by its code",
+      400,
+      google(400, "INVALID_ARGUMENT", "API key expired. Please renew it.", "API_KEY_INVALID"),
+    ],
+    ["without permission", 403, google(403, "PERMISSION_DENIED", "The caller is not allowed.")],
+  ])("says that Gemini did not accept the key: %s", async (_, status, body) => {
+    expect(await chatErrorFor("google", [refusal(status, body)])).toBe(
+      "The model server did not accept the API key. Check the key in Settings.",
+    );
+  });
+
+  it("does not blame the key when Gemini refuses a request that talks about keys", async () => {
+    const words = 'Bad text: "API_KEY_INVALID", "PERMISSION_DENIED", "API key not valid"';
+    const body = google(400, "INVALID_ARGUMENT", words);
+    expect(await chatErrorFor("google", [refusal(400, body)])).toBe(
+      `The model server refused the request (HTTP 400). It said: ${words}`,
+    );
+  });
+
   const long = "tools.0: ".repeat(60);
   it.each([
     [
@@ -123,6 +153,10 @@ describe("a chat turn that breaks off", () => {
     ["a last line with no line break", "openai", `data: ${overloaded}`],
     ["bare JSON", "openai", `${overloaded}\n`],
     ["a list", "openai", `data: [${overloaded}]\n\n`],
+    ["the second in a list", "openai", `data: [{"choices":[]},${overloaded}]\n\n`],
+    ["Gemini's", "google", 'data: {"error":{"code":503,"message":"Overloaded"}}\n\n'],
+    ["Gemini's plain sentence", "google", 'data: {"error":"Overloaded"}\n\n'],
+    ["Gemini's, with no sentence", "google", 'data: {"error":{"status":"Overloaded"}}\n\n'],
   ] as const)("shows a reason in the stream, not a blank answer: %s", async (_, from, chunk) => {
     const shown = await chatErrorFor(from, [
       { type: "status", status: 200 },

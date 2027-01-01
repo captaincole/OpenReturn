@@ -16,7 +16,10 @@ const REFUSALS: [RegExp, string][] = [
     /^413|"context_length_exceeded"|: ?"(Request too large|prompt is too long|This model's maximum context length)/,
     "The conversation or the document is too large for this model, or for your account with its provider. Pick another model in Settings.",
   ],
-  [/^401/, "The model server did not accept the API key. Check the key in Settings."],
+  [
+    /^401|"API_KEY_INVALID"|"PERMISSION_DENIED"|: ?"API key not valid/,
+    "The model server did not accept the API key. Check the key in Settings.",
+  ],
   [
     /^404/,
     "The model server does not know this model, or its address is wrong. Check both in Settings.",
