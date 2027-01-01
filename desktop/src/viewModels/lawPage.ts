@@ -1,5 +1,6 @@
 /* The open page of the law: a level of its contents, or a section with each line laid out. */
 import type { LawSectionView, LawSource, LawToc } from "../canonHost/lawReader";
+import { buildDafnyDocument, type SectionDafnyDocument } from "../core/dafnyDocument";
 import { lawLines, lawParts, type LawPart } from "../core/lawLines";
 import type { AppModel } from "../core/state/appModel";
 import type { LawPage } from "../core/state/library";
@@ -38,6 +39,8 @@ export interface LawSection {
   blocks: LawBlock[];
   /** Formal verification summary for this section, or null when no Dafny module covers it. */
   coverage: SectionCoverageSummary | null;
+  /** Complexity-ordered continuous Dafny document and dependency index for reading margins. */
+  dafnyDoc: SectionDafnyDocument;
 }
 
 export interface LawReaderState {
@@ -54,6 +57,18 @@ function sectionOf(view: LawSectionView, coverageData: StatuteCoverageData | nul
   const firstBlockId = view.blocks[0]?.blockId;
   const sectionId = firstBlockId ? sectionIdOfBlock(firstBlockId) : null;
   const sectionCoverage = sectionId ? (coverageData?.sections[sectionId] ?? null) : null;
+  const blocks: LawBlock[] = view.blocks.map(({ blockId, citation, path, text }) => ({
+    blockId,
+    citation,
+    versionHeading: headings.get(blockId) ?? null,
+    cited: blockId === view.targetBlockId,
+    parts: lawParts(lawLines(path, text)),
+    coverage: coverageData?.blocks[blockId] ?? null,
+  }));
+  const sectionModules = sectionCoverage
+    ? (coverageData?.modules.filter((mod) => sectionCoverage.modules.includes(mod.moduleName)) ??
+      [])
+    : [];
   return {
     source: view.source,
     citation: view.section.citation,
@@ -61,14 +76,8 @@ function sectionOf(view: LawSectionView, coverageData: StatuteCoverageData | nul
     levels: view.section.breadcrumbs,
     release: view.release,
     coverage: sectionCoverage,
-    blocks: view.blocks.map(({ blockId, citation, path, text }) => ({
-      blockId,
-      citation,
-      versionHeading: headings.get(blockId) ?? null,
-      cited: blockId === view.targetBlockId,
-      parts: lawParts(lawLines(path, text)),
-      coverage: coverageData?.blocks[blockId] ?? null,
-    })),
+    dafnyDoc: buildDafnyDocument(blocks, sectionModules),
+    blocks,
   };
 }
 

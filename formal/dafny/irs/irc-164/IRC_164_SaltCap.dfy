@@ -39,7 +39,7 @@ module IRC_164_SaltCap {
   import IrsSourceIds
 
   // ---------------------------------------------------------------------------
-  // Policy
+  // 1. Setup — Policy choices, typed input facts, and return snapshot
   // ---------------------------------------------------------------------------
 
   datatype MfsPhaseoutRule =
@@ -54,6 +54,48 @@ module IRC_164_SaltCap {
     mfsPhaseoutRule: MfsPhaseoutRule,
     housingDeductionRule: HousingDeductionRule
   )
+
+  datatype Facts = Facts(
+    filingStatus: FilingStatus,
+    // Form 1040 or 1040-SR, line 11b (AGI); may be negative
+    agi: Dollars,
+    // IRC § 911 exclusion (Form 2555, line 45)
+    excludedForeignEarnedIncome911: Dollars,
+    // IRC § 911(c)(4)(A) foreign housing deduction (Form 2555, line 50; governed by housingDeductionRule)
+    foreignHousingDeduction911: Dollars,
+    // IRC § 931 exclusion (Form 4563, line 15)
+    excludedAmericanSamoaIncome931: Dollars,
+    // IRC § 933 exclusion (Puerto Rico income excluded)
+    excludedPuertoRicoIncome933: Dollars,
+    // Aggregate taxes taken into account under § 164(a)(1)–(3) and (b)(5) (Schedule A line 5d).
+    // Treated as an upstream input; excludes foreign real property (§ 164(b)(6)(A)) and trade/business taxes.
+    saltPaid5d: Dollars
+  )
+
+  predicate FactsValid(f: Facts) {
+    f.excludedForeignEarnedIncome911 >= 0 &&
+    f.foreignHousingDeduction911 >= 0 &&
+    f.excludedAmericanSamoaIncome931 >= 0 &&
+    f.excludedPuertoRicoIncome933 >= 0 &&
+    f.saltPaid5d >= 0
+  }
+
+  // Schedule A line 5e (the capped SALT deduction).
+  datatype ReturnSnapshot = ReturnSnapshot(
+    saltDeduction5e: Dollars
+  )
+
+  // ---------------------------------------------------------------------------
+  // 2. Constants — Verbatim StatuteNumber anchors & rule choices
+  // ---------------------------------------------------------------------------
+
+  const BASE_LIMIT_2025 := StatuteNumber(40000, "calendar year 2025, $40,000", IrsSourceIds.USC_s164__b_7_A)
+  const THRESHOLD_2025 := StatuteNumber(500000, "calendar year 2025, $500,000", IrsSourceIds.USC_s164__b_7_B_ii)
+  const FLOOR_2025 := StatuteNumber(10000, "less than $10,000", IrsSourceIds.USC_s164__b_7_B_iii)
+  const PHASEOUT_RATE_PCT := StatuteNumber(30, "reduced by 30 percent", IrsSourceIds.USC_s164__b_7_B_i)
+
+  // Statutory "half" divisor (2) for married filing separately.
+  const HALF_DIVISOR: int := 1 + 1
 
   // Textual reading ambiguity (diverges ONLY for MFS filers with $250,000 < MAGI < $350,000).
   // No published authority adopts HalveEachConstant; recorded to prove the exact divergence zone.
@@ -116,76 +158,22 @@ module IRC_164_SaltCap {
   }
 
   // ---------------------------------------------------------------------------
-  // 2025 Statutory Constants (verified against verbatim text by checkNumbers.mjs)
+  // 3. Cross-Form & Direct References (1st-order rules, no internal calls)
   // ---------------------------------------------------------------------------
 
-  const BASE_LIMIT_2025 := StatuteNumber(40000, "calendar year 2025, $40,000", IrsSourceIds.USC_s164__b_7_A)
-  const THRESHOLD_2025 := StatuteNumber(500000, "calendar year 2025, $500,000", IrsSourceIds.USC_s164__b_7_B_ii)
-  const FLOOR_2025 := StatuteNumber(10000, "less than $10,000", IrsSourceIds.USC_s164__b_7_B_iii)
-  const PHASEOUT_RATE_PCT := StatuteNumber(30, "reduced by 30 percent", IrsSourceIds.USC_s164__b_7_B_i)
-
-  // Statutory "half" divisor (2) for married filing separately.
-  const HALF_DIVISOR: int := 1 + 1
-
-  // ---------------------------------------------------------------------------
-  // Typed Input Facts & Return Snapshot
-  // ---------------------------------------------------------------------------
-
-  datatype Facts = Facts(
-    filingStatus: FilingStatus,
-    // Form 1040 or 1040-SR, line 11b (AGI); may be negative
-    agi: Dollars,
-    // IRC § 911 exclusion (Form 2555, line 45)
-    excludedForeignEarnedIncome911: Dollars,
-    // IRC § 911(c)(4)(A) foreign housing deduction (Form 2555, line 50; governed by housingDeductionRule)
-    foreignHousingDeduction911: Dollars,
-    // IRC § 931 exclusion (Form 4563, line 15)
-    excludedAmericanSamoaIncome931: Dollars,
-    // IRC § 933 exclusion (Puerto Rico income excluded)
-    excludedPuertoRicoIncome933: Dollars,
-    // Aggregate taxes taken into account under § 164(a)(1)–(3) and (b)(5) (Schedule A line 5d).
-    // Treated as an upstream input; excludes foreign real property (§ 164(b)(6)(A)) and trade/business taxes.
-    saltPaid5d: Dollars
-  )
-
-  predicate FactsValid(f: Facts) {
-    f.excludedForeignEarnedIncome911 >= 0 &&
-    f.foreignHousingDeduction911 >= 0 &&
-    f.excludedAmericanSamoaIncome931 >= 0 &&
-    f.excludedPuertoRicoIncome933 >= 0 &&
-    f.saltPaid5d >= 0
-  }
-
-  // Schedule A line 5e (the capped SALT deduction).
-  datatype ReturnSnapshot = ReturnSnapshot(
-    saltDeduction5e: Dollars
-  )
-
-  // ---------------------------------------------------------------------------
-  // Clause-Atomic Statutory Functions (1 primary clause per cited subdivision)
-  // ---------------------------------------------------------------------------
-
-  // 2025 SALT cap starts at $40,000, subtracts the 30% phasedown, and stops at the $10,000 floor.
-  function Clause_164_b7A_ApplicableLimit(magi: Dollars, status: FilingStatus, p: Policy): Dollars {
-    var base :=
-      if status.MFS? && p.mfsPhaseoutRule.HalveEachConstant? then
-        RoundRatio(BASE_LIMIT_2025.value, HALF_DIVISOR)
-      else
-        BASE_LIMIT_2025.value;
-    var reduction := Clause_164_b7Bi_PhasedownReduction(magi, status);
-    Clause_164_b7Biii_ApplyFloor(base - reduction, status, p)
+  // Modified AGI is AGI plus gross income excluded under §§ 911, 931, and 933.
+  function Clause_164_b7Biv_ModifiedAgi(f: Facts, p: Policy): Dollars {
+    f.agi
+      + f.excludedForeignEarnedIncome911
+      + (if p.housingDeductionRule.AddHousingDeduction? then f.foreignHousingDeduction911 else 0)
+      + f.excludedAmericanSamoaIncome931
+      + f.excludedPuertoRicoIncome933
   }
 
   // 2025 MAGI phaseout threshold is $500,000 ($250,000 if married filing separately).
   function Clause_164_b7Bii_Threshold(status: FilingStatus): Dollars {
     if status.MFS? then RoundRatio(THRESHOLD_2025.value, HALF_DIVISOR)
     else THRESHOLD_2025.value
-  }
-
-  // Reduces the SALT cap by 30% of modified AGI above the threshold amount.
-  function Clause_164_b7Bi_PhasedownReduction(magi: Dollars, status: FilingStatus): Dollars {
-    var excess := Pos(magi - Clause_164_b7Bii_Threshold(status));
-    RoundRatio(PHASEOUT_RATE_PCT.value * excess, PERCENT)
   }
 
   // Phasedown cannot reduce the SALT cap below $10,000 ($5,000 under MFS HalveEachConstant).
@@ -198,13 +186,25 @@ module IRC_164_SaltCap {
     Max(floor, reducedCap)
   }
 
-  // Modified AGI is AGI plus gross income excluded under §§ 911, 931, and 933.
-  function Clause_164_b7Biv_ModifiedAgi(f: Facts, p: Policy): Dollars {
-    f.agi
-      + f.excludedForeignEarnedIncome911
-      + (if p.housingDeductionRule.AddHousingDeduction? then f.foreignHousingDeduction911 else 0)
-      + f.excludedAmericanSamoaIncome931
-      + f.excludedPuertoRicoIncome933
+  // ---------------------------------------------------------------------------
+  // 4. Derived Rules (multi-line compositions in increasing derivation order)
+  // ---------------------------------------------------------------------------
+
+  // Reduces the SALT cap by 30% of modified AGI above the threshold amount.
+  function Clause_164_b7Bi_PhasedownReduction(magi: Dollars, status: FilingStatus): Dollars {
+    var excess := Pos(magi - Clause_164_b7Bii_Threshold(status));
+    RoundRatio(PHASEOUT_RATE_PCT.value * excess, PERCENT)
+  }
+
+  // 2025 SALT cap starts at $40,000, subtracts the 30% phasedown, and stops at the $10,000 floor.
+  function Clause_164_b7A_ApplicableLimit(magi: Dollars, status: FilingStatus, p: Policy): Dollars {
+    var base :=
+      if status.MFS? && p.mfsPhaseoutRule.HalveEachConstant? then
+        RoundRatio(BASE_LIMIT_2025.value, HALF_DIVISOR)
+      else
+        BASE_LIMIT_2025.value;
+    var reduction := Clause_164_b7Bi_PhasedownReduction(magi, status);
+    Clause_164_b7Biii_ApplyFloor(base - reduction, status, p)
   }
 
   // Caps Schedule A line 5e at the applicable SALT limit (halved after the floor if married filing separately).
@@ -295,28 +295,28 @@ module IRC_164_SaltCap {
 
   function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
     [
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__a, "General deduction categorization for taxes paid is an upstream intake fact on lines 5a-5c."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b, "Introductory heading for § 164(b) definitions and special rules; operative cap paragraphs are cited directly."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_1, "Ad valorem personal property tax qualification is determined upstream before Schedule A line 5c."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_2, "State/local/possession taxing authority classification is determined upstream before Schedule A line 5."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_3, "Foreign tax definition is outside Schedule A SALT cap; foreign income taxes flow to Form 1116 or line 6."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_4, "Generation-skipping transfer (GST) tax on income distributions is outside individual SALT cap scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5, "General sales tax election introductory heading; income vs. sales tax choice is an upstream line 5a input."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_A, "Election to deduct state and local general sales taxes in lieu of income taxes is an upstream line 5a choice."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_B, "Definition of general sales tax rate structure is outside SALT cap calculation (upstream line 5a input)."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_C, "Special sales tax rules for food, clothing, medical supplies, and motor vehicles are upstream line 5a inputs."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_D, "Special sales tax rules for items taxed at different rates are upstream line 5a worksheet calculations."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_E, "Compensating use tax equivalence rules are upstream line 5a sales tax qualification rules."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_F, "Special motor vehicle sales tax rate cap rules are upstream line 5a sales tax worksheet inputs."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_G, "Separately stated general sales tax treatment is an upstream line 5a qualification rule."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_H, "IRS Optional State Sales Tax Tables computation is an upstream Schedule A line 5a worksheet."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__c, "Deduction denial for special assessments and real property transfer taxes is upstream of Schedule A line 5b."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_1, "Real property tax apportionment between buyer and seller on sale is an upstream closing-statement input."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_2_A, "Special accrual-method buyer/seller real property tax timing rules are upstream of Schedule A line 5b."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_2_B, "Special real property tax deduction timing rules for prior-year deductions are upstream of line 5b."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__e, "Corporate payment of shareholder-level taxes is a corporate tax rule outside individual Schedule A SALT."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__f, "Deduction for one-half of self-employment tax belongs to Schedule 1 / Schedule SE, outside the Schedule A SALT cap."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__g, "Statutory cross-references to §§ 275, 1012, and 6050E contain no independent computational rules.")
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__a, "General deduction categorization for taxes paid is an upstream intake fact on lines 5a-5c.", TaxCore.Intake),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b, "Introductory heading for § 164(b) definitions and special rules; operative cap paragraphs are cited directly.", TaxCore.NotFor2025),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_1, "Ad valorem personal property tax qualification is determined upstream before Schedule A line 5c.", TaxCore.Intake),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_2, "State/local/possession taxing authority classification is determined upstream before Schedule A line 5.", TaxCore.Intake),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_3, "Foreign tax definition is outside Schedule A SALT cap; foreign income taxes flow to Form 1116 or line 6.", TaxCore.OtherForm),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_4, "Generation-skipping transfer (GST) tax on income distributions belongs on Schedule A line 6, outside the SALT cap.", TaxCore.OtherForm),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5, "General sales tax election introductory heading; income vs. sales tax choice is an upstream line 5a input.", TaxCore.NotFor2025),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_A, "Election to deduct state and local general sales taxes in lieu of income taxes is an upstream line 5a choice.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_B, "Definition of general sales tax rate structure is outside SALT cap calculation (upstream line 5a input).", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_C, "Special sales tax rules for food, clothing, medical supplies, and motor vehicles are upstream line 5a inputs.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_D, "Special sales tax rules for items taxed at different rates are upstream line 5a worksheet calculations.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_E, "Compensating use tax equivalence rules are upstream line 5a sales tax qualification rules.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_F, "Special motor vehicle sales tax rate cap rules are upstream line 5a sales tax worksheet inputs.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_G, "Separately stated general sales tax treatment is an upstream line 5a qualification rule.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_H, "IRS Optional State Sales Tax Tables computation is an upstream Schedule A line 5a worksheet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__c, "Deduction denial for special assessments and real property transfer taxes is upstream of Schedule A line 5b.", TaxCore.Intake),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_1, "Real property tax apportionment between buyer and seller on sale is an upstream closing-statement input.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_2_A, "Special accrual-method buyer/seller real property tax timing rules are upstream of Schedule A line 5b.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_2_B, "Special real property tax deduction timing rules for prior-year deductions are upstream of line 5b.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__e, "Corporate payment of shareholder-level taxes is a corporate tax rule outside individual Schedule A SALT.", TaxCore.NotFor2025),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__f, "Deduction for one-half of self-employment tax belongs to Schedule 1 / Schedule SE, outside the Schedule A SALT cap.", TaxCore.OtherForm),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__g, "Statutory cross-references to §§ 275, 1012, and 6050E contain no independent computational rules.", TaxCore.NotFor2025)
     ]
   }
 

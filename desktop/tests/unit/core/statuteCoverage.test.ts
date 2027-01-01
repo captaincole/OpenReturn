@@ -3,15 +3,18 @@
  * highlighting, generated coverage JSON, and Desktop LawReader view-model join.
  */
 import { describe, expect, it, vi } from "vitest";
+import { buildDafnyDocument, dependentRegionsOf } from "../../../src/core/dafnyDocument";
 import type { AppModel } from "../../../src/core/state/appModel";
 import type { LawPage } from "../../../src/core/state/library";
 import type { Loaded } from "../../../src/core/state/loaded";
 import { StateCell } from "../../../src/core/state/readable";
 import {
   highlightQuotedNumbers,
+  humanizeClauseName,
   sectionIdOfBlock,
   verifiedSectionsByNumber,
   verifiedSectionsFor,
+  type BlockCoverageEntry,
   type NumberQuoteRef,
   type StatuteCoverageData,
 } from "../../../src/core/statuteCoverage";
@@ -278,5 +281,67 @@ describe("lawPageState statute coverage join", () => {
     reader.subscribe(() => {});
 
     expect(reader.get()?.verifiedSections["24"]?.shortLabel).toBe("IRC § 24");
+  });
+});
+
+describe("buildDafnyDocument", () => {
+  it("organizes IRC § 164 into 4 complexity sections and tracks OutOfScope categories", () => {
+    const data = generatedCoverage as unknown as StatuteCoverageData;
+    const irc164Blocks = Object.entries(data.blocks)
+      .filter(([blockId]) => blockId.startsWith("usc-26-2025::sec::s164::"))
+      .map(([blockId, coverage]) => ({
+        blockId,
+        citation: `26 U.S.C. § 164(${blockId.split("::")[3].replaceAll("-", ")(")})`,
+        coverage,
+      }));
+    const irc164Mods = data.modules.filter((mod) => mod.moduleName === "IRC_164_SaltCap");
+    const doc = buildDafnyDocument(irc164Blocks, irc164Mods);
+
+    expect(doc.fileName).toBe("IRC_164_SaltCap.dfy");
+    expect(doc.sections.map((group) => group.id)).toEqual([
+      "setup",
+      "constants",
+      "direct",
+      "derived",
+    ]);
+    expect(doc.sections[0].regions.map((region) => region.title)).toContain("Facts type");
+    expect(doc.sections[1].regions).toHaveLength(4);
+    expect(doc.sections[2].regions.map((region) => region.id)).toEqual([
+      "Clause_164_b7Biv_ModifiedAgi",
+      "Clause_164_b7Bii_Threshold",
+      "Clause_164_b7Biii_ApplyFloor",
+    ]);
+    expect(doc.sections[3].regions.map((region) => region.id)).toEqual([
+      "Clause_164_b7Bi_PhasedownReduction",
+      "Clause_164_b7A_ApplicableLimit",
+      "Clause_164_b6B_CappedSaltDeduction",
+    ]);
+    expect(doc.outOfScopeCounts).toEqual({
+      intake: 4,
+      deferred: 11,
+      other_form: 3,
+      not_for_2025: 4,
+    });
+
+    const deps = dependentRegionsOf(doc, ["Clause_164_b7A_ApplicableLimit"]);
+    expect(deps.map((dep) => [dep.region.id, dep.depth])).toEqual([
+      ["Clause_164_b7Bi_PhasedownReduction", 1],
+      ["Clause_164_b7Bii_Threshold", 2],
+      ["Clause_164_b7Biii_ApplyFloor", 1],
+    ]);
+  });
+
+  it("humanizes multi-segment clause names and handles empty modules cleanly", () => {
+    const emptyBlock: { blockId: string; citation: string; coverage: BlockCoverageEntry } = {
+      blockId: "usc-26-2025::sec::s99::a",
+      citation: "26 U.S.C. § 99(a)",
+      coverage: { status: "uncovered", clauses: [], numbers: [], conflicts: [], outOfScope: [] },
+    };
+    const doc = buildDafnyDocument([emptyBlock], []);
+    expect(doc.sections).toEqual([]);
+    expect(humanizeClauseName("Clause_24_h_7_A_i_FilerSocialSecurityNumber")).toBe(
+      "Filer Social Security Number",
+    );
+    expect(humanizeClauseName("Clause_164_b6B_CappedSaltDeduction")).toBe("Capped SALT Deduction");
   });
 });

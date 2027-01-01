@@ -144,6 +144,47 @@ function extractClauseBodies(rawSource) {
   return clauses;
 }
 
+/* Maps a compiled Dafny `TaxCore.OutOfScopeKind` value to its JSON category slug. */
+function outOfScopeCategory(kind) {
+  if (!kind) return "intake";
+  if (kind.is_OtherForm) return "other_form";
+  if (kind.is_Deferred) return "deferred";
+  if (kind.is_NotFor2025) return "not_for_2025";
+  return "intake";
+}
+
+/* Extracts top-level `datatype Policy|Facts|ReturnSnapshot` blocks for the Setup section. */
+function extractSetupDecls(rawSource) {
+  const clean = stripComments(rawSource);
+  const decls = [];
+  const re = /\bdatatype\s+(Policy|Facts|ReturnSnapshot)\s*=/g;
+  let match;
+  while ((match = re.exec(clean)) !== null) {
+    const name = match[1];
+    const startIdx = match.index;
+    const startLine = lineAt(rawSource, startIdx);
+    const openParen = clean.indexOf("(", startIdx);
+    const nextLineEnd = rawSource.indexOf("\n", startIdx);
+    let endIdx = nextLineEnd < 0 ? rawSource.length : nextLineEnd;
+    if (openParen >= 0 && (nextLineEnd < 0 || openParen < nextLineEnd + 80)) {
+      let depth = 0;
+      for (let i = openParen; i < clean.length; i++) {
+        if (clean[i] === "(") depth += 1;
+        else if (clean[i] === ")") {
+          depth -= 1;
+          if (depth === 0) {
+            endIdx = i + 1;
+            break;
+          }
+        }
+      }
+    }
+    const lineStart = rawSource.lastIndexOf("\n", startIdx) + 1;
+    decls.push({ name, line: startLine, code: dedent(rawSource.slice(lineStart, endIdx)) });
+  }
+  return decls;
+}
+
 /* Extracts evidence URLs from CONFLICT_ADJUDICATIONS.md for a given conflict ID. */
 function evidenceUrlsFor(ledger, conflictId) {
   if (!ledger) return [];
@@ -246,6 +287,7 @@ function loadStatuteData(statute) {
     outOfScope: dafnySeqToArray(mc.dtor_outOfScope).map((block) => ({
       blockId: dafnyStr(block.dtor_blockId),
       reason: dafnyStr(block.dtor_reason),
+      category: outOfScopeCategory(block.dtor_kind),
     })),
   };
 
@@ -359,6 +401,7 @@ function main() {
       const clean = stripComments(raw);
       const relFile = `formal/dafny/${relative(dafnyRoot, statute.dfyFile).replaceAll("\\", "/")}`;
       const clauses = extractClauseBodies(raw);
+      const setupDecls = extractSetupDecls(raw);
       const numbers = [];
       let numMatch;
       STATUTE_NUMBER_RE.lastIndex = 0;
@@ -366,6 +409,9 @@ function main() {
         const [, name, valueStr, printed, constName] = numMatch;
         const blockId = sourceIdMap.get(constName);
         if (!blockId) continue;
+        const lineStart = raw.lastIndexOf("\n", numMatch.index) + 1;
+        const lineEnd = raw.indexOf("\n", numMatch.index);
+        const code = raw.slice(lineStart, lineEnd < 0 ? raw.length : lineEnd).trim();
         numbers.push({
           name,
           value: Number(valueStr),
@@ -374,6 +420,7 @@ function main() {
           moduleName: mod.moduleName,
           file: relFile,
           line: lineAt(raw, numMatch.index),
+          code,
         });
       }
       const converted = numbers.length > 0;
@@ -490,6 +537,7 @@ function main() {
             moduleName: mod.moduleName,
             file: relFile,
             reason: oos.reason,
+            category: oos.category,
           });
         }
       }
@@ -530,6 +578,15 @@ function main() {
         outOfScopeBlockCount: oosByModule.size,
         numberCount: numbers.length,
         conflictCount: conflicts.length,
+        setupDecls,
+        constantDecls: numbers.map((num) => ({
+          name: num.name,
+          value: num.value,
+          printed: num.printed,
+          blockId: num.blockId,
+          line: num.line,
+          code: num.code,
+        })),
       });
     }
 

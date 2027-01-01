@@ -130,16 +130,27 @@ module TaxCore {
    * Statutory subdivision coverage & citation traceability types.
    *
    * Every statute module declares:
+   * - `OutOfScopeKind`: why a statutory subdivision is not modeled in this Dafny module
+   *   (`Intake` for Cade/Canon classification, `OtherForm` for another form/module,
+   *   `Deferred` for a real 2025 rule not yet modeled, `NotFor2025` for headings,
+   *   cross-references, non-individual, expired, or 2026+ rules).
    * - `OutOfScopeBlock`: statutory subdivision explicitly scoped out of the
-   *   module (with a non-trivial >= 15-char reason), never silently omitted.
+   *   module (with a category and non-trivial >= 15-char reason), never silently omitted.
    * - `ClauseCitation`: maps a reachable `Clause_*` predicate/function name to
    *   its compiled `IrsSourceIds` / `CaSourceIds` block-ID constants.
    * - `ModuleCoverage`: per-module coverage manifest aggregated by
    *   `AllModuleCoverage()` and checked exhaustively by `checkCoverage.mjs`.
    */
+  datatype OutOfScopeKind =
+    | Intake
+    | OtherForm
+    | Deferred
+    | NotFor2025
+
   datatype OutOfScopeBlock = OutOfScopeBlock(
     blockId: string,
-    reason: string
+    reason: string,
+    kind: OutOfScopeKind
   )
 
   datatype ClauseCitation = ClauseCitation(

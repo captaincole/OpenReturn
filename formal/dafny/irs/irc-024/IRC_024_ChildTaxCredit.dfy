@@ -813,19 +813,19 @@ module IRC_024_ChildTaxCredit {
   // The first two are parts of a subdivision that the module covers in its other parts.
   function OutOfScopeSubdivisions(): seq<OutOfScopeBlock> {
     [
-      OutOfScopeBlock(IrsSourceIds.USC_s24__d_2, "Only (C): amounts equal to social security taxes that an American employer paid for work for a foreign affiliate, under an agreement of section 3121(l). Schedule 8812 has no line for them, and the engine asks no question."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__d_1_B, "Only the choice about Medicaid waiver payments: a filer can count payments that are excluded from income as earned income, or leave them out (Earned Income Worksheet line 4). No fact holds the choice, and the engine reports a gap when there are such payments."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__j_1, "Reduces the credit by the advance payments of section 7527A. Those were paid in 2021 only, so a 2025 return has none."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_A, "Takes back advance payments over the credit. No advance payment was made in 2025."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_i, "The safe harbor for advance payments over the credit. No advance payment was made in 2025."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_ii, "The phase-out of that safe harbor. No advance payment was made in 2025."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_iii, "The income thresholds of that safe harbor. No advance payment was made in 2025."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_iv, "The amount of that safe harbor. No advance payment was made in 2025."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__k_1_A, "A payment from the Treasury to a possession. It is on no person's return."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__k_1_C, "Defines a mirror code tax system. Guam, the Virgin Islands and the Northern Mariana Islands have one; the fact creditInMirrorCodePossession holds the result."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__k_3_A, "A payment from the Treasury to American Samoa. It is on no person's return."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__k_3_B, "The Treasury approves American Samoa's plan. The fact eligibleUnderApprovedPlan holds the result."),
-      OutOfScopeBlock(IrsSourceIds.USC_s24__k_4, "How the budget accounts for the payments to the possessions. It is on no person's return.")
+      OutOfScopeBlock(IrsSourceIds.USC_s24__d_2, "Only (C): amounts equal to social security taxes that an American employer paid for work for a foreign affiliate, under an agreement of section 3121(l). Schedule 8812 has no line for them, and the engine asks no question.", Deferred),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__d_1_B, "Only the choice about Medicaid waiver payments: a filer can count payments that are excluded from income as earned income, or leave them out (Earned Income Worksheet line 4). No fact holds the choice, and the engine reports a gap when there are such payments.", Deferred),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__j_1, "Reduces the credit by the advance payments of section 7527A. Those were paid in 2021 only, so a 2025 return has none.", NotFor2025),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_A, "Takes back advance payments over the credit. No advance payment was made in 2025.", NotFor2025),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_i, "The safe harbor for advance payments over the credit. No advance payment was made in 2025.", NotFor2025),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_ii, "The phase-out of that safe harbor. No advance payment was made in 2025.", NotFor2025),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_iii, "The income thresholds of that safe harbor. No advance payment was made in 2025.", NotFor2025),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_iv, "The amount of that safe harbor. No advance payment was made in 2025.", NotFor2025),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__k_1_A, "A payment from the Treasury to a possession. It is on no person's return.", NotFor2025),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__k_1_C, "Defines a mirror code tax system. Guam, the Virgin Islands and the Northern Mariana Islands have one; the fact creditInMirrorCodePossession holds the result.", Intake),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__k_3_A, "A payment from the Treasury to American Samoa. It is on no person's return.", NotFor2025),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__k_3_B, "The Treasury approves American Samoa's plan. The fact eligibleUnderApprovedPlan holds the result.", Intake),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__k_4, "How the budget accounts for the payments to the possessions. It is on no person's return.", NotFor2025)
     ]
   }
 

@@ -1,24 +1,20 @@
 /*
  * The law, one page at a time: a level of the table of contents, or a whole section with
- * each line indented by its level. A cited subdivision is marked and scrolled to.
+ * each line indented by its level. For formally verified sections, renders the calm
+ * flippable reading margins (Statute <-> Dafny) alongside the primary text.
  */
 import { useEffect, useRef, useState } from "react";
 import type { LawPlace, LawSource, LawToc } from "../canonHost/lawReader";
 import type { LawPart } from "../core/lawLines";
-import type {
-  BlockCoverageEntry,
-  NumberQuoteRef,
-  SectionCoverageSummary,
-} from "../core/statuteCoverage";
-import type { LawReaderState, LawSection } from "../viewModels/lawPage";
+import type { NumberQuoteRef, SectionCoverageSummary } from "../core/statuteCoverage";
+import type { LawBlock, LawReaderState, LawSection } from "../viewModels/lawPage";
 import {
-  BlockCoverageBadges,
-  BlockCoverageDrawer,
-  blockOverlayStyle,
   HighlightedText,
   SectionCoverageBar,
   type CoverageBlockFilter,
+  type PrimaryMode,
 } from "./library/LawCoverage";
+import { defaultPinnedId, LawVerifiedSurface } from "./library/LawVerifiedSection";
 
 const SOURCE_TITLE: Record<LawSource, string> = {
   statute: "Internal Revenue Code",
@@ -149,94 +145,26 @@ function Part(props: { part: LawPart; numbers: readonly NumberQuoteRef[] }) {
   );
 }
 
-function matchesFilter(coverage: BlockCoverageEntry | null, filter: CoverageBlockFilter): boolean {
-  if (filter === "all") return true;
-  if (!coverage) return false;
-  if (filter === "cited") return coverage.status === "cited";
-  if (filter === "conflicts") return coverage.conflicts.length > 0;
-  return coverage.status === "out_of_scope";
-}
-
-function SectionBlock(props: {
-  block: LawSection["blocks"][number];
-  showOverlay: boolean;
-  expanded: boolean;
-  onToggle: () => void;
-  onJumpBlock: (blockId: string) => void;
-  setRef: (node: HTMLDivElement | null) => void;
-}) {
-  const { block, showOverlay, expanded, onToggle, onJumpBlock, setRef } = props;
-  const { citation, versionHeading, cited, parts, coverage } = block;
-  const activeNumbers = showOverlay && coverage ? coverage.numbers : [];
-  return (
-    <div>
-      {versionHeading && <h2 className="mt-6 text-[16px] font-semibold">{versionHeading}</h2>}
-      <div
-        ref={setRef}
-        title={citation}
-        aria-current={cited ? "location" : undefined}
-        className="space-y-2 rounded-lg px-3 py-1.5"
-        style={blockOverlayStyle(coverage, cited, showOverlay)}
-      >
-        {showOverlay && coverage && (
-          <BlockCoverageBadges coverage={coverage} expanded={expanded} onToggle={onToggle} />
-        )}
-        {parts.map((part, index) => (
-          <Part key={index} part={part} numbers={activeNumbers} />
-        ))}
-        {showOverlay && coverage && coverage.outOfScope.length > 0 && !expanded && (
-          <div className="text-[12px]" style={MUTED}>
-            Out of scope: {coverage.outOfScope.map((item) => item.reason).join(" ")}
-          </div>
-        )}
-        {expanded && coverage && (
-          <BlockCoverageDrawer coverage={coverage} onJumpBlock={onJumpBlock} />
-        )}
-      </div>
-    </div>
-  );
-}
+const renderBlockParts = (block: LawBlock, numbers: readonly NumberQuoteRef[]) =>
+  block.parts.map((part, index) => <Part key={index} part={part} numbers={numbers} />);
 
 function Section(props: { section: LawSection; onGo: Go }) {
   const { section, onGo } = props;
   const target = useRef<HTMLDivElement | null>(null);
-  const blockNodes = useRef(new Map<string, HTMLDivElement>());
   const [showOverlay, setShowOverlay] = useState(true);
+  const [primaryMode, setPrimaryMode] = useState<PrimaryMode>("statute");
   const [filter, setFilter] = useState<CoverageBlockFilter>("all");
-  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
-
-  useEffect(() => {
-    setFilter("all");
-    setExpandedIds(new Set());
-  }, [section.citation]);
+  const [pinnedId, setPinnedId] = useState<string | null>(() =>
+    defaultPinnedId(section, "statute"),
+  );
 
   useEffect(() => target.current?.scrollIntoView({ block: "center" }), [section]);
 
-  const visibleBlocks =
-    showOverlay && section.coverage
-      ? section.blocks.filter((block) => matchesFilter(block.coverage, filter))
-      : section.blocks;
-  const expandableIds = visibleBlocks
-    .filter((block) => block.coverage !== null)
-    .map((block) => block.blockId);
-  const allExpanded = expandableIds.length > 0 && expandableIds.every((id) => expandedIds.has(id));
-
-  function toggleBlock(blockId: string) {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(blockId)) next.delete(blockId);
-      else next.add(blockId);
-      return next;
-    });
-  }
-
-  function jumpToBlock(blockId: string) {
-    setFilter("all");
-    setExpandedIds((prev) => new Set([...prev, blockId]));
-    requestAnimationFrame(() =>
-      blockNodes.current.get(blockId)?.scrollIntoView({ behavior: "smooth", block: "center" }),
-    );
-  }
+  const handleFlip = () => {
+    const next: PrimaryMode = primaryMode === "statute" ? "dafny" : "statute";
+    setPrimaryMode(next);
+    setPinnedId(defaultPinnedId(section, next));
+  };
 
   return (
     <>
@@ -254,31 +182,49 @@ function Section(props: { section: LawSection; onGo: Go }) {
       {section.coverage && (
         <SectionCoverageBar
           summary={section.coverage}
+          outOfScopeCounts={section.dafnyDoc.outOfScopeCounts}
           showOverlay={showOverlay}
+          primaryMode={primaryMode}
           filter={filter}
-          allExpanded={allExpanded}
-          onToggle={() => setShowOverlay((prev) => !prev)}
+          onToggleOverlay={() => setShowOverlay((prev) => !prev)}
+          onFlipPrimary={handleFlip}
           onFilter={setFilter}
-          onToggleExpandAll={() => setExpandedIds(allExpanded ? new Set() : new Set(expandableIds))}
         />
       )}
-      <article className="mt-5 space-y-1.5 text-[15px] leading-[1.7]">
-        {visibleBlocks.map((block) => (
-          <SectionBlock
-            key={block.blockId}
-            block={block}
-            showOverlay={showOverlay}
-            expanded={showOverlay && expandedIds.has(block.blockId)}
-            onToggle={() => toggleBlock(block.blockId)}
-            onJumpBlock={jumpToBlock}
-            setRef={(node) => {
-              if (node) blockNodes.current.set(block.blockId, node);
-              else blockNodes.current.delete(block.blockId);
-              if (block.cited) target.current = node;
-            }}
-          />
-        ))}
-      </article>
+      {section.coverage && showOverlay ? (
+        <LawVerifiedSurface
+          key={primaryMode}
+          section={section}
+          primaryMode={primaryMode}
+          filter={filter}
+          pinnedId={pinnedId}
+          onPin={setPinnedId}
+          onFilter={setFilter}
+          onTargetRef={(node) => {
+            target.current = node;
+          }}
+          renderParts={renderBlockParts}
+        />
+      ) : (
+        <article className="mt-5 space-y-1.5 text-[15px] leading-[1.7]">
+          {section.blocks.map((block) => (
+            <div key={block.blockId}>
+              {block.versionHeading && (
+                <h2 className="mt-6 text-[16px] font-semibold">{block.versionHeading}</h2>
+              )}
+              <div
+                ref={block.cited ? target : undefined}
+                title={block.citation}
+                aria-current={block.cited ? "location" : undefined}
+                className="space-y-1.5 rounded-lg px-3 py-1.5"
+                style={block.cited ? { background: "var(--bg-active)" } : undefined}
+              >
+                {renderBlockParts(block, [])}
+              </div>
+            </div>
+          ))}
+        </article>
+      )}
     </>
   );
 }
@@ -286,19 +232,21 @@ function Section(props: { section: LawSection; onGo: Go }) {
 export function LawReader(props: { law: LawReaderState; onGo: Go; onBack: () => void }) {
   const { onGo, onBack } = props;
   const { backLabel, contents, section, verifiedSections, problem } = props.law;
+  const wide = Boolean(section?.coverage);
+  const widthClass = wide ? "max-w-[1180px]" : "max-w-[760px]";
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <div className="border-b px-8 py-2.5">
         <button
           onClick={onBack}
-          className="mx-auto block w-full max-w-[760px] text-left text-[13.5px] hover:underline"
+          className={`mx-auto block w-full ${widthClass} text-left text-[13.5px] hover:underline`}
           style={{ color: "var(--text-secondary)" }}
         >
           ← {backLabel}
         </button>
       </div>
       <div className="flex-1 overflow-y-auto px-8 py-5">
-        <div className="mx-auto max-w-[760px]">
+        <div className={`mx-auto ${widthClass}`}>
           {problem && (
             <div className="text-[14px]" style={{ color: "var(--danger-fg)" }}>
               {problem}
@@ -307,7 +255,7 @@ export function LawReader(props: { law: LawReaderState; onGo: Go; onBack: () => 
           {contents && (
             <Contents contents={contents} verifiedSections={verifiedSections} onGo={onGo} />
           )}
-          {section && <Section section={section} onGo={onGo} />}
+          {section && <Section key={section.citation} section={section} onGo={onGo} />}
         </div>
       </div>
     </div>

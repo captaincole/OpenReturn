@@ -50,10 +50,41 @@ export interface ConflictRef {
   evidenceUrls: string[];
 }
 
+export type OutOfScopeCategory = "intake" | "other_form" | "deferred" | "not_for_2025";
+
+export const OUT_OF_SCOPE_CATEGORIES: readonly OutOfScopeCategory[] = [
+  "intake",
+  "deferred",
+  "other_form",
+  "not_for_2025",
+];
+
+export const OUT_OF_SCOPE_META: Readonly<
+  Record<OutOfScopeCategory, { label: string; description: string }>
+> = {
+  intake: {
+    label: "Intake (Cade)",
+    description: "Legal classification or document reading handled upstream by Cade and Canon.",
+  },
+  deferred: {
+    label: "Deferred",
+    description: "Real 2025 rule or engine gap not yet modeled in this Dafny checker.",
+  },
+  other_form: {
+    label: "Other form",
+    description: "Real 2025 individual rule verified on a different form or statute module.",
+  },
+  not_for_2025: {
+    label: "Not for 2025",
+    description: "Heading, cross-reference, non-individual, expired, or 2026+ statutory text.",
+  },
+};
+
 export interface OutOfScopeRef {
   moduleName: string;
   file: string;
   reason: string;
+  category?: OutOfScopeCategory;
 }
 
 export type BlockCoverageStatus = "cited" | "out_of_scope" | "uncovered";
@@ -82,6 +113,21 @@ export interface SectionCoverageSummary {
   conflictCount: number;
 }
 
+export interface ModuleSetupDecl {
+  name: string;
+  line: number;
+  code: string;
+}
+
+export interface ModuleConstantDecl {
+  name: string;
+  value: number;
+  printed: string;
+  blockId: string;
+  line: number;
+  code: string;
+}
+
 export interface ModuleCoverageSummary {
   moduleName: string;
   jurisdiction: "federal" | "california";
@@ -92,6 +138,8 @@ export interface ModuleCoverageSummary {
   outOfScopeBlockCount: number;
   numberCount: number;
   conflictCount: number;
+  setupDecls?: ModuleSetupDecl[];
+  constantDecls?: ModuleConstantDecl[];
 }
 
 export interface StatuteCoverageData {
@@ -120,6 +168,25 @@ export interface StatuteCoverageData {
 export interface HighlightedSegment {
   text: string;
   number?: NumberQuoteRef;
+}
+
+/** Converts a `Clause_164_b7Bi_PhasedownReduction` identifier into `"Phasedown Reduction"`. */
+export function humanizeClauseName(name: string): string {
+  const withoutPrefix = name
+    .replace(/^Clause_[A-Za-z0-9]+_/, "")
+    .replace(/^(?:(?:[a-z0-9]+|[A-Z]|[a-z][0-9][A-Za-z0-9]*)_)+/, "");
+  return withoutPrefix
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replaceAll("_", " ")
+    .replace(/\b(Agi|Magi|Qbi|Salt|Mfs|Ssn|Gst|Reit|Ptp|Actc|Ctc|Odc)\b/g, (word) =>
+      word.toUpperCase(),
+    );
+}
+
+/** Compact section citation without leading title prefix, e.g. `"26 U.S.C. § 164(b)(6)"` -> `"§ 164(b)(6)"`. */
+export function shortCitation(citation: string): string {
+  const idx = citation.indexOf("§");
+  return idx >= 0 ? citation.slice(idx) : citation;
 }
 
 let cachedCoverage: Promise<StatuteCoverageData> | null = null;
