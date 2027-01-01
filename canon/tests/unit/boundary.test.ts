@@ -14,7 +14,6 @@ const FORBIDDEN: { pattern: RegExp; why: string }[] = [
     why: "app.db",
   },
   { pattern: /from ["']@openreturn\/engine/, why: "the form engine" },
-  { pattern: /from ["']@mastra\/memory/, why: "agent memory (Canon is not conversational)" },
   { pattern: /\bAPP_DB_PATH\b/, why: "app.db" },
 ];
 

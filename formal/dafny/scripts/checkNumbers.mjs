@@ -15,24 +15,20 @@
  */
 
 import { readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { listJurisdictionModuleFiles, stripComments } from "./checkWiring.mjs";
+import { stripComments } from "./checkWiring.mjs";
 import { resolveMainRepoRoot, resolveRepoFile } from "./generateSourceIds.mjs";
+import { listStatutes, parseScopeAndStatute } from "./statutes.mjs";
 
 const dafnyRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE_IDS = { irs: "irs/IrsSourceIds.dfy", ca: "ca/CaSourceIds.dfy" };
 const LAW_FILES = { "usc-26": "federal.db", "cfr-26": "federal.db", "ca-rtc": "ca.db" };
 
 const DECLARATION =
   /const\s+(\w+)\s*(?::\s*StatuteNumber\s*)?:=\s*StatuteNumber\(\s*(-?\d+)\s*,\s*"([^"]*)"\s*,\s*(?:Irs|Ca)SourceIds\.(\w+)\s*\)/g;
 
-const scope = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
-if (!["all", "irs", "ca"].includes(scope)) {
-  console.error(`Unknown --scope=${scope} (expected all, irs, or ca)`);
-  process.exit(1);
-}
+const { scope, statute: statuteArg } = parseScopeAndStatute(process.argv);
 
 const lineAt = (text, index) => text.slice(0, index).split("\n").length;
 const oneLine = (text) => text.replace(/\s+/g, " ");
@@ -45,8 +41,8 @@ function prints(text, quote) {
   return new RegExp(`(?<![\\d,.])${escaped}(?![\\d]|[,.]\\d)`).test(oneLine(text));
 }
 
-function readConstants(jurisdiction) {
-  const source = readFileSync(join(dafnyRoot, SOURCE_IDS[jurisdiction]), "utf8");
+function readConstants(sourceIdsFile) {
+  const source = readFileSync(sourceIdsFile, "utf8");
   return new Map(
     [...source.matchAll(/const (\w+): string := "([^"]+)"/g)].map(([, name, id]) => [name, id]),
   );
@@ -115,11 +111,10 @@ function checkModule(file, constants, textOf) {
 }
 
 const textOf = openTexts();
-const results = (scope === "all" ? ["irs", "ca"] : [scope]).flatMap((jurisdiction) => {
-  const files = listJurisdictionModuleFiles(jurisdiction);
-  if (files.length === 0) return [];
-  const constants = readConstants(jurisdiction);
-  return files.map((file) => checkModule(file, constants, textOf));
+const statutes = listStatutes(scope, statuteArg, dafnyRoot);
+const results = statutes.map((entry) => {
+  const constants = readConstants(entry.sourceIdsFile);
+  return checkModule(entry.dfyFile, constants, textOf);
 });
 
 const violations = results.flatMap((result) => result.violations);

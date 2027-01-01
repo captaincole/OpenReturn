@@ -249,6 +249,14 @@ describe("Form 2210-F: payments and gaps", () => {
     expect(isGap(result.field("form-1040", "line.38"))).toBe(true);
   });
 
+  it("a payment with no day is asked for its day", () => {
+    const key = makeEstimatedTaxPaymentFactKey("2025-farmer");
+    const result = evaluate(factsWith({ [key]: { amount: 9000 } }));
+    expect(result.missing(FORM)).toEqual([key]);
+    expect(result.line1040("line.38")).toBeUndefined();
+    expect(isGap(result.field("form-1040", "line.38"))).toBe(false);
+  });
+
   it("a payment after January 15 is not on line 12, and covering line 13 sets line 14", () => {
     const facts = factsWith({ [FARMER_ESTIMATED_TAX_KEYS.underpaymentPaidOn]: undefined }, [
       row(makeEstimatedTaxPaymentFactKey("2025-late"), { date: "2026-02-02", amount: 9000 }),

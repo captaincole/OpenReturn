@@ -3,7 +3,7 @@
  */
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { linkedDocumentId } from "../core/documentExport";
+import { linkedDocumentId } from "../viewModels/documentLink";
 
 const SUBTLE = { background: "var(--bg-subtle)" };
 

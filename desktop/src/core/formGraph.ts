@@ -1,6 +1,6 @@
 /*
  * The form graph of the Reference Library: which form reads which form, and the state of each
- * field. `npm run form-graph` writes the data; formGraphLayout.ts places the forms.
+ * field. `npm run form-graph` writes the data; ui/formGraph/layout.ts places the forms.
  */
 import type {
   ScreenField,
@@ -14,20 +14,6 @@ export type StateCounts = ScreenForm["states"];
 export type FieldState = keyof StateCounts;
 
 export const FIELD_STATES: FieldState[] = ["verified", "locked", "not_run", "unsupported"];
-
-export const STATE_LABELS: Record<FieldState, string> = {
-  verified: "Verified",
-  locked: "Locked",
-  not_run: "Not run",
-  unsupported: "Unsupported",
-};
-
-export const STATE_MEANINGS: Record<FieldState, string> = {
-  verified: "A test return with an answer key gives the line a value.",
-  locked: "Only a test return with no answer key gives it a value.",
-  not_run: "The line has a rule, and no test return gives it a value.",
-  unsupported: "The engine leaves the line blank.",
-};
 
 let loaded: Promise<ScreenGraph> | null = null;
 /** The data is a few megabytes, so it is loaded when the graph is opened. */

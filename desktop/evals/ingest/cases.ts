@@ -280,6 +280,40 @@ const MANIFEST: [string, string, string, KeyMatch[]][] = [
     "Schedule K-1 (Form 1041)",
     [makeTrustK1FactKey("shandalle-family-trust")],
   ],
+  [
+    "issuer-layouts",
+    "01-larkmoor-w2-four-up.pdf",
+    "W-2 (4-up)",
+    [makeW2FactKey("larkmoor-four-up")],
+  ],
+  [
+    "issuer-layouts",
+    "02-larkmoor-w2-stacked.pdf",
+    "W-2 (stacked)",
+    [makeW2FactKey("larkmoor-stacked")],
+  ],
+  [
+    "issuer-layouts",
+    "03-first-prairie-bank-interest-letter.pdf",
+    "1099-INT (letter)",
+    [makeInterestFactKey("first-prairie-bank")],
+  ],
+  [
+    "issuer-layouts",
+    "04-oakhaven-custodian-1099-r.pdf",
+    "1099-R (custodian)",
+    [/^payer\.oakhaven-trust-company\./],
+  ],
+  [
+    "issuer-layouts",
+    "05-bluestem-mortgage-servicer-1098.pdf",
+    "1098 (servicer)",
+    [
+      MORTGAGE_KEYS.interestForm1098,
+      MORTGAGE_KEYS.outstandingPrincipalForm1098,
+      MORTGAGE_KEYS.originationDateForm1098,
+    ],
+  ],
 ];
 
 /*
@@ -332,6 +366,11 @@ const SHORT = new Set([
   "thaddeus/05-mount-rainier-1099-ltc.pdf",
   "min/01-schedule-k1-baerlon-bindery.pdf",
   "mat/01-schedule-k1-shandalle-family-trust.pdf",
+  "issuer-layouts/01-larkmoor-w2-four-up.pdf",
+  "issuer-layouts/02-larkmoor-w2-stacked.pdf",
+  "issuer-layouts/03-first-prairie-bank-interest-letter.pdf",
+  "issuer-layouts/04-oakhaven-custodian-1099-r.pdf",
+  "issuer-layouts/05-bluestem-mortgage-servicer-1098.pdf",
 ]);
 
 /* A scenario of a taxpayer whom we made up is in synthetic/. */

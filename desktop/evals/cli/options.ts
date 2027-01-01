@@ -8,13 +8,15 @@ export interface CliOptions {
   models: EvalModel[];
   /** Only documents whose name has this in it. */
   filter?: string;
+  /** Puts the result in the ones that the project commits. */
+  publish: boolean;
   outDir: string;
 }
 
 const valueOf = (args: string[], name: string) =>
   args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 
-/** <eval> [model…] [--full] [--only=<part of a name>] [--runs=N] [--out=<folder>] */
+/** <eval> [model…] [--full] [--only=<part of a name>] [--runs=N] [--out=<folder>] [--publish] */
 export function optionsFromArgs(
   [evalId, ...args]: string[],
   outDirOf: (evalId: string) => string,
@@ -30,6 +32,7 @@ export function optionsFromArgs(
       ollamaUrl: process.env.EVAL_PC_OLLAMA_URL || undefined,
     }),
     filter: valueOf(args, "only"),
+    publish: args.includes("--publish"),
     outDir: valueOf(args, "out") ?? outDirOf(evalId),
   };
 }

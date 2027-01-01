@@ -91,6 +91,9 @@ export interface ScheduleAFilingInfo
   /** Line 12. */
   giftsOtherThanCash?: number;
 
+  /** Line 12 waits for an answer on a listed gift's deduction; lines 11 to 14 wait with it. */
+  giftsOtherThanCashWaits?: boolean;
+
   /** Line 13: the stated carryover, or after a farming loss carryback the carryover after its reduction (federal/172/charityCarryover.ts). */
   giftsCarryover?: number;
 

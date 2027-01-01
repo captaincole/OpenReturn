@@ -4,10 +4,10 @@
  * one local user owns their SQLite app.db on their own machine.
  */
 
-import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
-import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
-import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
-import { allowWork, stopWork } from "../../../cade/src/mastra/returnWork";
+import { deleteFilingBlobs } from "../../../cade/src/db/blobStore";
+import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/db/filings";
+import { createDocument } from "../../../cade/src/db/userDocuments";
+import { allowWork, stopWork } from "../../../cade/src/returnWork";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel } from "../kernel/types";
@@ -104,7 +104,7 @@ export class FilingStore {
        FROM filings f
        JOIN filing_members m ON m.filing_id = f.id AND m.role = 'owner' AND m.revoked_at IS NULL
        JOIN users u ON u.id = m.user_id AND u.email NOT LIKE ?
-       ORDER BY f.tax_year DESC, f.created_at DESC`,
+       ORDER BY f.tax_year DESC, f.created_at DESC, f.rowid DESC`,
       [`%${EVAL_EMAIL_DOMAIN}`],
     );
     return rows.map((row) => ({
@@ -126,8 +126,8 @@ export class FilingStore {
     taxYear: number,
     title: string,
     whose: keyof typeof DOMAIN_OF = "you",
+    id: string = crypto.randomUUID(),
   ): Promise<FilingRecord> {
-    const id = crypto.randomUUID();
     const ownerId = `local-${id}`;
     await this.kernel.db.execute(`INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`, [
       ownerId,
@@ -206,8 +206,8 @@ export class FilingStore {
   }
 
   /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
-  async seedAlexDemoFiling(): Promise<FilingRecord> {
-    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo");
+  async seedAlexDemoFiling(id?: string): Promise<FilingRecord> {
+    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo", id);
     for (const fact of alexScenario.facts) {
       await this.recordFact(filing.id, filing.taxYear, {
         category: fact.category,

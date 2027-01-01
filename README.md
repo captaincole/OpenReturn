@@ -66,17 +66,18 @@ The core TY2025 federal tax calculations in OpenReturn's TypeScript engine ([19 
 
 ## Quickstart
 
-You need Node.js 24 or later, [Rust](https://rustup.rs), and an Anthropic API key or [Ollama](https://ollama.com) with Gemma 4 31B.
+You need Node.js 24 or later, [Rust](https://rustup.rs), and a Google Gemini (or Anthropic/OpenAI) API key or [Ollama](https://ollama.com) with Gemma 4 31B.
 
 ```bash
 git clone https://github.com/captaincole/OpenReturn.git
 cd OpenReturn
 npm install && npm --prefix desktop install
 npm run corpus -- fetch    # the IRS and FTB library, about 500 MB
-npm run desktop            # opens the app; the first start compiles it
+npm run sandbox            # local development window (isolated data)
+npm --prefix desktop run tauri:build  # production build
 ```
 
-The app asks for your model on its first screen. There is no installer yet. The [Quickstart guide](docs/quickstart.md) has the local-model steps and what to explore first.
+Production builds ask for your model on the first screen; `npm run sandbox` skips setup by default (pass `-- --setup` to test it). The [Quickstart guide](docs/quickstart.md) has the local-model steps and what to explore first.
 
 ## How it works
 
@@ -173,7 +174,7 @@ The table is the document-ingest run of 2026-12-13. A person has not reviewed al
 | --- | --- |
 | [Quickstart](docs/quickstart.md) | Open the desktop app, on a cloud model or a local one |
 | [Desktop app](desktop/README.md) | How the app is built, how it reuses Cade and Canon, and how to test it |
-| [Contributing and developer guide](docs/contributing.md) | Who can contribute, and how the agents, the corpus, the scenarios and the form engine work |
+| [Contributing guide](CONTRIBUTING.md) | Project goal, contribution lanes, PR rules, and testing matrix |
 | [Test OpenReturn against your filed return](docs/testing-with-your-return.md) | Check the engine against a return you already filed, privately, and send us the result |
 | [Add a scenario](docs/adding-a-scenario.md) | Add a new test taxpayer, with new forms or documents, and the tests that check each step |
 | [Engine coverage](docs/coverage.md) | For each form: how many fields the engine supports, and how much of the form code the test scenarios run |
@@ -181,7 +182,7 @@ The table is the document-ingest run of 2026-12-13. A person has not reviewed al
 
 ## Contributing
 
-OpenReturn computes taxes, so code contributions come from approved contributors. You can also help by checking OpenReturn against a return you already filed. See the [contributing guide](docs/contributing.md) for both.
+OpenReturn computes taxes, so code contributions come from approved contributors. You can also help by checking OpenReturn against a return you already filed. See [CONTRIBUTING.md](CONTRIBUTING.md) for both.
 
 ## License
 
