@@ -1,33 +1,26 @@
 /*
  * The key of one provider. A typed key stays in this field, and nowhere else in the page: it is
- * handed over once, for the kernel's key store.
+ * handed over once, for the kernel's local key store (private keys.json or session memory).
  */
 import { useState } from "react";
 import type { KeySource } from "../../kernel/types";
 import { HINT, LABEL } from "./styles";
 
-/** Where this computer keeps a saved key, in the words its owner knows. */
-function keyStoreName(): string {
-  const platform = navigator.userAgent;
-  if (platform.includes("Mac")) return "your Mac's Keychain";
-  if (platform.includes("Windows")) return "Windows Credential Manager";
-  return "this computer's keyring";
-}
-
-/** The key of one provider: saved or not, with the one action that fits. */
+/** The key of one provider: configured or not, with the one action that fits. */
 export function KeyField(props: {
   source: KeySource;
   optional: boolean;
-  onSave: (apiKey: string) => void;
+  onSave: (apiKey: string, options?: { persist?: boolean }) => void;
   onRemove: () => void;
 }) {
   const { source, optional } = props;
-  const saved = source === "keychain";
+  const configured = source === "file" || source === "session";
   const [value, setValue] = useState("");
+  const [persist, setPersist] = useState(source !== "session");
   const [replacing, setReplacing] = useState(false);
 
   function saveKey() {
-    props.onSave(value);
+    props.onSave(value, { persist });
     setValue("");
     setReplacing(false);
   }
@@ -40,11 +33,13 @@ export function KeyField(props: {
     );
   }
 
-  if (saved && !replacing) {
+  if (configured && !replacing) {
     return (
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="text-[13.5px]" style={{ color: "var(--positive-fg)" }}>
-          ✓ Key saved in {keyStoreName()}
+          {source === "session"
+            ? "✓ Key active for this session only (not saved on disk)"
+            : "✓ Key saved in private local file (keys.json)"}
         </span>
         <button
           type="button"
@@ -83,7 +78,7 @@ export function KeyField(props: {
           onClick={saveKey}
           className="desktop-btn desktop-btn-primary"
         >
-          Save key
+          {persist ? "Save key" : "Use for session"}
         </button>
         {replacing && (
           <button type="button" onClick={() => setReplacing(false)} className="desktop-btn">
@@ -91,8 +86,18 @@ export function KeyField(props: {
           </button>
         )}
       </div>
+      <label className="flex cursor-pointer items-center gap-2 text-[12.5px]">
+        <input
+          type="checkbox"
+          checked={persist}
+          onChange={(event) => setPersist(event.target.checked)}
+        />
+        <span>Save on this computer</span>
+      </label>
       <div className={HINT} style={{ color: "var(--text-tertiary)" }}>
-        The key is stored in {keyStoreName()}, not in a file.
+        {persist
+          ? "Saved in a private file (keys.json, mode 0600) inside OpenReturn's app folder, or inject via environment variable (e.g. 1Password op run)."
+          : "Kept in memory for this session only and forgotten when you quit."}
       </div>
     </div>
   );

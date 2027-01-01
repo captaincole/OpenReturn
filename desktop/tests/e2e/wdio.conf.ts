@@ -65,8 +65,8 @@ const startAppForRun: WebdriverIO.Config = {
         appBinaryPath: appBinary,
         env: {
           OPENRETURN_DESKTOP_DATA_DIR: mkdtempSync(join(tmpdir(), "openreturn-e2e-")),
-          /* No Keychain in a test run: a read of it stops the run at a password prompt. */
-          OPENRETURN_KEYCHAIN: "off",
+          /* Sandbox and e2e runs skip first-run setup unless explicitly testing it. */
+          OPENRETURN_SKIP_SETUP: "1",
         },
       },
     ],

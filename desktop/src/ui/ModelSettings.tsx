@@ -68,7 +68,7 @@ export function ModelSettings({ model }: { model: AppModel }) {
         key={provider}
         source={keys[provider] ?? "none"}
         optional={optional}
-        onSave={(apiKey) => actions.saveKey(provider, apiKey)}
+        onSave={(apiKey, options) => actions.saveKey(provider, apiKey, options)}
         onRemove={() => actions.removeKey(provider)}
       />
     );

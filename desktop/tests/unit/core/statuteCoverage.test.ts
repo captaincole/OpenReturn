@@ -81,6 +81,24 @@ describe("statuteCoverage helpers", () => {
     const byNumber = verifiedSectionsByNumber(data, "statute");
     expect(Object.keys(byNumber).sort()).toEqual(["164", "199A", "24"]);
     expect(byNumber["199A"].shortLabel).toBe("IRC § 199A");
+
+    const saltFloor = data.blocks["usc-26-2025::sec::s164::b-7-B-iii"];
+    expect(saltFloor.clauses.map((clause) => clause.name)).toEqual([
+      "Clause_164_b7Biii_ApplyFloor",
+    ]);
+    expect(saltFloor.clauses[0].summary).toContain("$10,000");
+    expect(saltFloor.clauses[0].constants?.FLOOR_2025?.value).toBe(10000);
+    expect(saltFloor.clauses[0].usedBy?.map((caller) => caller.name)).toContain(
+      "Clause_164_b7A_ApplicableLimit",
+    );
+
+    const saltThreshold = data.blocks["usc-26-2025::sec::s164::b-7-B-ii"];
+    expect(saltThreshold.clauses.map((clause) => clause.name)).toEqual([
+      "Clause_164_b7Bii_Threshold",
+    ]);
+    expect(saltThreshold.clauses[0].usedBy?.map((caller) => caller.name)).toContain(
+      "Clause_164_b7Bi_PhasedownReduction",
+    );
   });
 });
 

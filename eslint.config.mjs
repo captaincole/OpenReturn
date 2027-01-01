@@ -14,6 +14,7 @@ export default [
       "**/.data/**",
       ".scratch/**",
       ".claude/**",
+      ".agents/workflows/**",
       "**/dist/**",
       "desktop/src-tauri/target/**",
       "desktop/src-tauri/gen/**",

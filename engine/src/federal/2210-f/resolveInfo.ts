@@ -4,6 +4,7 @@ import {
   getEstimatedTaxPaymentFacts,
   isWaiverRequest,
   PRIOR_YEAR_KEYS,
+  undatedPaymentKeys,
 } from "../../facts/index.js";
 import type { MustFileResolution } from "../../filingInfo.js";
 import { roundDollars, sum } from "../../money.js";
@@ -108,12 +109,12 @@ function exceptionApplies(inputs: ResolverInputs): MustFileResolution | undefine
   );
 }
 
-/* The estimated tax payments by January 15, 2026 and after it; undefined when a date cannot be read. */
+/* The estimated tax payments by January 15, 2026 and after it; undefined when a date is not stated or cannot be read. */
 function payments(inputs: ResolverInputs) {
   const byDueDate: number[] = [];
   const late: DatedPayment[] = [];
   for (const fact of getEstimatedTaxPaymentFacts(inputs.facts)) {
-    const day = dayNumber(fact.value.date);
+    const day = dayNumber(fact.value.date ?? "");
     if (day === undefined) return undefined;
     if (day <= DUE_DATE) byDueDate.push(fact.value.amount);
     else late.push({ day, amount: roundDollars(fact.value.amount) });
@@ -173,11 +174,13 @@ function required(answers: Form2210FAnswers | undefined): string[] {
  */
 export function resolve2210FInfo(inputs: ResolverInputs): Form2210FFilingInfo {
   const mustFile = exceptionApplies(inputs) ?? resolveMustFile2210F(inputs);
-  const answers = mustFile.value === true ? answersOf(inputs) : undefined;
+  const files = mustFile.value === true;
+  const answers = files ? answersOf(inputs) : undefined;
+  const undated = files ? undatedPaymentKeys(getEstimatedTaxPaymentFacts(inputs.facts)) : [];
   return {
     mustFile: { "form-2210-f": mustFile },
-    missingInputs: { "form-2210-f": required(answers) },
+    missingInputs: { "form-2210-f": [...undated, ...required(answers)] },
     form2210F: answers,
-    form2210FGap: mustFile.value === true && answers === undefined ? BAD_DATE : undefined,
+    form2210FGap: files && undated.length === 0 && answers === undefined ? BAD_DATE : undefined,
   };
 }

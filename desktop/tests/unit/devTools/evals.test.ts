@@ -22,9 +22,9 @@ const fileOf = (path: string) =>
   );
 
 describe("the models of a command", () => {
-  it("is Haiku alone with no second machine, and never a local model with no address", () => {
-    expect(ids({ full: false, ids: [] })).toEqual(["anthropic/claude-haiku-5-5"]);
-    expect(ids({ full: true, ids: [] })).toEqual(["anthropic/claude-haiku-5-5"]);
+  it("is Gemini Helium alone with no second machine, and never a local model with no address", () => {
+    expect(ids({ full: false, ids: [] })).toEqual(["google/gemini-helium"]);
+    expect(ids({ full: true, ids: [] })).toEqual(["google/gemini-helium"]);
     expect(() => ids({ full: false, ids: ["ollama/gemma4:31b"] })).toThrow("EVAL_PC_OLLAMA_URL");
     expect(() => ids({ full: false, ids: ["gpt-2"] })).toThrow("Unknown model");
   });
@@ -51,9 +51,9 @@ describe("the documents", () => {
   }, 120_000);
 
   it("are all there, each with the values it holds", async () => {
-    expect(cases).toHaveLength(61);
+    expect(cases).toHaveLength(66);
     expect(cases.filter((one) => !existsSync(fileOf(one.path)))).toEqual([]);
-    expect(await loadIngestCases("short")).toHaveLength(23);
+    expect(await loadIngestCases("short")).toHaveLength(28);
   });
 
   it("score 1 when every value is right, and less for a wrong one", () => {

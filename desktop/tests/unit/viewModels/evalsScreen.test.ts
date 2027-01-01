@@ -23,11 +23,11 @@ let keys: ProviderId[];
 beforeEach(async () => {
   started.length = 0;
   stored.length = 0;
-  keys = ["anthropic"];
+  keys = ["google"];
   app = await openTestApp();
   Object.assign(app.model.kernel.keychain, {
     keySource: async (provider: ProviderId): Promise<KeySource> =>
-      keys.includes(provider) ? "keychain" : "none",
+      keys.includes(provider) ? "file" : "none",
   });
   await app.model.appSettings.load();
 });
@@ -89,7 +89,7 @@ describe("the Evals screen", () => {
       mean: 0.5,
       documents: "1 document, 2 times each",
     });
-    expect(models()[0].title).toBe("Claude Haiku 5.5");
+    expect(models()[0].title).toBe("Gemini Helium");
     const means = models().map(({ mean }) => mean ?? -1);
     expect(means).toEqual([...means].sort((left, right) => right - left));
 
@@ -100,8 +100,8 @@ describe("the Evals screen", () => {
 
   it("starts a run with the connected model that the person chose", async () => {
     const { state, actions } = open();
-    expect(state.get().model).toBe("anthropic/claude-haiku-5-5");
-    expect(state.get().models.every((name) => name.startsWith("anthropic/"))).toBe(true);
+    expect(state.get().model).toBe("google/gemini-helium");
+    expect(state.get().models.every((name) => name.startsWith("google/"))).toBe(true);
     keys.push("openai");
     await app.model.appSettings.load();
     expect(state.get().models).toContain("openai/gpt-4.1");

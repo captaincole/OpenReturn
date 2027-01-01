@@ -65,7 +65,7 @@ describe("the pictures of the guides", () => {
   });
 
   it("a conversation with Cade, and an answer of Canon", async function () {
-    if ((await invoke<string>("keychain_key_source", { provider: "anthropic" })) === "none")
+    if ((await invoke<string>("keychain_key_source", { provider: "google" })) === "none")
       return this.skip();
     await $('button[title="Switch user"]').click();
     await $("button*=Your own returns").click();

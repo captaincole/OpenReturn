@@ -5,12 +5,26 @@
  */
 import coverageUrl from "../data/statute-coverage.json?url";
 
+export interface ClauseCallerRef {
+  name: string;
+  summary?: string;
+  blockId?: string;
+}
+
+export interface ClauseConstantRef {
+  value: number;
+  printed: string;
+}
+
 export interface ClauseRef {
   moduleName: string;
   file: string;
   line: number;
   name: string;
+  summary?: string;
   code: string;
+  constants?: Partial<Record<string, ClauseConstantRef>>;
+  usedBy?: ClauseCallerRef[];
 }
 
 export interface NumberQuoteRef {

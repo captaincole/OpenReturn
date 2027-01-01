@@ -14,7 +14,6 @@ desktop/src-tauri/gen
 *.log
 .DS_Store
 .claude/*
-!.claude/workflows/
 supabase/
 
 # Claude's local scratch space — temp artifacts, screenshots, backups. Never committed.

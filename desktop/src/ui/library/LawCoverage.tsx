@@ -1,15 +1,15 @@
 /*
  * Duvet-style formal verification overlay components for the Desktop LawReader:
- * section coverage summary bar, inline StatuteNumber highlights, block status pills,
- * and an expandable Dafny clause / RuleChoice conflict inspector drawer.
+ * section coverage summary bar, inline StatuteNumber highlights, and block status pills.
  */
 import type {
   BlockCoverageEntry,
-  ConflictRef,
   NumberQuoteRef,
   SectionCoverageSummary,
 } from "../../core/statuteCoverage";
 import { highlightQuotedNumbers } from "../../viewModels/lawPage";
+
+export { BlockCoverageDrawer } from "./LawCoverageDrawer";
 
 const STATUS_BORDER: Record<BlockCoverageEntry["status"], string> = {
   cited: "#10b981",
@@ -170,12 +170,16 @@ export function BlockCoverageBadges(props: {
   onToggle: () => void;
 }) {
   const { coverage, expanded, onToggle } = props;
+  const singleSummary =
+    coverage.status === "cited" && coverage.clauses.length === 1
+      ? coverage.clauses[0].summary
+      : undefined;
   return (
-    <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px]">
+    <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[11.5px]">
       <button
         type="button"
         onClick={onToggle}
-        className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium hover:opacity-90"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-medium hover:opacity-90"
         style={{ background: "var(--bg-canvas)", color: "var(--text-secondary)" }}
       >
         <span
@@ -183,152 +187,17 @@ export function BlockCoverageBadges(props: {
           style={{ background: STATUS_BORDER[coverage.status] }}
         />
         {coverage.status === "cited" &&
-          `${coverage.clauses.length} Dafny clause${coverage.clauses.length === 1 ? "" : "s"}`}
+          `${coverage.clauses.length} Dafny ${coverage.clauses.length === 1 ? "rule" : "rules"}`}
         {coverage.status === "out_of_scope" && "Out of scope"}
         {coverage.status === "uncovered" && "Uncovered"}
         {coverage.numbers.length > 0 && ` · ${coverage.numbers.length} num`}
         {coverage.conflicts.length > 0 && ` · ${coverage.conflicts.length} conflict`}
         <span>{expanded ? "▴" : "▾"}</span>
       </button>
-    </div>
-  );
-}
-
-function ConflictCard({ conflict }: { conflict: ConflictRef }) {
-  return (
-    <div
-      className="rounded-lg border p-3 text-[12.5px]"
-      style={{ background: "var(--bg-canvas)", borderLeft: "3px solid #f59e0b" }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold">{conflict.id}</span>
-        <span
-          className="rounded-full px-2 py-0.5 text-[11px]"
-          style={{ background: "rgba(245, 158, 11, 0.16)" }}
-        >
-          {conflict.kind}
+      {!expanded && singleSummary && (
+        <span className="min-w-0 truncate text-[12px]" style={{ color: "var(--text-secondary)" }}>
+          {singleSummary}
         </span>
-      </div>
-      <div className="mt-1">
-        <strong>Follows:</strong> {conflict.chosenLabel}{" "}
-        <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-          ({conflict.chosenSource})
-        </span>
-      </div>
-      <div style={{ color: "var(--text-secondary)" }}>
-        <strong>Not:</strong> {conflict.rejectedLabel}{" "}
-        <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-          ({conflict.rejectedSource})
-        </span>
-      </div>
-      {conflict.whenScope && (
-        <div className="mt-1" style={{ color: "var(--text-secondary)" }}>
-          <strong>When:</strong> {conflict.whenScope}
-        </div>
-      )}
-      <div className="mt-1" style={{ color: "var(--text-secondary)" }}>
-        {conflict.reason}
-      </div>
-      {conflict.evidenceUrls.length > 0 && (
-        <div className="mt-1.5 flex flex-wrap gap-2 text-[11.5px]">
-          {conflict.evidenceUrls.map((url) => (
-            <a
-              key={url}
-              href={url}
-              target="_blank"
-              rel="noreferrer"
-              className="underline hover:opacity-80"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              {url}
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function BlockCoverageDrawer({ coverage }: { coverage: BlockCoverageEntry }) {
-  return (
-    <div
-      className="mt-2.5 space-y-2.5 rounded-lg border p-3 text-[12.5px]"
-      style={{ background: "var(--bg-subtle)" }}
-    >
-      {coverage.conflicts.map((conflict) => (
-        <ConflictCard key={conflict.id} conflict={conflict} />
-      ))}
-
-      {coverage.numbers.length > 0 && (
-        <div className="space-y-1">
-          <div
-            className="text-[11px] font-semibold tracking-wide uppercase"
-            style={{ color: "var(--text-tertiary)" }}
-          >
-            Verified StatuteNumbers
-          </div>
-          {coverage.numbers.map((item) => (
-            <div
-              key={`${item.moduleName}:${item.name}`}
-              className="rounded border px-2.5 py-1.5"
-              style={{ background: "var(--bg-canvas)" }}
-            >
-              <code>{item.name}</code> = <strong>{item.value}</strong> · quote: “{item.printed}”{" "}
-              <span style={{ color: "var(--text-tertiary)" }}>
-                ({item.file}:{item.line})
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {coverage.outOfScope.length > 0 && (
-        <div className="space-y-1">
-          <div
-            className="text-[11px] font-semibold tracking-wide uppercase"
-            style={{ color: "var(--text-tertiary)" }}
-          >
-            Out of Scope
-          </div>
-          {coverage.outOfScope.map((item) => (
-            <div
-              key={item.moduleName}
-              className="rounded border px-2.5 py-1.5"
-              style={{ background: "var(--bg-canvas)" }}
-            >
-              <strong>{item.moduleName}:</strong> {item.reason}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {coverage.clauses.length > 0 && (
-        <div className="space-y-2">
-          <div
-            className="text-[11px] font-semibold tracking-wide uppercase"
-            style={{ color: "var(--text-tertiary)" }}
-          >
-            Dafny Clauses
-          </div>
-          {coverage.clauses.map((clause) => (
-            <div
-              key={`${clause.moduleName}:${clause.name}`}
-              className="rounded border p-2.5"
-              style={{ background: "var(--bg-canvas)" }}
-            >
-              <div className="font-semibold">{clause.name}</div>
-              <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-                {clause.file}:{clause.line}
-              </div>
-              <pre
-                className="mt-1.5 overflow-x-auto rounded p-2.5 text-[11.5px] leading-snug"
-                style={{ background: "var(--bg-panel)" }}
-              >
-                {clause.code}
-              </pre>
-            </div>
-          ))}
-        </div>
       )}
     </div>
   );

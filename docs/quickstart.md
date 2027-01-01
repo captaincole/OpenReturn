@@ -9,7 +9,7 @@ You need:
 - Node.js 24 or later
 - [Rust](https://rustup.rs)
 - On macOS, the Xcode command line tools: `xcode-select --install`. On Linux, [Tauri's system packages](https://v2.tauri.app/start/prerequisites/#linux).
-- A model: an Anthropic API key, or an [Ollama](https://ollama.com) server with Gemma 4 31B
+- A model: a Google Gemini API key (default), an Anthropic or OpenAI API key, or an [Ollama](https://ollama.com) server with Gemma 4 31B
 
 ## 1. Install
 
@@ -21,19 +21,27 @@ npm --prefix desktop install
 npm run corpus -- fetch    # the IRS and FTB library, about 500 MB
 ```
 
-## 2. Open the app
+## 2. Run or build the app
+
+For local development (isolated empty data folder, skips first-run setup unless `-- --setup` is passed):
 
 ```bash
-npm run desktop
+npm run sandbox
 ```
 
-The first start compiles the app, which takes a few minutes. Later starts take seconds.
+To build the production app:
+
+```bash
+npm --prefix desktop run tauri:build
+```
+
+The first build compiles the Rust kernel, which takes a few minutes. Later builds take seconds.
 
 ## 3. Connect a model
 
-The app asks for a model on its first screen.
+In a production build (or `npm run sandbox -- --setup`), the app asks for a model on its first screen.
 
-- **Anthropic:** paste your key. The app keeps it in your system's key store.
+- **Google (Gemini), Anthropic, or OpenAI:** paste your key and choose whether to save it in a private local file (`keys.json`, readable only by your user) or keep it in memory for that session only. You can also launch with `GOOGLE_GENERATIVE_AI_API_KEY` (e.g. via 1Password `op run`) so no key is written to disk.
 - **Ollama:** run `ollama pull gemma4:31b`, then choose Ollama and enter that model name.
 
 Your facts and documents go to the model you choose. With Ollama on your own computer, nothing leaves it. We tested the desktop app from a W-2 to finished forms with Claude Haiku 5.5, and not yet with a local model.

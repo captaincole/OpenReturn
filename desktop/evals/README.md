@@ -15,7 +15,7 @@ An eval measures how well a model reads documents, through the desktop app's own
 
 Open **Evals** in the sidebar. Each eval has a card for every model with a result, the best first. A card shows the model's last score with its date: yours, or one that the project committed. Open a card to see each document and each wrong value next to the right one. To run it yourself, choose one of the models that you connected in Settings and press Start. The run goes on while you use another screen.
 
-The tab is there in a development run only (`npm run desktop`, `npm run sandbox`), because the documents are in the repository. The returns that a run makes are hidden and deleted.
+The tab is there in a development run only (`npm run sandbox`), because the documents are in the repository. The returns that a run makes are hidden and deleted.
 
 ## From a terminal
 
@@ -26,11 +26,11 @@ For a coding agent, for other models, and for the report. The commands drive the
 op run --env-file=desktop/.env.op -- npm run sandbox
 
 # In another terminal:
-npm run eval:ingest                                       # Haiku, one document of each type
+npm run eval:ingest                                       # Gemini Helium, one document of each type
 npm run eval:ingest -- --only=alex                        # only documents with "alex" in the name
 npm run eval:ingest -- --full                             # every document, twice; rewrites the report
 npm run eval:ingest -- ollama/gemma4:31b --runs=3         # a local model, three times
-npm run eval:prior-year                                   # Haiku, two short returns
+npm run eval:prior-year                                   # Gemini Helium, two short returns
 npm run eval:prior-year -- --full --runs=1                # every return that is on this computer, once
 npm run eval:ingest -- --full --publish                   # also puts the result in published/runs.json, for the app to show
 ```

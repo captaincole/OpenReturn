@@ -162,59 +162,44 @@ module IRC_164_SaltCap {
   )
 
   // ---------------------------------------------------------------------------
-  // Clause-Atomic Statutory Functions
+  // Clause-Atomic Statutory Functions (1 primary clause per cited subdivision)
   // ---------------------------------------------------------------------------
 
-  function Clause_164_b7A_BaseLimit2025(): Dollars {
-    BASE_LIMIT_2025.value
+  // 2025 SALT cap starts at $40,000, subtracts the 30% phasedown, and stops at the $10,000 floor.
+  function Clause_164_b7A_ApplicableLimit(magi: Dollars, status: FilingStatus, p: Policy): Dollars {
+    var base :=
+      if status.MFS? && p.mfsPhaseoutRule.HalveEachConstant? then
+        RoundRatio(BASE_LIMIT_2025.value, HALF_DIVISOR)
+      else
+        BASE_LIMIT_2025.value;
+    var reduction := Clause_164_b7Bi_PhasedownReduction(magi, status);
+    Clause_164_b7Biii_ApplyFloor(base - reduction, status, p)
   }
 
-  // Maximum possible SALT cap: $40,000 ($20,000 MFS).
-  function Clause_164_b6B_EffectiveCapMax(status: FilingStatus): Dollars {
-    if status.MFS? then RoundRatio(Clause_164_b7A_BaseLimit2025(), HALF_DIVISOR)
-    else Clause_164_b7A_BaseLimit2025()
+  // 2025 MAGI phaseout threshold is $500,000 ($250,000 if married filing separately).
+  function Clause_164_b7Bii_Threshold(status: FilingStatus): Dollars {
+    if status.MFS? then RoundRatio(THRESHOLD_2025.value, HALF_DIVISOR)
+    else THRESHOLD_2025.value
   }
 
-  // Effective pre-phaseout base amount under the selected MFS policy.
-  function Clause_164_b6B_EffectiveBaseLimit(status: FilingStatus, p: Policy): Dollars {
-    if p.mfsPhaseoutRule.HalveEachConstant? then
-      Clause_164_b6B_EffectiveCapMax(status)
-    else
-      Clause_164_b7A_BaseLimit2025()
+  // Reduces the SALT cap by 30% of modified AGI above the threshold amount.
+  function Clause_164_b7Bi_PhasedownReduction(magi: Dollars, status: FilingStatus): Dollars {
+    var excess := Pos(magi - Clause_164_b7Bii_Threshold(status));
+    RoundRatio(PHASEOUT_RATE_PCT.value * excess, PERCENT)
   }
 
-  function Clause_164_b7Bii_Threshold2025(): Dollars {
-    THRESHOLD_2025.value
+  // Phasedown cannot reduce the SALT cap below $10,000 ($5,000 under MFS HalveEachConstant).
+  function Clause_164_b7Biii_ApplyFloor(reducedCap: Dollars, status: FilingStatus, p: Policy): Dollars {
+    var floor :=
+      if status.MFS? && p.mfsPhaseoutRule.HalveEachConstant? then
+        RoundRatio(FLOOR_2025.value, HALF_DIVISOR)
+      else
+        FLOOR_2025.value;
+    Max(floor, reducedCap)
   }
 
-  // "over the threshold amount (half the threshold amount in the case of a married individual filing a separate return)"
-  function Clause_164_b7Bi_EffectiveThreshold(status: FilingStatus): Dollars {
-    if status.MFS? then
-      RoundRatio(Clause_164_b7Bii_Threshold2025(), HALF_DIVISOR)
-    else
-      Clause_164_b7Bii_Threshold2025()
-  }
-
-  function Clause_164_b7Biii_Floor2025(): Dollars {
-    FLOOR_2025.value
-  }
-
-  // Minimum possible SALT cap: $10,000 ($5,000 MFS).
-  function Clause_164_b6B_EffectiveCapMin(status: FilingStatus): Dollars {
-    if status.MFS? then RoundRatio(Clause_164_b7Biii_Floor2025(), HALF_DIVISOR)
-    else Clause_164_b7Biii_Floor2025()
-  }
-
-  // Effective floor applied prior to optional post-floor MFS halving.
-  function Clause_164_b6B_EffectiveFloor(status: FilingStatus, p: Policy): Dollars {
-    if p.mfsPhaseoutRule.HalveEachConstant? then
-      Clause_164_b6B_EffectiveCapMin(status)
-    else
-      Clause_164_b7Biii_Floor2025()
-  }
-
-  // "adjusted gross income increased by any amount excluded from gross income under section 911, 931, or 933."
-  function Clause_164_b7Biv_MAGI(f: Facts, p: Policy): Dollars {
+  // Modified AGI is AGI plus gross income excluded under §§ 911, 931, and 933.
+  function Clause_164_b7Biv_ModifiedAgi(f: Facts, p: Policy): Dollars {
     f.agi
       + f.excludedForeignEarnedIncome911
       + (if p.housingDeductionRule.AddHousingDeduction? then f.foreignHousingDeduction911 else 0)
@@ -222,42 +207,35 @@ module IRC_164_SaltCap {
       + f.excludedPuertoRicoIncome933
   }
 
-  // Excess (if any) of MAGI over the effective threshold amount.
-  function Clause_164_b7Bi_MagiExcess(magi: Dollars, status: FilingStatus): Dollars {
-    Pos(magi - Clause_164_b7Bi_EffectiveThreshold(status))
+  // Caps Schedule A line 5e at the applicable SALT limit (halved after the floor if married filing separately).
+  function Clause_164_b6B_CappedSaltDeduction(f: Facts, p: Policy): Dollars {
+    var magi := Clause_164_b7Biv_ModifiedAgi(f, p);
+    var limit := Clause_164_b7A_ApplicableLimit(magi, f.filingStatus, p);
+    var cap :=
+      if f.filingStatus.MFS? && p.mfsPhaseoutRule.HalveAfterFloor? then
+        RoundRatio(limit, HALF_DIVISOR)
+      else
+        limit;
+    Min(f.saltPaid5d, cap)
   }
 
-  // "30 percent of the excess (if any)" using exact half-up integer rounding.
-  function Clause_164_b7Bi_Reduction(excess: Dollars): Dollars {
-    RoundRatio(PHASEOUT_RATE_PCT.value * excess, PERCENT)
-  }
-
-  // Apply reduction without falling below the floor.
-  function Clause_164_b7Biii_FlooredLimit(base: Dollars, reduction: Dollars, floor: Dollars): Dollars {
-    Max(floor, base - reduction)
-  }
-
-  // "half the amount on line 9 if married filing separately"
-  function Clause_164_b6B_ApplyMfsHalving(status: FilingStatus, amount: Dollars, p: Policy): Dollars {
+  // Internal cap helper used by Z3 theorems (matches the cap applied in Clause_164_b6B_CappedSaltDeduction).
+  function SaltCap(magi: Dollars, status: FilingStatus, p: Policy): Dollars {
+    var limit := Clause_164_b7A_ApplicableLimit(magi, status, p);
     if status.MFS? && p.mfsPhaseoutRule.HalveAfterFloor? then
-      RoundRatio(amount, HALF_DIVISOR)
+      RoundRatio(limit, HALF_DIVISOR)
     else
-      amount
+      limit
   }
 
-  // Full 2025 SALT cap computation.
-  function Clause_164_SaltCap(magi: Dollars, status: FilingStatus, p: Policy): Dollars {
-    var base := Clause_164_b6B_EffectiveBaseLimit(status, p);
-    var floor := Clause_164_b6B_EffectiveFloor(status, p);
-    var excess := Clause_164_b7Bi_MagiExcess(magi, status);
-    var reduction := Clause_164_b7Bi_Reduction(excess);
-    var floored := Clause_164_b7Biii_FlooredLimit(base, reduction, floor);
-    Clause_164_b6B_ApplyMfsHalving(status, floored, p)
+  function CapMax(status: FilingStatus): Dollars {
+    if status.MFS? then RoundRatio(BASE_LIMIT_2025.value, HALF_DIVISOR)
+    else BASE_LIMIT_2025.value
   }
 
-  // Schedule A line 5e: smaller of aggregate SALT paid (line 5d) or applicable SALT cap.
-  function Clause_164_b6B_AllowableSaltDeduction5e(saltPaid5d: Dollars, saltCap: Dollars): Dollars {
-    Min(saltPaid5d, saltCap)
+  function CapMin(status: FilingStatus): Dollars {
+    if status.MFS? then RoundRatio(FLOOR_2025.value, HALF_DIVISOR)
+    else FLOOR_2025.value
   }
 
   // ---------------------------------------------------------------------------
@@ -265,9 +243,7 @@ module IRC_164_SaltCap {
   // ---------------------------------------------------------------------------
 
   predicate ReturnObeys_IRC_164(f: Facts, p: Policy, r: ReturnSnapshot) {
-    var expectedMagi := Clause_164_b7Biv_MAGI(f, p);
-    var expectedCap := Clause_164_SaltCap(expectedMagi, f.filingStatus, p);
-    r.saltDeduction5e == Clause_164_b6B_AllowableSaltDeduction5e(f.saltPaid5d, expectedCap)
+    r.saltDeduction5e == Clause_164_b6B_CappedSaltDeduction(f, p)
   }
 
   // ---------------------------------------------------------------------------
@@ -277,10 +253,7 @@ module IRC_164_SaltCap {
   function Check_IRC_164(f: Facts, r: ReturnSnapshot, p: Policy := DEFAULT_POLICY): seq<ClauseViolation>
     ensures |Check_IRC_164(f, r, p)| == 0 ==> ReturnObeys_IRC_164(f, p, r)
   {
-    var expectedMagi := Clause_164_b7Biv_MAGI(f, p);
-    var expectedCap := Clause_164_SaltCap(expectedMagi, f.filingStatus, p);
-    var expectedDeduction5e := Clause_164_b6B_AllowableSaltDeduction5e(f.saltPaid5d, expectedCap);
-
+    var expectedDeduction5e := Clause_164_b6B_CappedSaltDeduction(f, p);
     if r.saltDeduction5e != expectedDeduction5e then
       [ClauseViolation("IRC 164", "164(b)(6)-(7)", "Schedule A line 5e must equal Min(line 5d, SALT cap)", expectedDeduction5e, r.saltDeduction5e)]
     else []
@@ -292,66 +265,30 @@ module IRC_164_SaltCap {
 
   function ClauseCitations(): seq<TaxCore.ClauseCitation> {
     [
-      TaxCore.ClauseCitation("Clause_164_b7A_BaseLimit2025", [
+      TaxCore.ClauseCitation("Clause_164_b6B_CappedSaltDeduction", [
+        IrsSourceIds.USC_s164__b_6,
+        IrsSourceIds.CORPUS_irs_1040sa_face_2025__face_page_1__b02,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b04,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_5e__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_164_b7A_ApplicableLimit", [
         IrsSourceIds.USC_s164__b_7_A,
         IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b02
       ]),
-      TaxCore.ClauseCitation("Clause_164_b6B_EffectiveCapMax", [
-        IrsSourceIds.USC_s164__b_6,
-        IrsSourceIds.CORPUS_irs_1040sa_face_2025__face_page_1__b02
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b6B_EffectiveBaseLimit", [
-        IrsSourceIds.USC_s164__b_6
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b7Bii_Threshold2025", [
-        IrsSourceIds.USC_s164__b_7_B_ii
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b7Bi_EffectiveThreshold", [
+      TaxCore.ClauseCitation("Clause_164_b7Bi_PhasedownReduction", [
         IrsSourceIds.USC_s164__b_7_B_i,
         IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b03
       ]),
-      TaxCore.ClauseCitation("Clause_164_b7Biii_Floor2025", [
-        IrsSourceIds.USC_s164__b_7_B_iii
+      TaxCore.ClauseCitation("Clause_164_b7Bii_Threshold", [
+        IrsSourceIds.USC_s164__b_7_B_ii
       ]),
-      TaxCore.ClauseCitation("Clause_164_b6B_EffectiveCapMin", [
+      TaxCore.ClauseCitation("Clause_164_b7Biii_ApplyFloor", [
         IrsSourceIds.USC_s164__b_7_B_iii,
         IrsSourceIds.CORPUS_irs_1040sa_inst_2025__what_s_new__b01
       ]),
-      TaxCore.ClauseCitation("Clause_164_b6B_EffectiveFloor", [
-        IrsSourceIds.USC_s164__b_6,
-        IrsSourceIds.USC_s164__b_7_B_iii
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b7Biv_MAGI", [
+      TaxCore.ClauseCitation("Clause_164_b7Biv_ModifiedAgi", [
         IrsSourceIds.USC_s164__b_7_B_iv,
         IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b02
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b7Bi_MagiExcess", [
-        IrsSourceIds.USC_s164__b_7_B_i,
-        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b03
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b7Bi_Reduction", [
-        IrsSourceIds.USC_s164__b_7_B_i,
-        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b03
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b7Biii_FlooredLimit", [
-        IrsSourceIds.USC_s164__b_7_B_iii,
-        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b03
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b6B_ApplyMfsHalving", [
-        IrsSourceIds.USC_s164__b_6,
-        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b04
-      ]),
-      TaxCore.ClauseCitation("Clause_164_SaltCap", [
-        IrsSourceIds.USC_s164__b_6,
-        IrsSourceIds.USC_s164__b_7_A,
-        IrsSourceIds.USC_s164__b_7_B_i,
-        IrsSourceIds.USC_s164__b_7_B_iii,
-        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_5e__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b6B_AllowableSaltDeduction5e", [
-        IrsSourceIds.USC_s164__b_6,
-        IrsSourceIds.CORPUS_irs_1040sa_face_2025__face_page_1__b02,
-        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_5e__b01
       ])
     ]
   }
@@ -398,48 +335,35 @@ module IRC_164_SaltCap {
 
   // Theorem 1: Floor & Ceiling Bounds for ALL filing statuses, MAGIs, and policies.
   lemma SaltCapWithinBounds(magi: Dollars, status: FilingStatus, p: Policy)
-    ensures Clause_164_b6B_EffectiveCapMin(status) <= Clause_164_SaltCap(magi, status, p)
-    ensures Clause_164_SaltCap(magi, status, p) <= Clause_164_b6B_EffectiveCapMax(status)
+    ensures CapMin(status) <= SaltCap(magi, status, p)
+    ensures SaltCap(magi, status, p) <= CapMax(status)
   {
-    var excess := Clause_164_b7Bi_MagiExcess(magi, status);
-    assert excess >= 0;
+    var excess := Pos(magi - Clause_164_b7Bii_Threshold(status));
     RoundRatioNonNeg(PHASEOUT_RATE_PCT.value * excess, PERCENT);
-    var reduction := Clause_164_b7Bi_Reduction(excess);
+    var reduction := Clause_164_b7Bi_PhasedownReduction(magi, status);
     assert reduction >= 0;
 
-    var base := Clause_164_b6B_EffectiveBaseLimit(status, p);
-    var floor := Clause_164_b6B_EffectiveFloor(status, p);
-    var floored := Clause_164_b7Biii_FlooredLimit(base, reduction, floor);
-    assert floor <= floored <= base;
-
+    var limit := Clause_164_b7A_ApplicableLimit(magi, status, p);
     if status.MFS? && p.mfsPhaseoutRule.HalveAfterFloor? {
-      RoundRatioMonotone(FLOOR_2025.value, floored, HALF_DIVISOR);
-      RoundRatioMonotone(floored, BASE_LIMIT_2025.value, HALF_DIVISOR);
+      RoundRatioMonotone(FLOOR_2025.value, limit, HALF_DIVISOR);
+      RoundRatioMonotone(limit, BASE_LIMIT_2025.value, HALF_DIVISOR);
     }
   }
 
   // Theorem 2: Monotonicity — higher MAGI never raises the SALT cap.
   lemma SaltCapMonotoneInMagi(magi1: Dollars, magi2: Dollars, status: FilingStatus, p: Policy)
     requires magi1 <= magi2
-    ensures Clause_164_SaltCap(magi1, status, p) >= Clause_164_SaltCap(magi2, status, p)
+    ensures SaltCap(magi1, status, p) >= SaltCap(magi2, status, p)
   {
-    var excess1 := Clause_164_b7Bi_MagiExcess(magi1, status);
-    var excess2 := Clause_164_b7Bi_MagiExcess(magi2, status);
-    assert excess1 <= excess2;
-
+    var excess1 := Pos(magi1 - Clause_164_b7Bii_Threshold(status));
+    var excess2 := Pos(magi2 - Clause_164_b7Bii_Threshold(status));
     RoundRatioMonotone(PHASEOUT_RATE_PCT.value * excess1, PHASEOUT_RATE_PCT.value * excess2, PERCENT);
-    var red1 := Clause_164_b7Bi_Reduction(excess1);
-    var red2 := Clause_164_b7Bi_Reduction(excess2);
-    assert red1 <= red2;
-
-    var base := Clause_164_b6B_EffectiveBaseLimit(status, p);
-    var floor := Clause_164_b6B_EffectiveFloor(status, p);
-    var floored1 := Clause_164_b7Biii_FlooredLimit(base, red1, floor);
-    var floored2 := Clause_164_b7Biii_FlooredLimit(base, red2, floor);
-    assert floored1 >= floored2;
+    var limit1 := Clause_164_b7A_ApplicableLimit(magi1, status, p);
+    var limit2 := Clause_164_b7A_ApplicableLimit(magi2, status, p);
+    assert limit1 >= limit2;
 
     if status.MFS? && p.mfsPhaseoutRule.HalveAfterFloor? {
-      RoundRatioMonotone(floored2, floored1, HALF_DIVISOR);
+      RoundRatioMonotone(limit2, limit1, HALF_DIVISOR);
     }
   }
 
@@ -455,18 +379,17 @@ module IRC_164_SaltCap {
     requires FactsValid(f)
     requires ReturnObeys_IRC_164(f, p, r)
     ensures 0 <= r.saltDeduction5e <= f.saltPaid5d
-    ensures r.saltDeduction5e <= Clause_164_b6B_EffectiveCapMax(f.filingStatus)
+    ensures r.saltDeduction5e <= CapMax(f.filingStatus)
   {
-    SaltCapWithinBounds(Clause_164_b7Biv_MAGI(f, p), f.filingStatus, p);
+    SaltCapWithinBounds(Clause_164_b7Biv_ModifiedAgi(f, p), f.filingStatus, p);
   }
 
   // Theorem 5: Taxpayers at or below the threshold receive the full statutory cap.
   lemma BelowThresholdGetsFullCap(magi: Dollars, status: FilingStatus, p: Policy)
-    requires magi <= Clause_164_b7Bi_EffectiveThreshold(status)
-    ensures Clause_164_SaltCap(magi, status, p) == Clause_164_b6B_EffectiveCapMax(status)
+    requires magi <= Clause_164_b7Bii_Threshold(status)
+    ensures SaltCap(magi, status, p) == CapMax(status)
   {
-    assert Clause_164_b7Bi_MagiExcess(magi, status) == 0;
-    assert Clause_164_b7Bi_Reduction(0) == 0;
+    assert Clause_164_b7Bi_PhasedownReduction(magi, status) == 0;
   }
 
   // Theorem 6: Exact divergence between the two MFS phaseout interpretations at the midpoint
@@ -474,32 +397,33 @@ module IRC_164_SaltCap {
   //   HalveAfterFloor:   Max(10000, 40000 - 30% * 50000) / 2 = 25000 / 2 = $12,500
   //   HalveEachConstant: Max(5000,  20000 - 30% * 50000)     = Max(5000, 5000) = $5,000
   lemma MfsPoliciesDivergeAtMidpoint(h: HousingDeductionRule)
-    ensures var mfsThreshold := Clause_164_b7Bi_EffectiveThreshold(MFS);
+    ensures var mfsThreshold := Clause_164_b7Bii_Threshold(MFS);
             var phaseoutSpan := RoundRatio((BASE_LIMIT_2025.value - FLOOR_2025.value) * PERCENT, PHASEOUT_RATE_PCT.value);
             var midpoint := mfsThreshold + RoundRatio(phaseoutSpan, HALF_DIVISOR);
-            Clause_164_SaltCap(midpoint, MFS, Policy(HalveAfterFloor, h))
-              > Clause_164_SaltCap(midpoint, MFS, Policy(HalveEachConstant, h))
+            SaltCap(midpoint, MFS, Policy(HalveAfterFloor, h))
+              > SaltCap(midpoint, MFS, Policy(HalveEachConstant, h))
   {}
 
   // Theorem 7: Exact conflict-zone boundary proof — outside MFS ($250k, $350k),
   // both MFS readings are mathematically identical (zero divergence).
   lemma SaltReadingsAgreeOutsideMfsPhaseout(magi: Dollars, status: FilingStatus, h: HousingDeductionRule)
-    requires var mfsThreshold := Clause_164_b7Bi_EffectiveThreshold(MFS);
+    requires var mfsThreshold := Clause_164_b7Bii_Threshold(MFS);
              var phaseoutSpan := RoundRatio((BASE_LIMIT_2025.value - FLOOR_2025.value) * PERCENT, PHASEOUT_RATE_PCT.value);
              status != MFS || magi <= mfsThreshold || magi >= mfsThreshold + phaseoutSpan
-    ensures Clause_164_SaltCap(magi, status, Policy(HalveAfterFloor, h))
-         == Clause_164_SaltCap(magi, status, Policy(HalveEachConstant, h))
+    ensures SaltCap(magi, status, Policy(HalveAfterFloor, h))
+         == SaltCap(magi, status, Policy(HalveEachConstant, h))
   {
-    var mfsThreshold := Clause_164_b7Bi_EffectiveThreshold(MFS);
+    var mfsThreshold := Clause_164_b7Bii_Threshold(MFS);
     var phaseoutSpan := RoundRatio((BASE_LIMIT_2025.value - FLOOR_2025.value) * PERCENT, PHASEOUT_RATE_PCT.value);
     if status == MFS && magi >= mfsThreshold + phaseoutSpan {
-      assert Clause_164_b7Bi_MagiExcess(magi, MFS) >= phaseoutSpan;
+      var excess := Pos(magi - mfsThreshold);
+      assert excess >= phaseoutSpan;
       RoundRatioMonotone(
         PHASEOUT_RATE_PCT.value * phaseoutSpan,
-        PHASEOUT_RATE_PCT.value * Clause_164_b7Bi_MagiExcess(magi, MFS),
+        PHASEOUT_RATE_PCT.value * excess,
         PERCENT
       );
-      assert Clause_164_b7Bi_Reduction(Clause_164_b7Bi_MagiExcess(magi, MFS)) >= BASE_LIMIT_2025.value - FLOOR_2025.value;
+      assert Clause_164_b7Bi_PhasedownReduction(magi, MFS) >= BASE_LIMIT_2025.value - FLOOR_2025.value;
     }
   }
 
@@ -508,18 +432,18 @@ module IRC_164_SaltCap {
     requires FactsValid(f)
     ensures var pStatute := Policy(m, AddNoDeduction);
             var pWorksheet := Policy(m, AddHousingDeduction);
-            Clause_164_SaltCap(Clause_164_b7Biv_MAGI(f, pStatute), f.filingStatus, pStatute)
-              >= Clause_164_SaltCap(Clause_164_b7Biv_MAGI(f, pWorksheet), f.filingStatus, pWorksheet)
+            SaltCap(Clause_164_b7Biv_ModifiedAgi(f, pStatute), f.filingStatus, pStatute)
+              >= SaltCap(Clause_164_b7Biv_ModifiedAgi(f, pWorksheet), f.filingStatus, pWorksheet)
     ensures f.foreignHousingDeduction911 == 0 ==>
-            Clause_164_b7Biv_MAGI(f, Policy(m, AddNoDeduction))
-              == Clause_164_b7Biv_MAGI(f, Policy(m, AddHousingDeduction))
+            Clause_164_b7Biv_ModifiedAgi(f, Policy(m, AddNoDeduction))
+              == Clause_164_b7Biv_ModifiedAgi(f, Policy(m, AddHousingDeduction))
   {
     var pStatute := Policy(m, AddNoDeduction);
     var pWorksheet := Policy(m, AddHousingDeduction);
-    assert Clause_164_b7Biv_MAGI(f, pStatute) <= Clause_164_b7Biv_MAGI(f, pWorksheet);
+    assert Clause_164_b7Biv_ModifiedAgi(f, pStatute) <= Clause_164_b7Biv_ModifiedAgi(f, pWorksheet);
     SaltCapMonotoneInMagi(
-      Clause_164_b7Biv_MAGI(f, pStatute),
-      Clause_164_b7Biv_MAGI(f, pWorksheet),
+      Clause_164_b7Biv_ModifiedAgi(f, pStatute),
+      Clause_164_b7Biv_ModifiedAgi(f, pWorksheet),
       f.filingStatus,
       pStatute
     );

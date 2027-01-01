@@ -26,7 +26,7 @@ describe("the evals", () => {
     await openScreen("Evals");
     await expect($("main").$("h1")).toHaveText("Evals");
     const documents = $('section[aria-label="Reading documents"]');
-    for (const model of ["Claude Haiku 5.5", "Qwen4", "Gemma4 31b"])
+    for (const model of ["Gemini Helium", "Qwen4", "Gemma4 31b"])
       await expect(documents.$(`button*=${model}`)).toHaveText(
         expect.stringContaining("by the OpenReturn project"),
       );
@@ -35,7 +35,7 @@ describe("the evals", () => {
     await expect($("main")).toHaveText(expect.stringContaining("qwen4:35b"));
     await screenshot("evals-other-model");
     await $("button*=All evals").click();
-    await documents.$("button*=Claude Haiku 5.5").click();
+    await documents.$("button*=Gemini Helium").click();
     await expect($("main").$("h1")).toHaveText("Reading documents");
     await screenshot("evals-page");
     await $("button*=All evals").click();

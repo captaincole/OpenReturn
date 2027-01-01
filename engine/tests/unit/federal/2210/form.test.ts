@@ -183,6 +183,16 @@ describe("Form 2210: gaps", () => {
     expect(isGap(result.field("form-1040", "line.37"))).toBe(true);
   });
 
+  it("a payment with no day is counted, and the form asks for its day", () => {
+    const key = makeEstimatedTaxPaymentFactKey("2025-09");
+    const result = evaluate(bashere, factsWith(bashere, { [key]: 1500 }));
+    expect(result.missing).toContain(key);
+    expect(result.line1040("line.26")).toBe(evaluate(bashere).line1040("line.26"));
+    expect(result.line1040("line.38")).toBeUndefined();
+    expect(result.line1040("line.37")).toBeUndefined();
+    expect(isGap(result.field("form-1040", "line.38"))).toBe(false);
+  });
+
   it("withholding by date that does not add up to line 6 leaves box D unsupported", () => {
     const facts = factsWith(talmanes, {
       "estimated_tax_penalty.withholding_on.2025-12": { date: "2025-12-31", amount: 100 },
