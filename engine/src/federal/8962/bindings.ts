@@ -5,6 +5,7 @@ import { atLeast, numberOrBlank, roundDollars, sum, wholePart } from "../../mone
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { files2555 } from "../2555/results.js";
+import { withForm8814 } from "../8814/totals.js";
 import {
   ABOVE_CAP_PERCENT,
   annualContributionAmount,
@@ -36,8 +37,6 @@ const POVERTY_LINE_HAWAII = { base: 17_310, perPerson: 6_190 };
 const LOWEST_REGULAR_PERCENT = 100;
 const MONTHS_PER_YEAR = 12;
 
-const DEPENDENTS_MAGI_NOT_ASKED =
-  "Line 2b needs the modified AGI of each dependent who must file a return, which the engine does not ask.";
 const BELOW_POVERTY_LINE =
   "Household income below 100% of the poverty line needs the Marketplace-estimate or lawfully-present tests, which the engine does not model.";
 
@@ -48,6 +47,10 @@ type Form = FormAccessor<Form8962>;
 function povertyLineState(info: Info): string | undefined {
   return highestPovertyLineState([info.homeAddressState, info.ptcPovertyLineState]);
 }
+
+/* Line 2b waits for the dependents' stated modified AGI, or for an answer of a child's Form 8814. */
+const dependentsIncomeWaits = (info: Info): boolean =>
+  info.dependentsModifiedAgi === undefined || info.form8814Totals?.kind === "waits";
 
 /* The Table 1 row for the highest-FPL state of residence. */
 function povertyTable(state: string) {
@@ -111,16 +114,37 @@ export function register(): void {
         const nontaxableBenefits = atLeast(0, sum(benefits) - sum(taxable));
         return sum(agi, taxExemptInterest, nontaxableBenefits);
       },
+      /*
+       * MANUAL EDIT: Worksheet 1-2, the stated modified AGI of the dependents who
+       * must file a return, and each child's income on Form 8814. Blank when
+       * neither applies ("Complete line 2b only if your dependent(s) is required
+       * to file an income tax return", irs-8962-inst-2025::sec::line-2b-2::b01).
+       *
+       * DECISION (2026-12-23, by the author, 8962-2): a child on Form 8814 counts
+       * here with the income that is not in the parents' AGI. The instructions:
+       * "you must include on line 1 of Worksheet 1-2 the sum of the tax-exempt
+       * interest from Form 8814, line 1b; the lesser of Form 8814, line 4 or line
+       * 5" (::line-2b::b01). Section 36B(d)(2)(A)(ii) adds only the family members
+       * who "were required to file a return", and section 1(g)(7)(A) says that such
+       * a child "shall not be required to file a return". The engine follows the
+       * instructions, because the regulation settles it: the taxpayer's modified
+       * AGI includes "the modified adjusted gross income of a child for whom an
+       * election under section 1(g)(7) is made" (cfr-26-2025::sec::s1.36b-1::e).
+       */
       "0.line.2b_dependents_modified_agi": (_, info) => {
-        if (info.dependentCount === undefined || info.dependentCount === 0) return undefined;
-        return unsupported(DEPENDENTS_MAGI_NOT_ASKED);
+        if (dependentsIncomeWaits(info)) return undefined;
+        const stated = roundDollars(info.dependentsModifiedAgi);
+        return withForm8814(
+          info.form8814Totals,
+          stated === 0 ? undefined : stated,
+          (totals) => totals.ptcWorksheet12Line1,
+        );
       },
-      // "If the total is less than zero, enter -0- on line 3."
+      // "Combine them even if one or both of them are negative. If the total is less than zero, enter -0- on line 3."
       "0.line.3_household_income": (form, info) => {
         const line2a = form["0.line.2a_modified_agi"];
-        if (line2a === undefined || info.dependentCount === undefined) return undefined;
-        if (info.dependentCount > 0) return unsupported(DEPENDENTS_MAGI_NOT_ASKED);
-        return atLeast(0, line2a);
+        if (line2a === undefined || dependentsIncomeWaits(info)) return undefined;
+        return atLeast(0, sum(line2a, form["0.line.2b_dependents_modified_agi"]));
       },
       // MANUAL EDIT: 26 CFR 1.36B-1(h) — highest FPL across home address, Form 1095-A states, and optional override.
       "0.line.4_alaska": (_, info) => {

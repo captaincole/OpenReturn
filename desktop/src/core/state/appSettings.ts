@@ -51,7 +51,7 @@ export interface SettingsWork {
   notice: { text: string; failed: boolean } | null;
 }
 
-const KEY_HOLDERS: ProviderId[] = ["anthropic", "openai", "custom"];
+const KEY_HOLDERS: ProviderId[] = ["google", "anthropic", "openai", "custom"];
 const MAX_NAMES = 8;
 const wordsOf = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
@@ -121,11 +121,19 @@ export class AppSettings {
   }
 
   /** Ends the first setup, with a key when the provider needs one. */
-  async setUp(change: Partial<DesktopSettings>, apiKey: string | null): Promise<void> {
+  async setUp(
+    change: Partial<DesktopSettings>,
+    apiKey: string | null,
+    options?: { persistKey?: boolean },
+  ): Promise<void> {
     const provider = change.provider ?? this.settingsCell.get().provider;
     this.change({ settingUp: true, notice: null });
     try {
-      if (apiKey) await this.kernel.keychain.setKey(provider, apiKey);
+      if (apiKey) {
+        await this.kernel.keychain.setKey(provider, apiKey, {
+          persist: options?.persistKey ?? true,
+        });
+      }
       await this.readKeys();
       await this.save({ ...change, setupDone: true });
     } catch (err) {
@@ -135,9 +143,9 @@ export class AppSettings {
     }
   }
 
-  /** Puts a key in the kernel's key store. It is kept nowhere else. */
-  setKey(provider: ProviderId, apiKey: string): Promise<void> {
-    return this.changeKeys(() => this.kernel.keychain.setKey(provider, apiKey));
+  /** Puts a key in the kernel's key store (private local file or session memory). Kept nowhere else. */
+  setKey(provider: ProviderId, apiKey: string, options?: { persist?: boolean }): Promise<void> {
+    return this.changeKeys(() => this.kernel.keychain.setKey(provider, apiKey, options));
   }
 
   removeKey(provider: ProviderId): Promise<void> {
@@ -205,7 +213,7 @@ export class AppSettings {
   private async sourceOfKey(provider: ProviderId): Promise<KeySource> {
     const { keychain } = this.kernel;
     if (keychain.keySource) return keychain.keySource(provider).catch(() => "none" as const);
-    return (await keychain.hasKey(provider).catch(() => false)) ? "keychain" : "none";
+    return (await keychain.hasKey(provider).catch(() => false)) ? "file" : "none";
   }
 
   private async readKeys(): Promise<void> {

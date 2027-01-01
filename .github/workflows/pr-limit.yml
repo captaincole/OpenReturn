@@ -1,0 +1,132 @@
+# Enforce the per-contributor open PR limit documented in CONTRIBUTING.md.
+# Uses pull_request_target so fork PRs can be commented on and closed, without
+# checking out or running any untrusted PR code.
+name: pr-limit
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+  actions: write
+
+# Serialize per author so simultaneous PR opens cannot race past the cap.
+concurrency:
+  group: pr-limit-${{ github.event.pull_request.user.login }}
+  cancel-in-progress: false
+
+jobs:
+  enforce:
+    name: check open PR limit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const MAX_OPEN_PRS = 5;
+            const EXEMPT_ASSOCIATIONS = new Set([
+              "OWNER",
+              "MEMBER",
+              "COLLABORATOR",
+            ]);
+
+            const pr = context.payload.pull_request;
+            const author = pr.user?.login;
+            if (!author) return;
+
+            if (
+              pr.user.type === "Bot" ||
+              EXEMPT_ASSOCIATIONS.has(pr.author_association)
+            ) {
+              core.info(
+                `Skipping PR limit for ${author} (${pr.author_association}, ${pr.user.type}).`,
+              );
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const openPrs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: "open",
+              per_page: 100,
+            });
+
+            const authorOpenPrs = openPrs
+              .filter((item) => item.user?.login === author)
+              .sort((a, b) => a.number - b.number);
+
+            if (!authorOpenPrs.some((item) => item.number === pr.number)) {
+              core.info(`PR #${pr.number} is no longer open; skipping.`);
+              return;
+            }
+
+            if (authorOpenPrs.length <= MAX_OPEN_PRS) {
+              core.info(
+                `${author} has ${authorOpenPrs.length}/${MAX_OPEN_PRS} open PRs — within limit.`,
+              );
+              return;
+            }
+
+            const others = authorOpenPrs
+              .filter((item) => item.number !== pr.number)
+              .map((item) => `#${item.number}`)
+              .join(", ");
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pr.number,
+              body: [
+                `Thanks for the contribution, @${author}!`,
+                "",
+                `OpenReturn limits each contributor to **${MAX_OPEN_PRS} open PRs at a time** so maintainer review stays focused (see [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md#open-pr-limit)).`,
+                "",
+                `You currently have ${authorOpenPrs.length - 1} other open PRs (${others}), so this PR is being closed for now. Once earlier PRs are merged or closed, feel free to reopen it.`,
+              ].join("\n"),
+            });
+
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number: pr.number,
+              state: "closed",
+            });
+
+            // Cancel in-flight CI runs for this PR so it doesn't hold runner slots.
+            try {
+              const { data: runs } =
+                await github.rest.actions.listWorkflowRunsForRepo({
+                  owner,
+                  repo,
+                  head_sha: pr.head.sha,
+                  event: "pull_request",
+                  per_page: 20,
+                });
+
+              const headRepo = pr.head.repo?.full_name;
+              for (const run of runs.workflow_runs) {
+                const matchesBranch = run.head_branch === pr.head.ref;
+                const matchesRepo =
+                  !headRepo || run.head_repository?.full_name === headRepo;
+                const isActive =
+                  run.status === "queued" ||
+                  run.status === "in_progress" ||
+                  run.status === "waiting";
+                if (matchesBranch && matchesRepo && isActive) {
+                  await github.rest.actions
+                    .cancelWorkflowRun({ owner, repo, run_id: run.id })
+                    .catch((err) =>
+                      core.warning(
+                        `Could not cancel workflow run ${run.id}: ${err.message}`,
+                      ),
+                    );
+                }
+              }
+            } catch (err) {
+              core.warning(
+                `Could not list workflow runs to cancel: ${err.message}`,
+              );
+            }

@@ -9,7 +9,6 @@
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "test": "vitest run",
     "e2e": "wdio run tests/e2e/wdio.conf.ts",

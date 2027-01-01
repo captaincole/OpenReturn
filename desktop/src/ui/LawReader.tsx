@@ -157,9 +157,50 @@ function matchesFilter(coverage: BlockCoverageEntry | null, filter: CoverageBloc
   return coverage.status === "out_of_scope";
 }
 
+function SectionBlock(props: {
+  block: LawSection["blocks"][number];
+  showOverlay: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+  onJumpBlock: (blockId: string) => void;
+  setRef: (node: HTMLDivElement | null) => void;
+}) {
+  const { block, showOverlay, expanded, onToggle, onJumpBlock, setRef } = props;
+  const { citation, versionHeading, cited, parts, coverage } = block;
+  const activeNumbers = showOverlay && coverage ? coverage.numbers : [];
+  return (
+    <div>
+      {versionHeading && <h2 className="mt-6 text-[16px] font-semibold">{versionHeading}</h2>}
+      <div
+        ref={setRef}
+        title={citation}
+        aria-current={cited ? "location" : undefined}
+        className="space-y-2 rounded-lg px-3 py-1.5"
+        style={blockOverlayStyle(coverage, cited, showOverlay)}
+      >
+        {showOverlay && coverage && (
+          <BlockCoverageBadges coverage={coverage} expanded={expanded} onToggle={onToggle} />
+        )}
+        {parts.map((part, index) => (
+          <Part key={index} part={part} numbers={activeNumbers} />
+        ))}
+        {showOverlay && coverage && coverage.outOfScope.length > 0 && !expanded && (
+          <div className="text-[12px]" style={MUTED}>
+            Out of scope: {coverage.outOfScope.map((item) => item.reason).join(" ")}
+          </div>
+        )}
+        {expanded && coverage && (
+          <BlockCoverageDrawer coverage={coverage} onJumpBlock={onJumpBlock} />
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Section(props: { section: LawSection; onGo: Go }) {
   const { section, onGo } = props;
-  const target = useRef<HTMLDivElement>(null);
+  const target = useRef<HTMLDivElement | null>(null);
+  const blockNodes = useRef(new Map<string, HTMLDivElement>());
   const [showOverlay, setShowOverlay] = useState(true);
   const [filter, setFilter] = useState<CoverageBlockFilter>("all");
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -189,8 +230,12 @@ function Section(props: { section: LawSection; onGo: Go }) {
     });
   }
 
-  function toggleExpandAll() {
-    setExpandedIds(allExpanded ? new Set() : new Set(expandableIds));
+  function jumpToBlock(blockId: string) {
+    setFilter("all");
+    setExpandedIds((prev) => new Set([...prev, blockId]));
+    requestAnimationFrame(() =>
+      blockNodes.current.get(blockId)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
   }
 
   return (
@@ -214,45 +259,25 @@ function Section(props: { section: LawSection; onGo: Go }) {
           allExpanded={allExpanded}
           onToggle={() => setShowOverlay((prev) => !prev)}
           onFilter={setFilter}
-          onToggleExpandAll={toggleExpandAll}
+          onToggleExpandAll={() => setExpandedIds(allExpanded ? new Set() : new Set(expandableIds))}
         />
       )}
       <article className="mt-5 space-y-1.5 text-[15px] leading-[1.7]">
-        {visibleBlocks.map(({ blockId, citation, versionHeading, cited, parts, coverage }) => {
-          const activeNumbers = showOverlay && coverage ? coverage.numbers : [];
-          const expanded = showOverlay && expandedIds.has(blockId);
-          return (
-            <div key={blockId}>
-              {versionHeading && (
-                <h2 className="mt-6 text-[16px] font-semibold">{versionHeading}</h2>
-              )}
-              <div
-                ref={cited ? target : undefined}
-                title={citation}
-                aria-current={cited ? "location" : undefined}
-                className="space-y-2 rounded-lg px-3 py-1.5"
-                style={blockOverlayStyle(coverage, cited, showOverlay)}
-              >
-                {showOverlay && coverage && (
-                  <BlockCoverageBadges
-                    coverage={coverage}
-                    expanded={expanded}
-                    onToggle={() => toggleBlock(blockId)}
-                  />
-                )}
-                {parts.map((part, index) => (
-                  <Part key={index} part={part} numbers={activeNumbers} />
-                ))}
-                {showOverlay && coverage && coverage.outOfScope.length > 0 && !expanded && (
-                  <div className="text-[12px]" style={MUTED}>
-                    Out of scope: {coverage.outOfScope.map((item) => item.reason).join(" ")}
-                  </div>
-                )}
-                {expanded && coverage && <BlockCoverageDrawer coverage={coverage} />}
-              </div>
-            </div>
-          );
-        })}
+        {visibleBlocks.map((block) => (
+          <SectionBlock
+            key={block.blockId}
+            block={block}
+            showOverlay={showOverlay}
+            expanded={showOverlay && expandedIds.has(block.blockId)}
+            onToggle={() => toggleBlock(block.blockId)}
+            onJumpBlock={jumpToBlock}
+            setRef={(node) => {
+              if (node) blockNodes.current.set(block.blockId, node);
+              else blockNodes.current.delete(block.blockId);
+              if (block.cited) target.current = node;
+            }}
+          />
+        ))}
       </article>
     </>
   );

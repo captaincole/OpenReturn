@@ -20,7 +20,7 @@ export type { FiledReturnReading };
 
 function toolsOf(kernel: Pick<DesktopKernel, "llm" | "db">, model: ModelConfig): ReaderTools {
   return {
-    readsPdf: model.provider === "anthropic",
+    readsPdf: model.provider === "anthropic" || model.provider === "google",
     async ask({ name, instructions, parts, schema }) {
       const { output, usage } = await askStructured({
         transport: tracedTransport(kernel.llm, kernel.db, `read: ${name}`),

@@ -2,7 +2,7 @@
 
 Each statute lives in its own isolated folder under `formal/dafny/irs/<id>/` and is registered once in [statutes.json](./statutes.json). Each folder owns its Dafny module, `sources.manifest.json`, generated `SourceIds.dfy` and `section-blocks.json`, `CONFLICT_ADJUDICATIONS.md`, and dedicated `sweep.ts`, and compiles independently to `formal/dafny/generated/irs/<id>.js`.
 
-Every statute checker covers its enacted statute (`26 U.S.C.`) and nothing else: every clause in all three modules cites its statute (69/69 clauses cite `26 U.S.C.`, 0 regulation-only clauses, 0 form-only clauses). Rules that come only from regulations or forms belong in later checkers for those sources, and inputs from other sections or upstream intake are taken as inputs and documented in each sweep's header.
+Every statute checker covers its enacted statute (`26 U.S.C.`) and nothing else: every clause in all three modules cites its statute (60/60 clauses cite `26 U.S.C.`, 0 regulation-only clauses, 0 form-only clauses). Rules that come only from regulations or forms belong in later checkers for those sources, and inputs from other sections or upstream intake are taken as inputs and documented in each sweep's header.
 
 [../README.md](../README.md) explains what each verification gate establishes.
 
@@ -16,7 +16,7 @@ Every statute checker covers its enacted statute (`26 U.S.C.`) and nothing else:
 
 | Gate                        | Command                                          | Runs in CI (`gates.yml`)       | Result                                                                                                                                        |
 | --------------------------- | ------------------------------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Proofs, wiring & JS compile | `npm --prefix formal run dafny:verify`           | Yes (`dafny` job)              | 72 Z3 goals verified, 0 errors, 0 escape hatches; 69 reachable clauses (all 69 cite `26 U.S.C.`), 33 `Facts` fields; 3 independent JS bundles |
+| Proofs, wiring & JS compile | `npm --prefix formal run dafny:verify`           | Yes (`dafny` job)              | 75 Z3 goals verified, 0 errors, 0 escape hatches; 60 reachable clauses (all 60 cite `26 U.S.C.`), 33 `Facts` fields; 3 independent JS bundles |
 | Subdivision coverage        | `npm --prefix formal run dafny:coverage`         | Yes (`dafny` job)              | 134 subdivisions: 50 cited, 84 explicitly scoped out, 0 silently omitted                                                                      |
 | Conflict evidence           | `npm --prefix formal run dafny:evidence`         | Yes (`dafny` job)              | 15 conflicts recorded; 2 departures from statute > regulation > instructions, 0 without published evidence                                    |
 | Live sweeps                 | `npm --prefix formal run dafny:sweep:irs`        | Yes (`dafny` job)              | 3 of 3 sweeps passed (495 checks, 85 planted errors caught); left-out lists and scenario floors are fail-closed                               |

@@ -39,7 +39,7 @@ export interface ItemInputs {
   missingAmountKeys: string[];
   /** On every return the item counts on, the form's net line is 0: the amount is under the AGI floor. */
   belowFloor: boolean;
-  /** The filer has a California 540, so the item's California line counts too. */
+  /** A Form 540 or 540NR files, so the item's California line counts too. */
   filesCa: boolean;
 }
 
@@ -57,14 +57,14 @@ export interface ItemState {
   caLine: string;
 }
 
-/* The returns the item counts on: federal, and California when the 540 files. */
+/* The returns the item counts on: federal, and California when it files. */
 export function countingLines(item: DeductionItem, filesCa: boolean) {
   const lines = [item.federal, ...(filesCa ? [item.ca] : [])];
   return lines.filter((line) => line.deducts);
 }
 
 function settled(item: DeductionItem, amount: number, inputs: ItemInputs): ItemStatus {
-  // Nothing to deduct, or a deduction no return of this filer takes (CA fees without a 540).
+  // Nothing to deduct, or a deduction no return of this filer takes (CA fees without a California return).
   if (amount <= 0 || countingLines(item, inputs.filesCa).length === 0) return "closed";
   if (inputs.belowFloor) return "below_floor";
   return inputs.assumed ? "assumed" : "exact";

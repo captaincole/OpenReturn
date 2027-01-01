@@ -12,7 +12,7 @@ const mainHas = async (text: string) => (await $("main").getText()).includes(tex
 const composer = () => $("form input:not([type=file])");
 
 /* The model settings of a new data folder. */
-const FIRST_SETTINGS = { provider: "anthropic", customUrl: "" };
+const FIRST_SETTINGS = { provider: "google", customUrl: "" };
 
 async function saveSettings(settings: Record<string, string>): Promise<void> {
   for (const [key, value] of Object.entries(settings))

@@ -36,12 +36,14 @@ export interface LlmToolCall {
   arguments: Record<string, unknown>;
   /** Why the arguments could not be read. They are then empty, and the tool must not run. */
   problem?: string;
+  /** Opaque thinking state returned by Gemini on a tool call; must be echoed back unchanged. */
+  thoughtSignature?: string;
 }
 
 export interface LlmAttachment {
   filename: string;
   mimeType: string;
-  /** Raw base64 (without data: prefix) — PDF for Anthropic, or PNG pages for OpenAI/Ollama. */
+  /** Raw base64 (without data: prefix) — PDF for Anthropic/Google, or PNG pages for OpenAI/Ollama. */
   base64Pages: string[];
   isPdfNative: boolean;
 }
@@ -105,7 +107,7 @@ export interface StreamRequest {
   tools: ToolJsonSchema[];
   /** The model must answer with this tool, not with words. */
   requiredTool?: string;
-  maxTokens: number;
+  maxTokens?: number;
   onEvent?: (event: StreamEvent) => void;
   signal?: AbortSignal;
 }
