@@ -3,6 +3,7 @@ import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { attachFile, confirmUnchanged } from "../core/cadeActions";
 import { saveDocumentAs } from "../core/documentExport";
 import { draftNote } from "../core/draftStatus";
+import { categoryFor } from "../core/factCategory";
 import type {
   FilingRecord,
   OpenQuestionRecord,
@@ -152,7 +153,7 @@ function ledgerActions(
       const { category, key, value, source } = choices.get().newFact;
       if (!key.trim() || !source.trim()) return;
       void store.recordFact(filing.id, filing.taxYear, {
-        category: category.trim() || "other",
+        category: categoryFor(key.trim(), category.trim()),
         key: key.trim(),
         value: factValueOf(value),
         sourceNote: source.trim(),
