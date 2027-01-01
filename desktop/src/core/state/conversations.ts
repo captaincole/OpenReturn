@@ -81,6 +81,8 @@ export class Conversations {
     try {
       await this.runTurn(thread, message);
     } catch (err) {
+      /* The chat says what to do; the server's own words are for the page's console. */
+      console.error("[chat] the turn failed:", err);
       cell.update((state) => ({ ...state, problem: `Error: ${modelErrorText(err)}` }));
     } finally {
       /* A deleted return keeps nothing, also not the error that its turn ended with. */

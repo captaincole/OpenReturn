@@ -112,6 +112,14 @@ export interface StreamRequest {
   signal?: AbortSignal;
 }
 
+/** A server that fails after its first words sends the reason as a line of the stream. */
+export function stoppedAnswer(error: unknown): string {
+  /* Google names its kind of error "status", the others "type". */
+  const { message, type, status } = Object(error) as Record<string, unknown>;
+  const reason = [error, message, type, status].find((part) => part && typeof part === "string");
+  return `The provider stopped the answer: ${String(reason ?? "unknown error")}`;
+}
+
 /* A model that runs into its output limit stops in the middle of the arguments. */
 export function toolCallFrom(call: { id: string; name: string; json: string }): LlmToolCall {
   const { id, name, json } = call;
