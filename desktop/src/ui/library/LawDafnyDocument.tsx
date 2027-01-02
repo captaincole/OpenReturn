@@ -12,8 +12,9 @@ function RegionBlock(props: {
   isDependent: boolean;
   onHover: (id: string | null) => void;
   onPin: (id: string) => void;
+  setRef: (node: HTMLDivElement | null) => void;
 }) {
-  const { region, isActive, isDependent, onHover, onPin } = props;
+  const { region, isActive, isDependent, onHover, onPin, setRef } = props;
   const lines = region.code.split("\n");
   const borderLeft = isActive
     ? "2px solid var(--accent, #4f46e5)"
@@ -25,6 +26,7 @@ function RegionBlock(props: {
     : undefined;
   return (
     <div
+      ref={setRef}
       role="button"
       tabIndex={0}
       onMouseEnter={() => onHover(region.id)}
@@ -36,7 +38,7 @@ function RegionBlock(props: {
           onPin(region.id);
         }
       }}
-      className="cursor-pointer rounded-r py-1.5 pr-3 transition-colors hover:bg-[var(--bg-hover)]"
+      className="cursor-pointer scroll-mt-4 rounded-r py-1.5 pr-3 transition-colors hover:bg-[var(--bg-hover)]"
       style={{ borderLeft, background }}
     >
       {lines.map((line, index) => (
@@ -62,8 +64,9 @@ export function LawDafnyDocument(props: {
   dependentIds: ReadonlySet<string>;
   onHover: (id: string | null) => void;
   onPin: (id: string) => void;
+  setRegionRef: (id: string, node: HTMLDivElement | null) => void;
 }) {
-  const { doc, activeRegionId, dependentIds, onHover, onPin } = props;
+  const { doc, activeRegionId, dependentIds, onHover, onPin, setRegionRef } = props;
   return (
     <div
       className="rounded-xl border py-4 pr-2 font-mono text-[12px]"
@@ -85,6 +88,7 @@ export function LawDafnyDocument(props: {
               isDependent={activeRegionId !== region.id && dependentIds.has(region.id)}
               onHover={onHover}
               onPin={onPin}
+              setRef={(node) => setRegionRef(region.id, node)}
             />
           ))}
         </div>

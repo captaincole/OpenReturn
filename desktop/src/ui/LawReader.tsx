@@ -38,7 +38,7 @@ function Crumbs(props: {
   const { source, levels, onGo } = props;
   const crumbs = [{ node: undefined, heading: SOURCE_TITLE[source] }, ...levels];
   return (
-    <nav aria-label="Contents" className="text-[12.5px]" style={MUTED}>
+    <nav aria-label="Contents" className="text-[12px]" style={MUTED}>
       {crumbs.map(({ node, heading }, index) => (
         <span key={node ?? source}>
           {index > 0 && " › "}
@@ -55,7 +55,7 @@ function Crumbs(props: {
 }
 
 const Release = (props: { title: string; published: string | null }) => (
-  <div className="mt-1 text-[12.5px]" style={MUTED}>
+  <div className="mt-1 text-[12px]" style={MUTED}>
     {props.title}
     {props.published ? `, published ${props.published}` : ""}
   </div>
@@ -121,7 +121,7 @@ function Part(props: { part: LawPart; numbers: readonly NumberQuoteRef[] }) {
   if (part.kind === "table")
     return (
       <div className="overflow-x-auto" style={indent(part.depth)}>
-        <table className="text-[13.5px]">
+        <table className="text-[13px]">
           <tbody>
             {part.rows.map((cells, row) => (
               <tr key={row}>
@@ -139,7 +139,7 @@ function Part(props: { part: LawPart; numbers: readonly NumberQuoteRef[] }) {
   const { text, depth, markerEnd } = part.line;
   return (
     <p style={indent(depth)}>
-      {markerEnd > 0 && <span className="font-semibold">{text.slice(0, markerEnd)}</span>}
+      {markerEnd > 0 && <span className="font-medium">{text.slice(0, markerEnd)}</span>}
       <HighlightedText text={text.slice(markerEnd)} numbers={numbers} />
     </p>
   );
@@ -175,7 +175,7 @@ function Section(props: { section: LawSection; onGo: Go }) {
       </div>
       <Release {...section.release} />
       {section.source === "california" && (
-        <div className="mt-1 text-[12.5px]" style={MUTED}>
+        <div className="mt-1 text-[12px]" style={MUTED}>
           {CONFORMITY_NOTE}
         </div>
       )}
@@ -206,7 +206,7 @@ function Section(props: { section: LawSection; onGo: Go }) {
           renderParts={renderBlockParts}
         />
       ) : (
-        <article className="mt-5 space-y-1.5 text-[15px] leading-[1.7]">
+        <article className="mt-5 space-y-1.5 text-[14px] leading-[1.72]">
           {section.blocks.map((block) => (
             <div key={block.blockId}>
               {block.versionHeading && (

@@ -105,7 +105,7 @@ module IRC_164_SaltCap {
     rejected       := HalveEachConstant,
     chosenSource   := IrsSourceIds.USC_s164__b_6 + "; " + IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b04 + "; " + IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_5e__b01,
     rejectedSource := IrsSourceIds.USC_s164__b_6 + "; " + IrsSourceIds.USC_s164__b_7_B_i,
-    reason         := "Follows literal IRC 164(b)(6)(B) ('half the applicable limitation amount') and 2025 Schedule A SALT Worksheet lines 5-10. No published text adopts HalveEachConstant."
+    reason         := "Applies the $40,000 cap, 30% phasedown, and $10,000 floor first, then divides the final limit in half for married filing separately — matching literal § 164(b)(6)(B) and 2025 Schedule A SALT Worksheet lines 5–10. Halving each dollar limit before the phasedown is an alternative reading that no published IRS guidance adopts."
   )
 
   // Partial conflict (OPEN): literal § 164(b)(7)(B)(iv) adds only amounts excluded from gross
@@ -117,7 +117,7 @@ module IRC_164_SaltCap {
     rejected       := AddHousingDeduction,
     chosenSource   := IrsSourceIds.USC_s164__b_7_B_iv,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b02,
-    reason         := "IRC 164(b)(7)(B)(iv) adds back only 'any amount excluded from gross income under section 911, 931, or 933'. The foreign housing deduction (Form 2555 line 50, § 911(c)(4)(A)) is a deduction, not an exclusion, though Schedule A SALT Worksheet line 3c adds it back. Open for a tax professional."
+    reason         := "Follows literal § 164(b)(7)(B)(iv), which adds back only foreign income excluded from gross income under §§ 911, 931, or 933. The foreign housing deduction (Form 2555 line 50) is a deduction rather than an exclusion, though 2025 Schedule A SALT Worksheet line 3c adds it back. Open for a tax professional."
   )
 
   const DEFAULT_POLICY: Policy := Policy(
@@ -134,7 +134,7 @@ module IRC_164_SaltCap {
       rejectedLabel  := "HalveEachConstant",
       chosenSource   := ACTIVE_MFS_SALT_RULE.chosenSource,
       rejectedSource := ACTIVE_MFS_SALT_RULE.rejectedSource,
-      whenScope      := "filingStatus == MFS && 250000 < magi < 350000",
+      whenScope      := "Married filing separately with modified AGI between $250,000 and $350,000",
       reason         := ACTIVE_MFS_SALT_RULE.reason
     )
   }
@@ -148,7 +148,7 @@ module IRC_164_SaltCap {
       rejectedLabel  := "AddHousingDeduction",
       chosenSource   := ACTIVE_HOUSING_DEDUCTION_RULE.chosenSource,
       rejectedSource := ACTIVE_HOUSING_DEDUCTION_RULE.rejectedSource,
-      whenScope      := "foreignHousingDeduction911 > 0 && MAGI crosses or lies in SALT phaseout range",
+      whenScope      := "Taxpayers claiming the Form 2555 foreign housing deduction whose modified AGI falls in or near the SALT phaseout range",
       reason         := ACTIVE_HOUSING_DEDUCTION_RULE.reason
     )
   }
@@ -295,28 +295,28 @@ module IRC_164_SaltCap {
 
   function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
     [
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__a, "General deduction categorization for taxes paid is an upstream intake fact on lines 5a-5c.", TaxCore.Intake),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b, "Introductory heading for § 164(b) definitions and special rules; operative cap paragraphs are cited directly.", TaxCore.NotFor2025),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_1, "Ad valorem personal property tax qualification is determined upstream before Schedule A line 5c.", TaxCore.Intake),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_2, "State/local/possession taxing authority classification is determined upstream before Schedule A line 5.", TaxCore.Intake),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_3, "Foreign tax definition is outside Schedule A SALT cap; foreign income taxes flow to Form 1116 or line 6.", TaxCore.OtherForm),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_4, "Generation-skipping transfer (GST) tax on income distributions belongs on Schedule A line 6, outside the SALT cap.", TaxCore.OtherForm),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5, "General sales tax election introductory heading; income vs. sales tax choice is an upstream line 5a input.", TaxCore.NotFor2025),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_A, "Election to deduct state and local general sales taxes in lieu of income taxes is an upstream line 5a choice.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_B, "Definition of general sales tax rate structure is outside SALT cap calculation (upstream line 5a input).", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_C, "Special sales tax rules for food, clothing, medical supplies, and motor vehicles are upstream line 5a inputs.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_D, "Special sales tax rules for items taxed at different rates are upstream line 5a worksheet calculations.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_E, "Compensating use tax equivalence rules are upstream line 5a sales tax qualification rules.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_F, "Special motor vehicle sales tax rate cap rules are upstream line 5a sales tax worksheet inputs.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_G, "Separately stated general sales tax treatment is an upstream line 5a qualification rule.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_H, "IRS Optional State Sales Tax Tables computation is an upstream Schedule A line 5a worksheet.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__c, "Deduction denial for special assessments and real property transfer taxes is upstream of Schedule A line 5b.", TaxCore.Intake),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_1, "Real property tax apportionment between buyer and seller on sale is an upstream closing-statement input.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_2_A, "Special accrual-method buyer/seller real property tax timing rules are upstream of Schedule A line 5b.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_2_B, "Special real property tax deduction timing rules for prior-year deductions are upstream of line 5b.", TaxCore.Deferred),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__e, "Corporate payment of shareholder-level taxes is a corporate tax rule outside individual Schedule A SALT.", TaxCore.NotFor2025),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__f, "Deduction for one-half of self-employment tax belongs to Schedule 1 / Schedule SE, outside the Schedule A SALT cap.", TaxCore.OtherForm),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__g, "Statutory cross-references to §§ 275, 1012, and 6050E contain no independent computational rules.", TaxCore.NotFor2025)
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__a, "Which taxes qualify for deduction is determined during intake before computing Schedule A lines 5a–5c.", TaxCore.Intake),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b, "Section heading for § 164(b) definitions and special rules; the active cap rules are verified in the paragraphs below.", TaxCore.NotFor2025),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_1, "Whether a personal property tax qualifies as ad valorem is determined during intake before Schedule A line 5c.", TaxCore.Intake),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_2, "Whether a taxing body counts as a state, local, or U.S. possession authority is determined during intake before Schedule A line 5.", TaxCore.Intake),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_3, "Foreign income taxes are handled on Form 1116 or Schedule A line 6 rather than under the SALT cap.", TaxCore.OtherForm),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_4, "Generation-skipping transfer (GST) tax on income distributions goes on Schedule A line 6, outside the SALT cap.", TaxCore.OtherForm),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5, "Introductory heading for the state and local general sales tax election.", TaxCore.NotFor2025),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_A, "Choosing to deduct state and local sales tax instead of income tax on Schedule A line 5a is not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_B, "Rules defining what counts as a general sales tax rate are not verified here yet; line 5a is taken as an input.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_C, "Special sales tax rules for food, clothing, medical supplies, and vehicles are not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_D, "Special sales tax rules for items taxed at different rates are not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_E, "Rules treating compensating use taxes as general sales taxes are not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_F, "Special sales tax rate caps for motor vehicles are not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_G, "Rules for separately stated general sales taxes are not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__b_5_H, "Computing sales tax from the IRS Optional State Sales Tax Tables is not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__c, "Exclusions for special local assessments and real property transfer taxes are handled during intake before Schedule A line 5b.", TaxCore.Intake),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_1, "Splitting real property taxes between buyer and seller when a home is sold is not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_2_A, "Special timing rules for accrual-method taxpayers buying or selling real property are not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__d_2_B, "Special timing rules when property taxes were already deducted in a prior year are not verified here yet.", TaxCore.Deferred),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__e, "Applies only to corporations paying shareholder-level taxes, not individual 2025 returns.", TaxCore.NotFor2025),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__f, "The deduction for half of self-employment tax belongs on Schedule 1 and Schedule SE, outside the SALT cap.", TaxCore.OtherForm),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s164__g, "Cross-references to §§ 275, 1012, and 6050E; contains no calculation rules of its own.", TaxCore.NotFor2025)
     ]
   }
 

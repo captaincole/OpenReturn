@@ -81,7 +81,7 @@ export function SectionCoverageBar(props: {
   const options = filterOptionsFor(summary, outOfScopeCounts);
 
   return (
-    <div className="mt-3 space-y-2.5 border-b pb-3 text-[12.5px]">
+    <div className="mt-3 space-y-2.5 border-b pb-3 text-[12px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           className="flex flex-wrap items-center gap-2"

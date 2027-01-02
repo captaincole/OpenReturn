@@ -3,7 +3,7 @@
  * Primary text on the left (quiet editorial Statute prose OR continuous complexity-ordered
  * Dafny file), sticky attribution & dependent-statutes margin on the right.
  */
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { dependentRegionsOf } from "../../core/dafnyDocument";
 import {
   OUT_OF_SCOPE_META,
@@ -79,7 +79,7 @@ function OutOfScopeRow(props: {
           onSelect();
         }
       }}
-      className="cursor-pointer rounded-r py-1.5 pr-2 pl-4 text-[12.5px] transition-colors hover:bg-[var(--bg-hover)]"
+      className="cursor-pointer scroll-mt-4 rounded-r py-1.5 pr-2 pl-4 text-[12px] transition-colors hover:bg-[var(--bg-hover)]"
       style={{
         borderLeft: isActive
           ? "2px solid var(--accent, #4f46e5)"
@@ -91,20 +91,18 @@ function OutOfScopeRow(props: {
       }}
     >
       <div className="flex items-baseline gap-2">
-        <span className="shrink-0 font-mono text-[12px] font-medium">
-          {shortCitation(block.citation)}
-        </span>
-        <span className="shrink-0 text-[11.5px]" style={MUTED}>
+        <span className="shrink-0 font-mono">{shortCitation(block.citation)}</span>
+        <span className="shrink-0" style={MUTED}>
           · {catMeta.label}
         </span>
-        <span className="min-w-0 flex-1 truncate text-[12px]" style={MUTED}>
+        <span className="min-w-0 flex-1 truncate" style={MUTED}>
           — {reason}
         </span>
         <span style={MUTED}>{expanded ? "▴" : "▾"}</span>
       </div>
       {expanded && (
         <div
-          className="mt-2 space-y-1.5 text-[14px] leading-[1.68]"
+          className="mt-2 space-y-1.5 text-[14px] leading-[1.72]"
           style={{ color: "var(--text-primary)" }}
         >
           {renderParts(block, [])}
@@ -146,11 +144,11 @@ function EditorialCitedBlock(props: {
         onMouseEnter={() => onHover(block.blockId)}
         onMouseLeave={() => onHover(null)}
         onClick={() => onPin(block.blockId)}
-        className="cursor-pointer space-y-1.5 rounded-r py-2.5 pr-3 pl-4 transition-colors hover:bg-[var(--bg-hover)]"
+        className="cursor-pointer scroll-mt-4 space-y-1.5 rounded-r py-2.5 pr-3 pl-4 transition-colors hover:bg-[var(--bg-hover)]"
         style={{ borderLeft, background }}
       >
         <div className="flex items-baseline justify-between gap-2 text-[12px]" style={MUTED}>
-          <span className="font-mono font-semibold">{shortCitation(block.citation)}</span>
+          <span className="font-mono">{shortCitation(block.citation)}</span>
           {isActive ? (
             <span style={{ color: "var(--accent, #4f46e5)" }}>In margin →</span>
           ) : isDependent ? (
@@ -186,7 +184,7 @@ function StatutePrimaryList(props: {
     setNodeRef,
   } = props;
   return (
-    <article className="space-y-1.5 text-[15px] leading-[1.72]">
+    <article className="space-y-1.5 text-[14px] leading-[1.72]">
       {blocks.map((block) =>
         block.coverage?.status === "out_of_scope" ? (
           <OutOfScopeRow
@@ -259,6 +257,28 @@ function useMarginSelection(
   return { blocksById, activeBlock, activeRegions, deps, depRegionIds, depBlockIds };
 }
 
+function usePrimaryScroll(pinnedId: string | null) {
+  const primaryNodes = useRef(new Map<string, HTMLDivElement>());
+  const asideRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    asideRef.current?.scrollTo({ top: 0 });
+  }, [pinnedId]);
+
+  const setPrimaryRef = (id: string, node: HTMLDivElement | null) => {
+    if (node) primaryNodes.current.set(id, node);
+    else primaryNodes.current.delete(id);
+  };
+
+  const scrollPrimaryToTop = (targetId: string) => {
+    requestAnimationFrame(() =>
+      primaryNodes.current.get(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
+
+  return { asideRef, setPrimaryRef, scrollPrimaryToTop };
+}
+
 export function LawVerifiedSurface(props: {
   section: LawSection;
   primaryMode: PrimaryMode;
@@ -271,7 +291,7 @@ export function LawVerifiedSurface(props: {
 }) {
   const { section, primaryMode, filter, pinnedId, onPin, onFilter, onTargetRef, renderParts } =
     props;
-  const blockNodes = useRef(new Map<string, HTMLDivElement>());
+  const { asideRef, setPrimaryRef, scrollPrimaryToTop } = usePrimaryScroll(pinnedId);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [expandedOos, setExpandedOos] = useState<ReadonlySet<string>>(() => new Set());
   const activeId = hoveredId ?? pinnedId;
@@ -289,21 +309,23 @@ export function LawVerifiedSurface(props: {
       return next;
     });
 
+  const handleSelectPrimary = (targetId: string) => {
+    setHoveredId(null);
+    onPin(targetId);
+    scrollPrimaryToTop(targetId);
+  };
+
   const handleFocus = (targetId: string) => {
     setHoveredId(null);
     onPin(targetId);
-    if (primaryMode === "statute") {
-      onFilter("all");
-      requestAnimationFrame(() =>
-        blockNodes.current.get(targetId)?.scrollIntoView({ behavior: "smooth", block: "center" }),
-      );
-    }
+    if (primaryMode === "statute") onFilter("all");
+    scrollPrimaryToTop(targetId);
   };
 
   return (
     <div className="mt-4 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
       <div className="min-w-0 lg:col-span-7">
-        <div className="mb-2 flex items-center justify-between text-[11.5px]" style={MUTED}>
+        <div className="mb-2 flex items-center justify-between text-[12px]" style={MUTED}>
           <span className="font-medium">
             {primaryMode === "statute"
               ? `Statute · ${section.citation}`
@@ -319,11 +341,10 @@ export function LawVerifiedSurface(props: {
             expandedOos={expandedOos}
             renderParts={renderParts}
             onHover={setHoveredId}
-            onPin={onPin}
+            onPin={handleSelectPrimary}
             onToggleOos={toggleOos}
             setNodeRef={(blockId, node, cited) => {
-              if (node) blockNodes.current.set(blockId, node);
-              else blockNodes.current.delete(blockId);
+              setPrimaryRef(blockId, node);
               if (cited) onTargetRef(node);
             }}
           />
@@ -333,13 +354,17 @@ export function LawVerifiedSurface(props: {
             activeRegionId={activeId}
             dependentIds={depRegionIds}
             onHover={setHoveredId}
-            onPin={onPin}
+            onPin={handleSelectPrimary}
+            setRegionRef={setPrimaryRef}
           />
         )}
       </div>
 
-      <aside className="min-w-0 lg:sticky lg:top-4 lg:col-span-5 lg:border-l lg:pl-6">
-        <div className="mb-3 flex items-center justify-between text-[11.5px]" style={MUTED}>
+      <aside
+        ref={asideRef}
+        className="min-w-0 lg:sticky lg:top-0 lg:col-span-5 lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto lg:border-l lg:pr-2 lg:pb-8 lg:pl-6"
+      >
+        <div className="mb-3 flex items-center justify-between text-[12px]" style={MUTED}>
           <span className="font-medium">
             {primaryMode === "statute" ? "Dafny Attribution" : "Attributable Statute"}
           </span>

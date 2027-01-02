@@ -6,6 +6,7 @@
 import { useState } from "react";
 import type { DafnyRegion, DependentStatuteItem } from "../../core/dafnyDocument";
 import {
+  humanizePolicyLabel,
   OUT_OF_SCOPE_META,
   shortCitation,
   type ConflictRef,
@@ -35,32 +36,51 @@ function blockPlainText(block: LawBlock): string {
     .join("\n");
 }
 
+const CONFLICT_KIND_LABEL: Record<string, string> = {
+  ambiguity: "Interpretation note",
+  partial_conflict: "Statute vs. IRS form note",
+  effective_date: "Effective-date note",
+};
+
 function ConflictNotes({ conflicts }: { conflicts: readonly ConflictRef[] }) {
   if (conflicts.length === 0) return null;
   return (
-    <div className="space-y-2">
+    <div className="mt-4 space-y-3">
       {conflicts.map((conflict) => (
         <div
           key={conflict.id}
-          className="space-y-0.5 py-1 pl-3 text-[12px]"
-          style={{ borderLeft: "2px solid #f59e0b" }}
+          className="space-y-2 rounded-r-lg border border-l-2 px-3.5 py-3 text-[13px] leading-relaxed"
+          style={{
+            borderLeftColor: "#d97706",
+            background: "rgba(245, 158, 11, 0.06)",
+          }}
         >
-          <div className="font-semibold">
-            {conflict.id}{" "}
-            <span className="font-normal" style={{ color: "var(--text-tertiary)" }}>
-              · {conflict.kind}
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-semibold">
+              {CONFLICT_KIND_LABEL[conflict.kind] ?? conflict.kind.replaceAll("_", " ")}
+            </span>
+            <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+              {conflict.id}
             </span>
           </div>
           <div style={{ color: "var(--text-secondary)" }}>
-            Follows <strong style={{ color: "var(--text-primary)" }}>{conflict.chosenLabel}</strong>{" "}
-            (not {conflict.rejectedLabel})
+            <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+              Rule used:
+            </span>{" "}
+            {humanizePolicyLabel(conflict.chosenLabel)} (instead of{" "}
+            {humanizePolicyLabel(conflict.rejectedLabel)})
           </div>
           {conflict.whenScope && (
-            <div className="font-mono text-[11.5px]" style={{ color: "var(--text-tertiary)" }}>
+            <div style={{ color: "var(--text-secondary)" }}>
+              <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+                Applies when:
+              </span>{" "}
               {conflict.whenScope}
             </div>
           )}
-          <div style={{ color: "var(--text-secondary)" }}>{conflict.reason}</div>
+          <p className="m-0" style={{ color: "var(--text-secondary)" }}>
+            {conflict.reason}
+          </p>
         </div>
       ))}
     </div>
@@ -70,7 +90,7 @@ function ConflictNotes({ conflicts }: { conflicts: readonly ConflictRef[] }) {
 function NumberPills({ numbers }: { numbers: readonly NumberQuoteRef[] }) {
   if (numbers.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-1.5 text-[11.5px]">
+    <div className="flex flex-wrap gap-1.5 text-[12px]">
       {numbers.map((item) => (
         <span
           key={`${item.moduleName}:${item.name}`}
@@ -152,7 +172,7 @@ function DependentStatutesList(props: {
                       {nums.map((num) => (
                         <span
                           key={num.name}
-                          className="shrink-0 rounded px-1 font-mono text-[11px] font-semibold"
+                          className="shrink-0 rounded px-1 font-mono text-[12px] font-semibold"
                           style={{ background: "rgba(250, 204, 21, 0.32)" }}
                         >
                           {formatNumberPill(num.value, num.printed)}
@@ -162,15 +182,15 @@ function DependentStatutesList(props: {
                     <button
                       type="button"
                       onClick={() => onFocus(focusTarget)}
-                      className="shrink-0 text-[11.5px] hover:underline"
+                      className="shrink-0 text-[12px] hover:underline"
                       style={{ color: "var(--accent, #4f46e5)" }}
                     >
                       Focus
                     </button>
                   </div>
                   {open && (
-                    <div className="mt-2 space-y-2 pl-4 text-[12.5px]">
-                      <p className="m-0 leading-relaxed whitespace-pre-line">
+                    <div className="mt-2 space-y-2.5 pl-4">
+                      <p className="m-0 text-[14px] leading-[1.72] whitespace-pre-line">
                         <HighlightedText text={blockPlainText(block)} numbers={nums} />
                       </p>
                       {primaryMode === "statute" && (
@@ -198,32 +218,26 @@ function OutOfScopeMargin({ block }: { block: LawBlock }) {
         <div className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
           {shortCitation(block.citation)} · Out of scope
         </div>
-        <h2 className="mt-0.5 text-[14px] font-semibold">{meta.label}</h2>
-        <p
-          className="mt-1 text-[12.5px] leading-relaxed"
-          style={{ color: "var(--text-secondary)" }}
-        >
+        <h2 className="mt-1 text-[14px] font-semibold">{meta.label}</h2>
+        <p className="mt-1 text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
           {meta.description}
         </p>
       </div>
-      <div className="space-y-2">
-        {entries.map((entry) => {
-          const entryMeta = OUT_OF_SCOPE_META[entry.category ?? "intake"];
-          return (
+      {entries.length > 0 && (
+        <div
+          className="space-y-2.5 rounded-lg border px-3.5 py-3 text-[13px] leading-relaxed"
+          style={{ background: "var(--bg-subtle)" }}
+        >
+          {entries.map((entry, index) => (
             <div
               key={`${entry.moduleName}:${entry.reason}`}
-              className="rounded-lg border p-3 text-[12.5px]"
-              style={{ background: "var(--bg-subtle)" }}
+              className={index > 0 ? "border-t pt-2.5" : undefined}
             >
-              <div className="flex items-center justify-between gap-2 text-[11.5px]">
-                <span className="font-semibold">{entryMeta.label}</span>
-                <code style={{ color: "var(--text-tertiary)" }}>{entry.moduleName}</code>
-              </div>
-              <p className="mt-1.5 leading-relaxed">{entry.reason}</p>
+              <p className="m-0">{entry.reason}</p>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -238,7 +252,7 @@ function StatutePrimaryMargin(props: {
   const { activeBlock, activeRegions, deps, blocksById, onFocus } = props;
   if (!activeBlock || !activeBlock.coverage) {
     return (
-      <div className="py-6 text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
+      <div className="py-6 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
         Hover or click any paragraph on the left to inspect its Dafny rule or out-of-scope note.
       </div>
     );
@@ -290,7 +304,7 @@ function DafnyPrimaryMargin(props: {
   const { activeBlock, region, deps, blocksById, onFocus } = props;
   if (!region) {
     return (
-      <div className="py-6 text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
+      <div className="py-6 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
         Hover or click any declaration in the Dafny file to inspect its backing statute.
       </div>
     );
@@ -321,7 +335,7 @@ function DafnyPrimaryMargin(props: {
           <h2 className="mt-0.5 text-[14px] font-semibold">{region.title}</h2>
         </div>
         {activeBlock && (
-          <p className="m-0 text-[14.5px] leading-[1.72] whitespace-pre-line">
+          <p className="m-0 text-[14px] leading-[1.72] whitespace-pre-line">
             <HighlightedText text={blockPlainText(activeBlock)} numbers={highlightList} />
           </p>
         )}

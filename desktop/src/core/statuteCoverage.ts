@@ -64,19 +64,20 @@ export const OUT_OF_SCOPE_META: Readonly<
 > = {
   intake: {
     label: "Intake (Cade)",
-    description: "Legal classification or document reading handled upstream by Cade and Canon.",
+    description: "Determined from your documents and intake answers before this calculation runs.",
   },
   deferred: {
     label: "Deferred",
-    description: "Real 2025 rule or engine gap not yet modeled in this Dafny checker.",
+    description: "Applies to some 2025 returns, but this checker does not verify it yet.",
   },
   other_form: {
     label: "Other form",
-    description: "Real 2025 individual rule verified on a different form or statute module.",
+    description: "Applies to a 2025 return, but is calculated on a different form.",
   },
   not_for_2025: {
     label: "Not for 2025",
-    description: "Heading, cross-reference, non-individual, expired, or 2026+ statutory text.",
+    description:
+      "Does not affect a 2025 individual return (heading, cross-reference, corporate rule, or another tax year).",
   },
 };
 
@@ -170,6 +171,8 @@ export interface HighlightedSegment {
   number?: NumberQuoteRef;
 }
 
+const UPPERCASE_WORDS = /\b(Agi|Magi|Qbi|Salt|Mfs|Ssn|Gst|Reit|Ptp|Actc|Ctc|Odc)\b/g;
+
 /** Converts a `Clause_164_b7Bi_PhasedownReduction` identifier into `"Phasedown Reduction"`. */
 export function humanizeClauseName(name: string): string {
   const withoutPrefix = name
@@ -178,9 +181,21 @@ export function humanizeClauseName(name: string): string {
   return withoutPrefix
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replaceAll("_", " ")
-    .replace(/\b(Agi|Magi|Qbi|Salt|Mfs|Ssn|Gst|Reit|Ptp|Actc|Ctc|Odc)\b/g, (word) =>
-      word.toUpperCase(),
-    );
+    .replace(UPPERCASE_WORDS, (word) => word.toUpperCase());
+}
+
+/** Converts a CamelCase Dafny enum label into plain sentence case, e.g. `"HalveAfterFloor"` -> `"Halve after floor"`. */
+export function humanizePolicyLabel(label: string): string {
+  const spaced = label
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([0-9])/g, "$1 $2")
+    .replaceAll("_", " ")
+    .trim();
+  if (!spaced) return label;
+  const lowered = spaced[0] + spaced.slice(1).toLowerCase();
+  return lowered.replace(/\b(agi|magi|qbi|salt|mfs|ssn|gst|reit|ptp|actc|ctc|odc)\b/gi, (word) =>
+    word.toUpperCase(),
+  );
 }
 
 /** Compact section citation without leading title prefix, e.g. `"26 U.S.C. § 164(b)(6)"` -> `"§ 164(b)(6)"`. */

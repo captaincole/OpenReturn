@@ -123,7 +123,7 @@ module IRC_199A_QBI {
         rejectedLabel  := "Enacted2026Range",
         chosenSource   := ACTIVE_RANGE_RULE.chosenSource,
         rejectedSource := ACTIVE_RANGE_RULE.rejectedSource,
-        whenScope      := "taxYear == 2025 && taxableIncome exceeds threshold",
+        whenScope      := "2025 returns with taxable income above the QBI phase-in threshold",
         reason         := ACTIVE_RANGE_RULE.reason
       ),
       RuleConflictRecord(
@@ -134,7 +134,7 @@ module IRC_199A_QBI {
         rejectedLabel  := "AllowNegativeQbiSum",
         chosenSource   := ACTIVE_SUM_FLOOR_RULE.chosenSource,
         rejectedSource := ACTIVE_SUM_FLOOR_RULE.rejectedSource,
-        whenScope      := "sum of business deductible amounts is negative while REIT/PTP income > 0",
+        whenScope      := "Combined business QBI is negative while the taxpayer also has REIT dividends or PTP income",
         reason         := ACTIVE_SUM_FLOOR_RULE.reason
       ),
       RuleConflictRecord(
@@ -145,7 +145,7 @@ module IRC_199A_QBI {
         rejectedLabel  := "FloorBusinessAfterPatronAtZero",
         chosenSource   := ACTIVE_PATRON_FLOOR_RULE.chosenSource,
         rejectedSource := ACTIVE_PATRON_FLOOR_RULE.rejectedSource,
-        whenScope      := "patron reduction exceeds business deductible amount alongside another profitable business",
+        whenScope      := "A cooperative patron reduction makes one business negative alongside another profitable business",
         reason         := ACTIVE_PATRON_FLOOR_RULE.reason
       )
     ]

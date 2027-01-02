@@ -11,6 +11,7 @@ import { StateCell } from "../../../src/core/state/readable";
 import {
   highlightQuotedNumbers,
   humanizeClauseName,
+  humanizePolicyLabel,
   sectionIdOfBlock,
   verifiedSectionsByNumber,
   verifiedSectionsFor,
@@ -343,5 +344,8 @@ describe("buildDafnyDocument", () => {
       "Filer Social Security Number",
     );
     expect(humanizeClauseName("Clause_164_b6B_CappedSaltDeduction")).toBe("Capped SALT Deduction");
+    expect(humanizePolicyLabel("HalveAfterFloor")).toBe("Halve after floor");
+    expect(humanizePolicyLabel("HalveEachConstant")).toBe("Halve each constant");
+    expect(humanizePolicyLabel("FloorQbiSumAtZero")).toBe("Floor QBI sum at zero");
   });
 });
