@@ -80,6 +80,7 @@ export interface K1CarriedLosses {
 export interface K1CarriedLossYear {
   year: number;
   loss: number;
+  /* For an SSTB, the part that counted that year: none above the phase-in range. */
   qualified: number;
 }
 
@@ -245,8 +246,13 @@ export interface K1HoldingFactValue {
    * The qualified part (QBI) of the ordinary business loss in carriedLosses.basis,
    * a positive amount: the QBI Loss Tracking Worksheet's column I
    * (irs-8995-inst-2025::sec::specific-instructions-2::b01). Losses from before
-   * 2018 are not qualified (::determining-your-qualified-business::b03). Asked
-   * when a carried ordinary loss is allowed this year.
+   * 2018 are not qualified (::determining-your-qualified-business::b03).
+   * For a specified service business, it is the part that counted in the year
+   * the loss arose: all at or below that year's threshold, that year's
+   * percentage within the range, none above it
+   * (cfr-26-2025::sec::s1.199a-3::b-1-iv-C-2). The worksheet's amount already
+   * has this; no percentage applies again.
+   * Asked when a carried ordinary loss is allowed this year.
    */
   carriedQualifiedBusinessLoss?: number;
   /*
@@ -262,6 +268,8 @@ export interface K1HoldingFactValue {
    * years (carriedLosses.passive / carriedLosses.atRisk), a positive amount
    * (0 if pre-2018 or non-qualified): Form 8995 line 3 / Form 8995-A Schedule C
    * line 2 (irs-8995-inst-2025::sec::line-3::b01; cfr-26-2025::sec::s1.199a-3::b-1-iv).
+   * For a specified service business, the part that counted in the year each
+   * loss arose, as in carriedQualifiedBusinessLoss.
    */
   carriedPassiveQualifiedBusinessLoss?: number;
   /*
