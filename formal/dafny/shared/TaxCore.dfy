@@ -114,12 +114,23 @@ module TaxCore {
     reason: string
   )
 
+  /*
+   * Standardized 4-part conflict / ambiguity record exported by `ConflictRecords()`:
+   *   1) `summary`: 1-line plain-English description of the question.
+   *   2) `chosenStatement` / `rejectedStatement` paired with `chosenSource` / `rejectedSource`
+   *      (clickable statute links + authority labels).
+   *   3) `whenScope`: plain-English taxpayer scenario where the two readings diverge.
+   *   4) `reason`: why we picked the chosen reading over the other.
+   */
   datatype RuleConflictRecord = RuleConflictRecord(
     id: string,
     moduleName: string,
-    kind: string,           // "choice" | "partial_override" | "effective_date" | "scrivener" | "delegated_table"
+    kind: string,              // "ambiguity" | "partial_conflict" | "full_conflict" | "effective_date" | "scrivener" | "delegated_table"
+    summary: string,
     chosenLabel: string,
     rejectedLabel: string,
+    chosenStatement: string,
+    rejectedStatement: string,
     chosenSource: string,
     rejectedSource: string,
     whenScope: string,

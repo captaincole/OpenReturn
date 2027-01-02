@@ -4,6 +4,7 @@
  * Dafny file), sticky attribution & dependent-statutes margin on the right.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { LawPlace } from "../../canonHost/lawReader";
 import { dependentRegionsOf } from "../../core/dafnyDocument";
 import {
   OUT_OF_SCOPE_META,
@@ -279,18 +280,30 @@ function usePrimaryScroll(pinnedId: string | null) {
   return { asideRef, setPrimaryRef, scrollPrimaryToTop };
 }
 
-export function LawVerifiedSurface(props: {
+interface LawVerifiedSurfaceProps {
   section: LawSection;
   primaryMode: PrimaryMode;
   filter: CoverageBlockFilter;
   pinnedId: string | null;
   onPin: (id: string | null) => void;
   onFilter: (filter: CoverageBlockFilter) => void;
+  onOpenLaw: (place: LawPlace) => void;
   onTargetRef: (node: HTMLDivElement | null) => void;
   renderParts: (block: LawBlock, numbers: readonly NumberQuoteRef[]) => ReactNode;
-}) {
-  const { section, primaryMode, filter, pinnedId, onPin, onFilter, onTargetRef, renderParts } =
-    props;
+}
+
+export function LawVerifiedSurface(props: LawVerifiedSurfaceProps) {
+  const {
+    section,
+    primaryMode,
+    filter,
+    pinnedId,
+    onPin,
+    onFilter,
+    onOpenLaw,
+    onTargetRef,
+    renderParts,
+  } = props;
   const { asideRef, setPrimaryRef, scrollPrimaryToTop } = usePrimaryScroll(pinnedId);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [expandedOos, setExpandedOos] = useState<ReadonlySet<string>>(() => new Set());
@@ -377,6 +390,7 @@ export function LawVerifiedSurface(props: {
           deps={deps}
           blocksById={blocksById}
           onFocus={handleFocus}
+          onOpenLaw={onOpenLaw}
         />
       </aside>
     </div>

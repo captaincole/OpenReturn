@@ -299,8 +299,13 @@ function loadStatuteData(statute) {
           id: dafnyStr(record.dtor_id),
           moduleName: dafnyStr(record.dtor_moduleName),
           kind: dafnyStr(record.dtor_kind),
+          summary: record.dtor_summary ? dafnyStr(record.dtor_summary) : "",
           chosenLabel: dafnyStr(record.dtor_chosenLabel),
           rejectedLabel: dafnyStr(record.dtor_rejectedLabel),
+          chosenStatement: record.dtor_chosenStatement ? dafnyStr(record.dtor_chosenStatement) : "",
+          rejectedStatement: record.dtor_rejectedStatement
+            ? dafnyStr(record.dtor_rejectedStatement)
+            : "",
           chosenSource: dafnyStr(record.dtor_chosenSource),
           rejectedSource: dafnyStr(record.dtor_rejectedSource),
           whenScope: dafnyStr(record.dtor_whenScope),

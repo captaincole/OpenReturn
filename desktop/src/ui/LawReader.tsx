@@ -200,6 +200,7 @@ function Section(props: { section: LawSection; onGo: Go }) {
           pinnedId={pinnedId}
           onPin={setPinnedId}
           onFilter={setFilter}
+          onOpenLaw={onGo}
           onTargetRef={(node) => {
             target.current = node;
           }}

@@ -105,7 +105,7 @@ module IRC_164_SaltCap {
     rejected       := HalveEachConstant,
     chosenSource   := IrsSourceIds.USC_s164__b_6 + "; " + IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b04 + "; " + IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_5e__b01,
     rejectedSource := IrsSourceIds.USC_s164__b_6 + "; " + IrsSourceIds.USC_s164__b_7_B_i,
-    reason         := "Applies the $40,000 cap, 30% phasedown, and $10,000 floor first, then divides the final limit in half for married filing separately — matching literal § 164(b)(6)(B) and 2025 Schedule A SALT Worksheet lines 5–10. Halving each dollar limit before the phasedown is an alternative reading that no published IRS guidance adopts."
+    reason         := "Matches literal § 164(b)(6)(B) ('half the applicable limitation amount') and 2025 Schedule A SALT Worksheet lines 5–10; no published IRS guidance halves each constant beforehand."
   )
 
   // Partial conflict (OPEN): literal § 164(b)(7)(B)(iv) adds only amounts excluded from gross
@@ -117,7 +117,7 @@ module IRC_164_SaltCap {
     rejected       := AddHousingDeduction,
     chosenSource   := IrsSourceIds.USC_s164__b_7_B_iv,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040sa_inst_2025__interest_you_paid__b02,
-    reason         := "Follows literal § 164(b)(7)(B)(iv), which adds back only foreign income excluded from gross income under §§ 911, 931, or 933. The foreign housing deduction (Form 2555 line 50) is a deduction rather than an exclusion, though 2025 Schedule A SALT Worksheet line 3c adds it back. Open for a tax professional."
+    reason         := "Statute controls over instructions: § 911(c)(4)(A) makes foreign housing a deduction, not an exclusion from gross income. Open for a tax professional."
   )
 
   const DEFAULT_POLICY: Policy := Policy(
@@ -127,29 +127,35 @@ module IRC_164_SaltCap {
 
   function MfsConflictRecord(): RuleConflictRecord {
     RuleConflictRecord(
-      id             := ACTIVE_MFS_SALT_RULE.id,
-      moduleName     := "IRC_164_SaltCap",
-      kind           := "ambiguity",
-      chosenLabel    := "HalveAfterFloor",
-      rejectedLabel  := "HalveEachConstant",
-      chosenSource   := ACTIVE_MFS_SALT_RULE.chosenSource,
-      rejectedSource := ACTIVE_MFS_SALT_RULE.rejectedSource,
-      whenScope      := "Married filing separately with modified AGI between $250,000 and $350,000",
-      reason         := ACTIVE_MFS_SALT_RULE.reason
+      id                := ACTIVE_MFS_SALT_RULE.id,
+      moduleName        := "IRC_164_SaltCap",
+      kind              := "ambiguity",
+      summary           := "When to divide the 2025 SALT cap in half for married filing separately",
+      chosenLabel       := "HalveAfterFloor",
+      rejectedLabel     := "HalveEachConstant",
+      chosenStatement   := "Compute the $40,000 cap, 30% phasedown, and $10,000 floor first, then divide the final limit in half.",
+      rejectedStatement := "Halve the $40,000 cap ($20,000), $500,000 threshold ($250,000), and $10,000 floor ($5,000) before applying the 30% phasedown.",
+      chosenSource      := ACTIVE_MFS_SALT_RULE.chosenSource,
+      rejectedSource    := ACTIVE_MFS_SALT_RULE.rejectedSource,
+      whenScope         := "Married filing separately with modified AGI between $250,000 and $350,000.",
+      reason            := ACTIVE_MFS_SALT_RULE.reason
     )
   }
 
   function HousingDeductionConflictRecord(): RuleConflictRecord {
     RuleConflictRecord(
-      id             := ACTIVE_HOUSING_DEDUCTION_RULE.id,
-      moduleName     := "IRC_164_SaltCap",
-      kind           := "partial_conflict",
-      chosenLabel    := "AddNoDeduction",
-      rejectedLabel  := "AddHousingDeduction",
-      chosenSource   := ACTIVE_HOUSING_DEDUCTION_RULE.chosenSource,
-      rejectedSource := ACTIVE_HOUSING_DEDUCTION_RULE.rejectedSource,
-      whenScope      := "Taxpayers claiming the Form 2555 foreign housing deduction whose modified AGI falls in or near the SALT phaseout range",
-      reason         := ACTIVE_HOUSING_DEDUCTION_RULE.reason
+      id                := ACTIVE_HOUSING_DEDUCTION_RULE.id,
+      moduleName        := "IRC_164_SaltCap",
+      kind              := "partial_conflict",
+      summary           := "Whether the foreign housing deduction counts in modified AGI for the SALT cap",
+      chosenLabel       := "AddNoDeduction",
+      rejectedLabel     := "AddHousingDeduction",
+      chosenStatement   := "Adds back only foreign income excluded from gross income under §§ 911, 931, or 933 — not the foreign housing deduction.",
+      rejectedStatement := "Schedule A SALT Worksheet line 3c also adds back Form 2555 line 50 (the § 911(c)(4)(A) foreign housing deduction).",
+      chosenSource      := ACTIVE_HOUSING_DEDUCTION_RULE.chosenSource,
+      rejectedSource    := ACTIVE_HOUSING_DEDUCTION_RULE.rejectedSource,
+      whenScope         := "Taxpayers claiming the Form 2555 foreign housing deduction whose modified AGI falls in or near the SALT phaseout range.",
+      reason            := ACTIVE_HOUSING_DEDUCTION_RULE.reason
     )
   }
 

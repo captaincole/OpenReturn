@@ -4,17 +4,17 @@
  * or verbatim statute prose), conflict callouts, and a shrinkable dependent-statutes list.
  */
 import { useState } from "react";
+import type { LawPlace } from "../../canonHost/lawReader";
 import type { DafnyRegion, DependentStatuteItem } from "../../core/dafnyDocument";
 import {
-  humanizePolicyLabel,
   OUT_OF_SCOPE_META,
   shortCitation,
-  type ConflictRef,
   type NumberQuoteRef,
   type OutOfScopeCategory,
 } from "../../core/statuteCoverage";
 import type { LawBlock } from "../../viewModels/lawPage";
 import { DafnyCodeBlock } from "./dafnyHighlight";
+import { ConflictNotes } from "./LawConflictNotes";
 import { HighlightedText } from "./LawCoverage";
 
 export type PrimaryMode = "statute" | "dafny";
@@ -34,57 +34,6 @@ function blockPlainText(block: LawBlock): string {
         : part.line.text,
     )
     .join("\n");
-}
-
-const CONFLICT_KIND_LABEL: Record<string, string> = {
-  ambiguity: "Interpretation note",
-  partial_conflict: "Statute vs. IRS form note",
-  effective_date: "Effective-date note",
-};
-
-function ConflictNotes({ conflicts }: { conflicts: readonly ConflictRef[] }) {
-  if (conflicts.length === 0) return null;
-  return (
-    <div className="mt-4 space-y-3">
-      {conflicts.map((conflict) => (
-        <div
-          key={conflict.id}
-          className="space-y-2 rounded-r-lg border border-l-2 px-3.5 py-3 text-[13px] leading-relaxed"
-          style={{
-            borderLeftColor: "#d97706",
-            background: "rgba(245, 158, 11, 0.06)",
-          }}
-        >
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="font-semibold">
-              {CONFLICT_KIND_LABEL[conflict.kind] ?? conflict.kind.replaceAll("_", " ")}
-            </span>
-            <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-              {conflict.id}
-            </span>
-          </div>
-          <div style={{ color: "var(--text-secondary)" }}>
-            <span className="font-medium" style={{ color: "var(--text-primary)" }}>
-              Rule used:
-            </span>{" "}
-            {humanizePolicyLabel(conflict.chosenLabel)} (instead of{" "}
-            {humanizePolicyLabel(conflict.rejectedLabel)})
-          </div>
-          {conflict.whenScope && (
-            <div style={{ color: "var(--text-secondary)" }}>
-              <span className="font-medium" style={{ color: "var(--text-primary)" }}>
-                Applies when:
-              </span>{" "}
-              {conflict.whenScope}
-            </div>
-          )}
-          <p className="m-0" style={{ color: "var(--text-secondary)" }}>
-            {conflict.reason}
-          </p>
-        </div>
-      ))}
-    </div>
-  );
 }
 
 function NumberPills({ numbers }: { numbers: readonly NumberQuoteRef[] }) {
@@ -248,8 +197,9 @@ function StatutePrimaryMargin(props: {
   deps: readonly DependentStatuteItem[];
   blocksById: ReadonlyMap<string, LawBlock>;
   onFocus: (targetId: string) => void;
+  onNavigateSource: (blockId: string) => void;
 }) {
-  const { activeBlock, activeRegions, deps, blocksById, onFocus } = props;
+  const { activeBlock, activeRegions, deps, blocksById, onFocus, onNavigateSource } = props;
   if (!activeBlock || !activeBlock.coverage) {
     return (
       <div className="py-6 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
@@ -277,7 +227,7 @@ function StatutePrimaryMargin(props: {
         {activeRegions.map((region) => (
           <DafnyCodeBlock key={region.id} code={region.code} constants={region.constants} />
         ))}
-        <ConflictNotes conflicts={activeBlock.coverage.conflicts} />
+        <ConflictNotes conflicts={activeBlock.coverage.conflicts} onNavigate={onNavigateSource} />
         {activeBlock.coverage.outOfScope.length > 0 && (
           <div className="border-t pt-3">
             <OutOfScopeMargin block={activeBlock} />
@@ -300,8 +250,9 @@ function DafnyPrimaryMargin(props: {
   deps: readonly DependentStatuteItem[];
   blocksById: ReadonlyMap<string, LawBlock>;
   onFocus: (targetId: string) => void;
+  onNavigateSource: (blockId: string) => void;
 }) {
-  const { activeBlock, region, deps, blocksById, onFocus } = props;
+  const { activeBlock, region, deps, blocksById, onFocus, onNavigateSource } = props;
   if (!region) {
     return (
       <div className="py-6 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
@@ -340,7 +291,10 @@ function DafnyPrimaryMargin(props: {
           </p>
         )}
         <NumberPills numbers={numbers} />
-        <ConflictNotes conflicts={activeBlock?.coverage?.conflicts ?? []} />
+        <ConflictNotes
+          conflicts={activeBlock?.coverage?.conflicts ?? []}
+          onNavigate={onNavigateSource}
+        />
       </div>
       <DependentStatutesList
         deps={deps}
@@ -359,8 +313,17 @@ export function LawReadingMargin(props: {
   deps: readonly DependentStatuteItem[];
   blocksById: ReadonlyMap<string, LawBlock>;
   onFocus: (targetId: string) => void;
+  onOpenLaw: (place: LawPlace) => void;
 }) {
-  const { primaryMode, activeBlock, activeRegions, deps, blocksById, onFocus } = props;
+  const { primaryMode, activeBlock, activeRegions, deps, blocksById, onFocus, onOpenLaw } = props;
+  const onNavigateSource = (blockId: string) => {
+    if (primaryMode === "statute" && blocksById.has(blockId)) {
+      onFocus(blockId);
+    } else {
+      onOpenLaw({ kind: "section", citation: blockId });
+    }
+  };
+
   return primaryMode === "statute" ? (
     <StatutePrimaryMargin
       activeBlock={activeBlock}
@@ -368,6 +331,7 @@ export function LawReadingMargin(props: {
       deps={deps}
       blocksById={blocksById}
       onFocus={onFocus}
+      onNavigateSource={onNavigateSource}
     />
   ) : (
     <DafnyPrimaryMargin
@@ -376,6 +340,7 @@ export function LawReadingMargin(props: {
       deps={deps}
       blocksById={blocksById}
       onFocus={onFocus}
+      onNavigateSource={onNavigateSource}
     />
   );
 }

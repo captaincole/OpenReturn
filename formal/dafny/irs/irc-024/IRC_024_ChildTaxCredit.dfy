@@ -155,33 +155,134 @@ module IRC_024_ChildTaxCredit {
     reason := "Subsection (k)(3)(C) takes the credit from a person who is eligible for a payment under American Samoa's own approved plan. With no approved plan for the year, a bona fide resident has the credit under rules similar to those for Puerto Rico. The IRS page says that a resident generally cannot claim the additional child tax credit or the credit for other dependents on Form 1040. It has no section on the $2,200 credit, and names no year and no plan. Schedule 8812 and its instructions do not speak of it. Whether a plan was approved for 2025 was not found, so it is a fact here."
   )
 
-  function RecordOf<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, whenScope: string): RuleConflictRecord {
+  function RecordOf<T>(
+    rule: RuleChoice<T>,
+    kind: string,
+    summary: string,
+    chosen: string,
+    rejected: string,
+    chosenStatement: string,
+    rejectedStatement: string,
+    whenScope: string
+  ): RuleConflictRecord {
     RuleConflictRecord(
-      rule.id, "IRC_024_ChildTaxCredit", kind, chosen, rejected, rule.chosenSource, rule.rejectedSource, whenScope, rule.reason)
+      rule.id,
+      "IRC_024_ChildTaxCredit",
+      kind,
+      summary,
+      chosen,
+      rejected,
+      chosenStatement,
+      rejectedStatement,
+      rule.chosenSource,
+      rule.rejectedSource,
+      whenScope,
+      rule.reason
+    )
   }
 
   function ConflictRecords(): seq<RuleConflictRecord> {
     [
-      RecordOf(ACTIVE_AGE_RULE, "partial_conflict", "AgeTheChildReached", "AgeByTheEndOfTheYear",
-        "A child born in 2008 who died in 2025 before the 17th birthday"),
-      RecordOf(ACTIVE_HOUSING_RULE, "partial_conflict", "AddNoDeduction", "AddHousingDeduction",
-        "A filer with a foreign housing deduction and income near the threshold"),
-      RecordOf(ACTIVE_ADD_BACK_RULE, "partial_conflict", "AmountExcluded", "AmountExcludedLessDeniedDeductions",
-        "Excluded income with deductions that belong to it, and income near the threshold"),
-      RecordOf(ACTIVE_DEPENDENT_NUMBER_RULE, "partial_conflict", "NoNumberNeeded", "NumberByTheDueDate",
-        "A dependent of 17 or more, or a qualifying relative, with no number or a late one"),
-      RecordOf(ACTIVE_BORN_AND_DIED_RULE, "partial_conflict", "NumberStillNeeded", "CertificateInstead",
-        "A child who was born and died in the year without a social security number"),
-      RecordOf(ACTIVE_REFUNDABLE_RULE, "partial_conflict", "ChildrenOnly", "OtherDependentsToo",
-        "A child and another dependent, income over the threshold, and less tax than the $500 credits"),
-      RecordOf(ACTIVE_SUCH_SUBSECTION_RULE, "choice", "ParagraphOneA", "AllOfSubsectionD",
-        "A child and another dependent, and less tax than the credits"),
-      RecordOf(ACTIVE_THREE_CHILDREN_RULE, "partial_conflict", "QualifyingChildrenOfC", "ChildrenWithTheCredit",
-        "Three children under 17, one of them without a social security number valid for work"),
-      RecordOf(ACTIVE_FOREIGN_BAR_RULE, "partial_conflict", "ElectsToExclude", "FilesForm2555",
-        "A self-employed filer who claims the foreign housing deduction and no exclusion"),
-      RecordOf(ACTIVE_SAMOA_RULE, "partial_conflict", "CreditUnlessPlanApproved", "NoRefundAndNo500",
-        "A bona fide resident of American Samoa in a year with no approved plan")
+      RecordOf(
+        ACTIVE_AGE_RULE,
+        "partial_conflict",
+        "Whether a child who died before turning 17 qualifies for the Child Tax Credit",
+        "AgeTheChildReached",
+        "AgeByTheEndOfTheYear",
+        "A child who died before their 17th birthday never 'attained age 17' and still qualifies.",
+        "Schedule 8812 instructions ask whether the child was under age 17 at the end of 2025, counting a 2008-born child as 17 by birth year.",
+        "A child born in 2008 who died in 2025 before their 17th birthday."
+      ),
+      RecordOf(
+        ACTIVE_HOUSING_RULE,
+        "partial_conflict",
+        "Whether the foreign housing deduction counts in modified AGI for the Child Tax Credit",
+        "AddNoDeduction",
+        "AddHousingDeduction",
+        "Adds back only amounts excluded from gross income under § 911 — not the foreign housing deduction.",
+        "Schedule 8812 line 2b also adds back Form 2555 line 50 (the § 911(c)(4)(A) foreign housing deduction).",
+        "A filer claiming the foreign housing deduction with income near the phaseout threshold."
+      ),
+      RecordOf(
+        ACTIVE_ADD_BACK_RULE,
+        "partial_conflict",
+        "Whether the § 911 add-back uses gross excluded income or nets out denied deductions",
+        "AmountExcluded",
+        "AmountExcludedLessDeniedDeductions",
+        "Adds back gross excluded income (Form 2555 line 43) without subtracting § 911(d)(6) denied deductions.",
+        "Schedule 8812 line 2b adds Form 2555 line 45, which subtracts § 911(d)(6) denied deductions (line 44).",
+        "Excluded foreign income with allocable denied deductions and income near the phaseout threshold."
+      ),
+      RecordOf(
+        ACTIVE_DEPENDENT_NUMBER_RULE,
+        "partial_conflict",
+        "Whether the $500 Credit for Other Dependents requires a TIN issued by the due date",
+        "NoNumberNeeded",
+        "NumberByTheDueDate",
+        "Requires a timely TIN only for qualifying children under 17, not for $500 other dependents.",
+        "Schedule 8812 instructions require a TIN issued by the due date for every dependent.",
+        "A dependent age 17 or older, or a qualifying relative, with no TIN or a TIN issued after the due date."
+      ),
+      RecordOf(
+        ACTIVE_BORN_AND_DIED_RULE,
+        "partial_conflict",
+        "Whether a birth/death certificate can replace an SSN for a child born and died in 2025",
+        "NumberStillNeeded",
+        "CertificateInstead",
+        "Allows no Child Tax Credit without a work-valid SSN — no statutory exception exists.",
+        "Schedule 8812 instructions accept a birth or death certificate for a child born and died during the year.",
+        "A child who was born and died in 2025 without a Social Security number."
+      ),
+      RecordOf(
+        ACTIVE_REFUNDABLE_RULE,
+        "partial_conflict",
+        "Whether income phaseout reduces the $2,200 child credit or $500 other-dependent credit first",
+        "ChildrenOnly",
+        "OtherDependentsToo",
+        "Figures the refundable child credit without the $500 credits, so phaseout hits the child credit first.",
+        "Schedule 8812 line 16a starts from line 12 (including the $500 credits), so the $500 credits absorb the phaseout first.",
+        "A child and another dependent, income over the threshold, and less tax than the $500 credits."
+      ),
+      RecordOf(
+        ACTIVE_SUCH_SUBSECTION_RULE,
+        "ambiguity",
+        "Whether 'such subsection' in § 24(h)(5) means only (d)(1)(A) or all of subsection (d)",
+        "ParagraphOneA",
+        "AllOfSubsectionD",
+        "Applies 'without regard to paragraph (4)' only to § 24(d)(1)(A), keeping the $500 credit inside tax-used calculations.",
+        "Applies 'without regard to paragraph (4)' to all of § 24(d), reducing refundable credits on returns with both a child and another dependent.",
+        "A child and another dependent when tax is less than the combined credits."
+      ),
+      RecordOf(
+        ACTIVE_THREE_CHILDREN_RULE,
+        "partial_conflict",
+        "Whether a child without an SSN counts toward the 3-child refundable credit formula",
+        "QualifyingChildrenOfC",
+        "ChildrenWithTheCredit",
+        "Counts all § 24(c) qualifying children under 17, even if one lacks a work-valid SSN.",
+        "Schedule 8812 checks whether line 16b is $5,100 or more, counting only children with a work-valid SSN.",
+        "Three or more children under 17 where at least one lacks a work-valid SSN."
+      ),
+      RecordOf(
+        ACTIVE_FOREIGN_BAR_RULE,
+        "partial_conflict",
+        "Whether filing Form 2555 for only the housing deduction bars the refundable child credit",
+        "ElectsToExclude",
+        "FilesForm2555",
+        "Bars the refundable credit only if the taxpayer elects to exclude income under § 911.",
+        "Schedule 8812 instructions bar anyone who files Form 2555, even when claiming only the housing deduction.",
+        "A self-employed filer who claims only the foreign housing deduction on Form 2555 and excludes no income."
+      ),
+      RecordOf(
+        ACTIVE_SAMOA_RULE,
+        "partial_conflict",
+        "Whether bona fide residents of American Samoa can claim the Child Tax Credit on Form 1040",
+        "CreditUnlessPlanApproved",
+        "NoRefundAndNo500",
+        "Allows the credit under Puerto Rico-like rules when American Samoa has no approved territory plan for 2025.",
+        "IRS web guidance says American Samoa residents generally cannot claim the refundable or $500 credit on Form 1040.",
+        "A bona fide resident of American Samoa in a tax year without an approved territory payment plan."
+      )
     ]
   }
 

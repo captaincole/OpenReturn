@@ -12,6 +12,7 @@ import {
   highlightQuotedNumbers,
   humanizeClauseName,
   humanizePolicyLabel,
+  parseConflictSources,
   sectionIdOfBlock,
   verifiedSectionsByNumber,
   verifiedSectionsFor,
@@ -347,5 +348,17 @@ describe("buildDafnyDocument", () => {
     expect(humanizePolicyLabel("HalveAfterFloor")).toBe("Halve after floor");
     expect(humanizePolicyLabel("HalveEachConstant")).toBe("Halve each constant");
     expect(humanizePolicyLabel("FloorQbiSumAtZero")).toBe("Floor QBI sum at zero");
+    expect(
+      parseConflictSources(
+        "usc-26-2025::sec::s164::b-6; irs-1040sa-inst-2025::sec::interest-you-paid::b04; irs-1040sa-inst-2025::sec::line-5e::b01",
+      ),
+    ).toEqual([
+      { label: "§ 164(b)(6)", blockId: "usc-26-2025::sec::s164::b-6", isLaw: true },
+      {
+        label: "2025 Schedule A Instructions",
+        blockId: "irs-1040sa-inst-2025::sec::interest-you-paid::b04",
+        isLaw: false,
+      },
+    ]);
   });
 });

@@ -40,14 +40,23 @@ export interface ConflictRef {
   id: string;
   moduleName: string;
   kind: string;
+  summary?: string;
   chosenLabel: string;
   rejectedLabel: string;
+  chosenStatement?: string;
+  rejectedStatement?: string;
   chosenSource: string;
   rejectedSource: string;
   whenScope: string;
   reason: string;
   role: "chosen" | "rejected" | "both";
   evidenceUrls: string[];
+}
+
+export interface ConflictSourceRef {
+  label: string;
+  blockId: string | null;
+  isLaw: boolean;
 }
 
 export type OutOfScopeCategory = "intake" | "other_form" | "deferred" | "not_for_2025";
@@ -202,6 +211,63 @@ export function humanizePolicyLabel(label: string): string {
 export function shortCitation(citation: string): string {
   const idx = citation.indexOf("§");
   return idx >= 0 ? citation.slice(idx) : citation;
+}
+
+const CORPUS_FORM_LABELS: Readonly<Record<string, string>> = {
+  "1040sa": "Schedule A",
+  "1040sb": "Schedule B",
+  "1040sc": "Schedule C",
+  "1040sd": "Schedule D",
+  "1040se": "Schedule E",
+  "1040s1": "Schedule 1",
+  "1040s2": "Schedule 2",
+  "1040s3": "Schedule 3",
+  "1040s8": "Schedule 8812",
+  "1040": "Form 1040",
+};
+
+function formatSubdivisionPath(pathPart: string | undefined): string {
+  if (!pathPart) return "";
+  return pathPart
+    .split("-")
+    .filter(Boolean)
+    .map((segment) => `(${segment})`)
+    .join("");
+}
+
+function formatSingleSource(token: string): ConflictSourceRef {
+  const lawMatch = /^(usc-26|cfr-26|ca-rtc)-\d+::sec::s([^:]+)(?:::(.+))?$/.exec(token);
+  if (lawMatch) {
+    const [, book, rawSec, sub] = lawMatch;
+    const sec = book === "usc-26" ? rawSec.toUpperCase() : rawSec;
+    const prefix = book === "cfr-26" ? "26 CFR § " : book === "ca-rtc" ? "CA R&TC § " : "§ ";
+    return { label: `${prefix}${sec}${formatSubdivisionPath(sub)}`, blockId: token, isLaw: true };
+  }
+  const corpusMatch = /^(irs|ca)-([a-z0-9]+)-(face|inst|pub)-(\d{4})::/.exec(token);
+  if (corpusMatch) {
+    const [, jur, formKey, kind, year] = corpusMatch;
+    const formName = CORPUS_FORM_LABELS[formKey] ?? `Form ${formKey.toUpperCase()}`;
+    const suffix = kind === "inst" ? " Instructions" : kind === "pub" ? " Publication" : "";
+    const prefix = jur === "ca" ? "CA " : "";
+    return { label: `${year} ${prefix}${formName}${suffix}`, blockId: token, isLaw: false };
+  }
+  return { label: token, blockId: null, isLaw: false };
+}
+
+/** Parses a `;`-delimited conflict source string into deduplicated readable refs and law links. */
+export function parseConflictSources(raw: string): ConflictSourceRef[] {
+  const seen = new Set<string>();
+  const refs: ConflictSourceRef[] = [];
+  for (const part of raw.split(";")) {
+    const token = part.trim();
+    if (!token) continue;
+    const formatted = formatSingleSource(token);
+    const dedupeKey = formatted.isLaw ? (formatted.blockId ?? formatted.label) : formatted.label;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    refs.push(formatted);
+  }
+  return refs;
 }
 
 let cachedCoverage: Promise<StatuteCoverageData> | null = null;

@@ -62,8 +62,11 @@ for (const statute of statutes) {
       id: text(record.dtor_id),
       moduleName: text(record.dtor_moduleName),
       kind: text(record.dtor_kind),
+      summary: record.dtor_summary ? text(record.dtor_summary) : "",
       chosenLabel: text(record.dtor_chosenLabel),
       rejectedLabel: text(record.dtor_rejectedLabel),
+      chosenStatement: record.dtor_chosenStatement ? text(record.dtor_chosenStatement) : "",
+      rejectedStatement: record.dtor_rejectedStatement ? text(record.dtor_rejectedStatement) : "",
       chosenSource: text(record.dtor_chosenSource),
       rejectedSource: text(record.dtor_rejectedSource),
       whenScope: text(record.dtor_whenScope),
@@ -106,10 +109,15 @@ function printList() {
 
   for (const record of filtered) {
     console.log(`[${record.id}] ${record.moduleName} (${record.kind})`);
-    console.log(`  Follow:   ${record.chosenLabel}  <-- ${record.chosenSource}`);
-    console.log(`  Not:      ${record.rejectedLabel}  <-- ${record.rejectedSource}`);
-    console.log(`  When:     ${record.whenScope}`);
-    console.log(`  Reason:   ${record.reason}\n`);
+    if (record.summary) console.log(`  Summary:  ${record.summary}`);
+    console.log(
+      `  Used:     ${record.chosenStatement || record.chosenLabel}  [${record.chosenSource}]`,
+    );
+    console.log(
+      `  Other:    ${record.rejectedStatement || record.rejectedLabel}  [${record.rejectedSource}]`,
+    );
+    console.log(`  Scenario: ${record.whenScope}`);
+    console.log(`  Why:      ${record.reason}\n`);
   }
 }
 

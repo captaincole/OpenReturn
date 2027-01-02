@@ -76,6 +76,11 @@ When Pass 1 (`Gemini Helium (High)`, strictly blind to `engine/` and the web) re
 
 ## Registration Rule (Single Source of Truth)
 1. Define `ACTIVE_*_RULE: RuleChoice<T>` or `*_OVERRIDE: RuleOverride` (citing compiled constants from `IrsSourceIds` / `CaSourceIds`, never raw block-ID string literals) + `function ConflictRecord(): RuleConflictRecord` (or `ConflictRecords()`) inside the statute's `.dfy` module.
+   Every `RuleConflictRecord` (whether `ambiguity`, `partial_conflict`, `full_conflict`, `effective_date`, or `scrivener`) follows the same 4-part plain-English format so reviewers can scan it quickly in the Law Reader and CLI:
+   1. **`summary`**: 1-line quick description of the question.
+   2. **`chosenStatement` + `rejectedStatement`** paired with **`chosenSource` + `rejectedSource`**: what each referenced authority (or each reading of an ambiguous statute) says, with compiled block IDs so the Law Reader links directly to each statute subdivision.
+   3. **`whenScope`**: the taxpayer scenario whose result would change.
+   4. **`reason`**: why we picked the chosen version over the other (and whether it remains open for a tax professional).
 2. Wire the `RuleChoice` / `RuleOverride` into code reachable from `Check_*` (for example via `ACTIVE_*_RULE.chosen` or a derived `DEFAULT_POLICY`). Referencing a conflict constant only in `ConflictRecord()` / `ActiveRuleConflicts()` fails `checkWiring.mjs`.
    **In a converted module** (one that declares its numbers with `StatuteNumber`) every conflict is a `RuleChoice`, the scoped overrides too, and the code selects the rule from `.chosen`. Both readings stay in the code, and the recorded choice is what decides:
    ```dafny

@@ -405,10 +405,11 @@ function renderInspector() {
           "<strong>" + esc(conflict.id) + "</strong>" +
           '<span class="badge badge-conflict">' + esc(conflict.kind) + "</span>" +
         "</div>" +
-        '<div style="font-size:12.5px;margin-top:6px"><strong>Follows:</strong> ' + esc(conflict.chosenLabel) + "</div>" +
-        '<div style="font-size:12.5px;color:var(--text-2)"><strong>Not:</strong> ' + esc(conflict.rejectedLabel) + "</div>" +
-        '<div style="font-size:12.5px;color:var(--text-2);margin-top:4px"><strong>When:</strong> ' + esc(conflict.whenScope) + "</div>" +
-        '<div style="font-size:12.5px;margin-top:6px">' + esc(conflict.reason) + "</div>" +
+        (conflict.summary ? '<div style="font-size:13px;font-weight:600;margin-top:6px">' + esc(conflict.summary) + "</div>" : "") +
+        '<div style="font-size:12.5px;margin-top:6px"><strong>Used:</strong> ' + esc(conflict.chosenStatement || conflict.chosenLabel) + "</div>" +
+        '<div style="font-size:12.5px;color:var(--text-2)"><strong>Other:</strong> ' + esc(conflict.rejectedStatement || conflict.rejectedLabel) + "</div>" +
+        '<div style="font-size:12.5px;color:var(--text-2);margin-top:4px"><strong>Scenario:</strong> ' + esc(conflict.whenScope) + "</div>" +
+        '<div style="font-size:12.5px;margin-top:6px"><strong>Why:</strong> ' + esc(conflict.reason) + "</div>" +
         (conflict.evidenceUrls.length > 0
           ? '<div style="margin-top:6px">' + conflict.evidenceUrls.map((url) => '<div><a href="' + esc(url) + '" target="_blank" rel="noreferrer">' + esc(url) + "</a></div>").join("") + "</div>"
           : "") +

@@ -116,37 +116,46 @@ module IRC_199A_QBI {
   function ConflictRecords(): seq<RuleConflictRecord> {
     [
       RuleConflictRecord(
-        id             := ACTIVE_RANGE_RULE.id,
-        moduleName     := "IRC_199A_QBI",
-        kind           := "effective_date",
-        chosenLabel    := "PreAmendment2025Range",
-        rejectedLabel  := "Enacted2026Range",
-        chosenSource   := ACTIVE_RANGE_RULE.chosenSource,
-        rejectedSource := ACTIVE_RANGE_RULE.rejectedSource,
-        whenScope      := "2025 returns with taxable income above the QBI phase-in threshold",
-        reason         := ACTIVE_RANGE_RULE.reason
+        id                := ACTIVE_RANGE_RULE.id,
+        moduleName        := "IRC_199A_QBI",
+        kind              := "effective_date",
+        summary           := "Which QBI phase-in range applies for 2025 ($50k/$100k vs. $75k/$150k)",
+        chosenLabel       := "PreAmendment2025Range",
+        rejectedLabel     := "Enacted2026Range",
+        chosenStatement   := "Uses the $50,000 ($100,000 joint) phase-in range for 2025 returns.",
+        rejectedStatement := "Updated U.S. Code text prints the $75,000 ($150,000 joint) range enacted by Pub. L. 119-21.",
+        chosenSource      := ACTIVE_RANGE_RULE.chosenSource,
+        rejectedSource    := ACTIVE_RANGE_RULE.rejectedSource,
+        whenScope         := "2025 returns with taxable income above the QBI phase-in threshold.",
+        reason            := ACTIVE_RANGE_RULE.reason
       ),
       RuleConflictRecord(
-        id             := ACTIVE_SUM_FLOOR_RULE.id,
-        moduleName     := "IRC_199A_QBI",
-        kind           := "partial_conflict",
-        chosenLabel    := "FloorQbiSumAtZero",
-        rejectedLabel  := "AllowNegativeQbiSum",
-        chosenSource   := ACTIVE_SUM_FLOOR_RULE.chosenSource,
-        rejectedSource := ACTIVE_SUM_FLOOR_RULE.rejectedSource,
-        whenScope      := "Combined business QBI is negative while the taxpayer also has REIT dividends or PTP income",
-        reason         := ACTIVE_SUM_FLOOR_RULE.reason
+        id                := ACTIVE_SUM_FLOOR_RULE.id,
+        moduleName        := "IRC_199A_QBI",
+        kind              := "partial_conflict",
+        summary           := "Whether a negative combined business QBI amount can reduce the 20% REIT/PTP component",
+        chosenLabel       := "FloorQbiSumAtZero",
+        rejectedLabel     := "AllowNegativeQbiSum",
+        chosenStatement   := "Floors the combined business QBI component at $0 so it cannot offset REIT dividends or PTP income.",
+        rejectedStatement := "Literal § 199A(b)(1)(A) prints no explicit zero floor on the sum of business deductible amounts.",
+        chosenSource      := ACTIVE_SUM_FLOOR_RULE.chosenSource,
+        rejectedSource    := ACTIVE_SUM_FLOOR_RULE.rejectedSource,
+        whenScope         := "Combined business QBI is negative while the taxpayer also has REIT dividends or PTP income.",
+        reason            := ACTIVE_SUM_FLOOR_RULE.reason
       ),
       RuleConflictRecord(
-        id             := ACTIVE_PATRON_FLOOR_RULE.id,
-        moduleName     := "IRC_199A_QBI",
-        kind           := "partial_conflict",
-        chosenLabel    := "AllowNegativeBusinessAfterPatron",
-        rejectedLabel  := "FloorBusinessAfterPatronAtZero",
-        chosenSource   := ACTIVE_PATRON_FLOOR_RULE.chosenSource,
-        rejectedSource := ACTIVE_PATRON_FLOOR_RULE.rejectedSource,
-        whenScope      := "A cooperative patron reduction makes one business negative alongside another profitable business",
-        reason         := ACTIVE_PATRON_FLOOR_RULE.reason
+        id                := ACTIVE_PATRON_FLOOR_RULE.id,
+        moduleName        := "IRC_199A_QBI",
+        kind              := "partial_conflict",
+        summary           := "Whether a cooperative patron reduction can push one business below zero",
+        chosenLabel       := "AllowNegativeBusinessAfterPatron",
+        rejectedLabel     := "FloorBusinessAfterPatronAtZero",
+        chosenStatement   := "Applies the § 199A(b)(7) patron reduction without flooring that individual business at $0.",
+        rejectedStatement := "Form 8995-A line 15 floors each business's deductible amount at $0 ('If zero or less, enter zero').",
+        chosenSource      := ACTIVE_PATRON_FLOOR_RULE.chosenSource,
+        rejectedSource    := ACTIVE_PATRON_FLOOR_RULE.rejectedSource,
+        whenScope         := "A cooperative patron reduction makes one business negative alongside another profitable business.",
+        reason            := ACTIVE_PATRON_FLOOR_RULE.reason
       )
     ]
   }
