@@ -3,6 +3,7 @@ import {
   GAMBLING_KEYS,
   businessesOnReturn,
   farmsOnReturn,
+  form1099KeysOnForm8919,
   form6781AmountFactKeys,
   getGamblingWinningsFacts,
   getGovernmentPaymentsFacts,
@@ -59,6 +60,7 @@ import {
   rentalIncomeUpperBound,
   scheduleOneStatedIncomeUpperBound,
 } from "./otherIncome.js";
+import { otherPay, withPossibleBenefits } from "./otherPay.js";
 import { pficMagiUpperBound } from "./pficMagi.js";
 import { tradingBusinessesOf, type TradingBusiness } from "./traders.js";
 
@@ -107,8 +109,8 @@ const MAX_TAXABLE_SOCIAL_SECURITY = 0.85;
  * business at line 29 (or line 3 plus line 6 while line 29 is open) and a sale
  * at proceeds less known basis (missingBasisGain). So it can start a Form 8960
  * whose MAGI is not over the threshold, which then leaves the return when its
- * line 15 is 0 (filesOnlyWithAmountOn, bindings.ts), but it misses only income
- * that has no fact. Schedule E Part I rents and royalties,
+ * line 15 is 0 (filesOnlyWithAmountOn, bindings.ts). For the separate low-income
+ * question, see withPossibleBenefits. Schedule E Part I rents and royalties,
  * Form 4835 farm rentals and the stated Schedule 1 income are in otherIncome.ts.
  * MANUAL EDIT: a K-1's income items count at their amounts above 0
  * (passThrough/items.ts).
@@ -121,7 +123,11 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
   const socialSecurity = inputs.facts.filter(
     (fact) => fact.category === "retirement" && isSocialSecurityFactKey(fact.key),
   );
-  const misc = factsInCategory(inputs, "other").filter((row) => isMiscIncomeFactKey(row.key));
+  // A 1099-MISC named by a Form 8919 firm is already in line 1g.
+  const onForm8919 = form1099KeysOnForm8919(inputs.facts);
+  const misc = factsInCategory(inputs, "other").filter(
+    (row) => isMiscIncomeFactKey(row.key) && !onForm8919.has(row.key),
+  );
   // Taxable HSA and MSA distributions reach AGI through Schedule 1 lines 8f and 8e (Forms 8889, 8853).
   const hsaDistributions = inputs.facts.filter((fact) => isHsaDistributionFactKey(fact.key));
   // Form 6781 Part I reaches line 7a through Schedule D lines 4 and 11.
@@ -133,8 +139,10 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
   if (!Number.isFinite(form5471Bound)) return Infinity;
   // A statutory employee's W-2 box 1 is its Schedule C's line 1, counted with the businesses below.
   const statutoryWages = statutoryEmployeeW2Rows(inputs.facts).map(({ value }) => value.box1);
-  return sum(
+  const pay = otherPay(inputs);
+  const income = sum(
     sumW2Box(inputs, "box1"),
+    pay.additional,
     -sum(...statutoryWages),
     // Unreported, allocated and noncash tips reach line 1z through 1040 line 1c.
     resolve4137Info(inputs).tipIncomeNotOnLine1a,
@@ -196,6 +204,7 @@ export function magiUpperBound(inputs: ResolverInputs, joint: boolean): number {
     // A positive beneficiary's adjustment increases MAGI (irs-8960-inst-2025::sec::line-13-modified-adjusted-gross-income-magi::b03).
     ...k1ItemsWithRoute(inputs, "form_8960_line_7").map((item) => atLeast(0, item.amount ?? 0)),
   );
+  return withPossibleBenefits(income, pay);
 }
 
 /*
