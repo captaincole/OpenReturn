@@ -105,7 +105,7 @@ function line2(form: Read, info: Info): number | Unsupported | undefined {
     const nol = nolExcessBusinessLossPart(form, info);
     if (typeof nol !== "number") return nol;
     return carryforwardFromPriorYears(info.priorYearQbiLossCarryforward, [
-      ...carriedQbiLosses(form, info),
+      ...carriedQbiLosses(info),
       nol,
     ]);
   });
@@ -173,7 +173,7 @@ function lossNettingForIndex(
         const nol = nolExcessBusinessLossPart(form, info);
         if (typeof nol !== "number") return undefined;
         const priorCf = carryforwardFromPriorYears(info.priorYearQbiLossCarryforward, [
-          ...carriedQbiLosses(form, info),
+          ...carriedQbiLosses(info),
           nol,
         ]);
         return lossesNetted(totalLosses(amounts, priorCf), totalInc);

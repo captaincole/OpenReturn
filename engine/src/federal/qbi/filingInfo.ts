@@ -36,10 +36,12 @@ export interface QbiBusiness {
    */
   statementQbi?: number;
   /*
-   * Form 8995 line 3: the qualified part of a K-1's basis loss carried from an
-   * earlier year and allowed this year, a positive amount, unrounded.
+   * Form 8995 line 3 or Schedule C (Form 8995-A) line 2: the qualified part
+   * of a carried K-1 loss allowed this year, a nonnegative amount, unrounded.
    */
   priorYearQbiLoss?: number;
+  /* A carried loss whose qualified part is unknown, independent of this year's QBI. */
+  priorYearQbiLossGap?: string;
   /*
    * The part of the owner's Schedule SE line 13 this business carries, 0 to 1,
    * in proportion to gross income (schedule-se/activityShares.ts): 1 for the

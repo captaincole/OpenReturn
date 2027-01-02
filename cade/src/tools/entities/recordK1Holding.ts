@@ -90,6 +90,9 @@ const liabilities: { [K in keyof PartnerLiabilities]-?: z.ZodType<PartnerLiabili
   recourse: amount.optional(),
 };
 
+const serviceLossRule =
+  "For a specified service business, the part that counted in the year the loss arose: all of it at or below that year's threshold, that year's percentage within the phase-in range, 0 above it. A worksheet amount already has this, so apply no percentage again.";
+
 const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue[K]> } = {
   owner: z
     .enum(["taxpayer", "spouse"])
@@ -172,14 +175,14 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
   carriedQualifiedBusinessLoss: amount
     .optional()
     .describe(
-      "The qualified (QBI) part of the carried ordinary loss: the QBI Loss Tracking Worksheet; losses from before 2018 are not qualified",
+      `The qualified (QBI) part of the carried ordinary loss from the QBI Loss Tracking Worksheet (0 before 2018). ${serviceLossRule}`,
     ),
   carriedLossYears: z
     .array(
       z.object({
         year: z.number().int().describe("The year the loss arose"),
         loss: amount.describe("That year's loss still carried"),
-        qualified: amount.describe("Its qualified (QBI) part; 0 for a year before 2018"),
+        qualified: amount.describe(`Its qualified (QBI) part (0 before 2018). ${serviceLossRule}`),
       }),
     )
     .optional()
@@ -189,7 +192,7 @@ const answers: { [K in keyof K1HoldingFactValue]-?: z.ZodType<K1HoldingFactValue
   carriedPassiveQualifiedBusinessLoss: amount
     .optional()
     .describe(
-      "The qualified (QBI) part of carried passive or at-risk losses allowed this year (0 if pre-2018 or non-qualified): Form 8995 line 3 / Form 8995-A Schedule C line 2",
+      `The qualified (QBI) part of carried passive or at-risk losses (0 before 2018 or if non-qualified) for Form 8995 line 3 or Form 8995-A Schedule C line 2. ${serviceLossRule}`,
     ),
   disposedOfEntirely: z
     .boolean()

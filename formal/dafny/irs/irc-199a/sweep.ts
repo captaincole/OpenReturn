@@ -20,8 +20,8 @@
  *   - Taxable income before the § 199A deduction is an input from Form 1040.
  *   - Qualified REIT dividends and PTP net income (after § 1.199A-1(d)(3) carryforward
  *     rules) are taken as an upstream input (line 8 / line 30).
- *   - Regulation-only engine issues (#1252, #1253) remain open as GitHub issues
- *     for a future 26 CFR § 1.199A regulation checker and are out of scope here.
+ *   - Regulation-only engine issue #1252 remains open for a future
+ *     26 CFR § 1.199A regulation checker and is out of scope here.
  */
 
 import { readFileSync } from "node:fs";
