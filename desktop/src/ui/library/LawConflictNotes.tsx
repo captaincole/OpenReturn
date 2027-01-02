@@ -5,6 +5,7 @@
  *   3) Scenario that changes
  *   4) Why we picked one version over the other
  */
+import { useState } from "react";
 import {
   humanizePolicyLabel,
   parseConflictSources,
@@ -131,62 +132,79 @@ function ConflictStatements(props: {
 
 function ConflictCard(props: { conflict: ConflictRef; onNavigate: (blockId: string) => void }) {
   const { conflict, onNavigate } = props;
+  const [expanded, setExpanded] = useState(false);
   const chosenSources = parseConflictSources(conflict.chosenSource);
   const rejectedSources = parseConflictSources(conflict.rejectedSource);
   const isAmbiguity = conflict.kind === "ambiguity" || conflict.kind === "choice";
   const chosenText = conflict.chosenStatement || humanizePolicyLabel(conflict.chosenLabel);
   const rejectedText = conflict.rejectedStatement || humanizePolicyLabel(conflict.rejectedLabel);
+  const headline = conflict.summary || chosenText;
 
   return (
     <div
-      className="space-y-2.5 rounded-r-lg border border-l-2 px-3.5 py-3 text-[13px] leading-relaxed"
+      className="rounded-r-lg border border-l-2 text-[13px] leading-relaxed"
       style={{
         borderLeftColor: "#d97706",
         background: "rgba(245, 158, 11, 0.06)",
       }}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span
-          className="shrink-0 text-[12px] font-semibold tracking-wide whitespace-nowrap uppercase"
-          style={{ color: "#b45309" }}
-        >
-          {CONFLICT_KIND_LABEL[conflict.kind] ?? conflict.kind.replaceAll("_", " ")}
-        </span>
-        <span
-          title={conflict.id}
-          className="min-w-0 truncate font-mono text-[12px]"
-          style={{ color: "var(--text-tertiary)" }}
-        >
-          {conflict.id}
-        </span>
-      </div>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((prev) => !prev)}
+        className="w-full space-y-1 px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--bg-hover)]"
+      >
+        <div className="flex items-baseline justify-between gap-2">
+          <span
+            className="shrink-0 text-[12px] font-semibold tracking-wide whitespace-nowrap uppercase"
+            style={{ color: "#b45309" }}
+          >
+            {CONFLICT_KIND_LABEL[conflict.kind] ?? conflict.kind.replaceAll("_", " ")}
+          </span>
+          <span className="flex min-w-0 items-baseline gap-2 text-[12px]">
+            <span
+              title={conflict.id}
+              className="truncate font-mono"
+              style={{ color: "var(--text-tertiary)" }}
+            >
+              {conflict.id}
+            </span>
+            <span className="shrink-0" style={{ color: "var(--text-secondary)" }}>
+              {expanded ? "Hide ▴" : "Details ▾"}
+            </span>
+          </span>
+        </div>
+        <div className="font-medium">{headline}</div>
+      </button>
 
-      {conflict.summary && <div className="font-semibold">{conflict.summary}</div>}
+      {expanded && (
+        <div className="space-y-2.5 px-3.5 pb-3">
+          <ConflictStatements
+            isAmbiguity={isAmbiguity}
+            chosenText={chosenText}
+            rejectedText={rejectedText}
+            chosenSources={chosenSources}
+            rejectedSources={rejectedSources}
+            onNavigate={onNavigate}
+          />
 
-      <ConflictStatements
-        isAmbiguity={isAmbiguity}
-        chosenText={chosenText}
-        rejectedText={rejectedText}
-        chosenSources={chosenSources}
-        rejectedSources={rejectedSources}
-        onNavigate={onNavigate}
-      />
+          {conflict.whenScope && (
+            <div style={{ color: "var(--text-secondary)" }}>
+              <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+                Scenario that changes:
+              </span>{" "}
+              {conflict.whenScope}
+            </div>
+          )}
 
-      {conflict.whenScope && (
-        <div style={{ color: "var(--text-secondary)" }}>
-          <span className="font-medium" style={{ color: "var(--text-primary)" }}>
-            Scenario that changes:
-          </span>{" "}
-          {conflict.whenScope}
+          <div style={{ color: "var(--text-secondary)" }}>
+            <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+              Why we picked this:
+            </span>{" "}
+            {conflict.reason}
+          </div>
         </div>
       )}
-
-      <div style={{ color: "var(--text-secondary)" }}>
-        <span className="font-medium" style={{ color: "var(--text-primary)" }}>
-          Why we picked this:
-        </span>{" "}
-        {conflict.reason}
-      </div>
     </div>
   );
 }
