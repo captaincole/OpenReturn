@@ -1,4 +1,5 @@
 import { QBI_REIT_PTP_LOSS_CARRYFORWARD_KEY } from "../../facts/index.js";
+import type { MustFileResolution } from "../../filingInfo.js";
 import { missingInputs, num, type ResolverInputs } from "../../resolverInputs.js";
 import {
   farmsWithoutQualifiedItemsAnswer,
@@ -26,12 +27,14 @@ import type { Form8995AFilingInfo } from "./filingInfo.js";
  */
 export function resolve8995AInfo(inputs: ResolverInputs): Form8995AFilingInfo {
   const { businesses } = qbiBusinesses(inputs);
+  const filing = qbiMustFile(inputs, "form-8995-a");
   return {
-    mustFile: { "form-8995-a": qbiMustFile(inputs, "form-8995-a") },
+    mustFile: { "form-8995-a": filing },
     // Optional by design: absent means no carryforward (optionalInputs/federal-8995-a.ts).
     reitPtpLossCarryforward: num(inputs, QBI_REIT_PTP_LOSS_CARRYFORWARD_KEY),
     missingInputs: {
       "form-8995-a": [
+        ...missingDeductionChoice(inputs, filing),
         ...missingBusinessAnswers(inputs, businesses),
         ...rentalsWithoutQbiAnswer(inputs),
         ...rentalsWithUnmodeledQbi(inputs),
@@ -44,6 +47,19 @@ export function resolve8995AInfo(inputs: ResolverInputs): Form8995AFilingInfo {
       ],
     },
   };
+}
+
+/*
+ * Form 8995 line 11 subtracts Form 1040 line 12e before the threshold test
+ * (irs-8995-inst-2025::sec::line-11::b01). Ask only when choosing the standard
+ * deduction would switch this return from Form 8995-A to Form 8995.
+ */
+function missingDeductionChoice(inputs: ResolverInputs, filing: MustFileResolution): string[] {
+  const key = "decisions.itemize_vs_standard";
+  if (!filing.value || inputs.decisionByKey.get(filing.decisionKey) === true) return [];
+  if (inputs.decisionByKey.get(key) !== undefined) return [];
+  const decisionByKey = new Map(inputs.decisionByKey).set(key, "standard");
+  return qbiMustFile({ ...inputs, decisionByKey }, "form-8995").value ? [key] : [];
 }
 
 /*

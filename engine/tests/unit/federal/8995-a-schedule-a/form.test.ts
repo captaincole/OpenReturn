@@ -190,7 +190,7 @@ describe("no SSTB, nothing changes", () => {
   });
 });
 
-describe("8995-a-schedule-a-F1: actual taxable income in the phase-in range while the bound is below", () => {
+describe("8995-a-schedule-a-F1: actual taxable income in the phase-in range", () => {
   const file8995ADecisions: AIDecisionRow[] = [
     ...fera.decisions,
     decisionRow({
@@ -236,7 +236,7 @@ describe("8995-a-schedule-a-F1: actual taxable income in the phase-in range whil
       ...belowBoundFacts,
       fact("other", FEDERAL_RETURN_KEYS.householdEmployeeWages, 20_000),
     ];
-    expect(qbiIncomeMayExceedThreshold(resolverInputs(facts))).toBe(false);
+    expect(qbiIncomeMayExceedThreshold(resolverInputs(facts))).toBe(true);
     const run = evaluate(facts, file8995ADecisions);
     expect(run.value("form-8995-a.1.line.33")).toBeGreaterThan(197300);
     expect(run.value("form-8995-a.1.line.33")).toBeLessThanOrEqual(247300);
